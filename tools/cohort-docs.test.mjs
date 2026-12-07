@@ -122,3 +122,20 @@ test('pre-sale message asks for a real InstaPay payment with a reference', () =>
   const m = read('cohort/messages/presale.md');
   for (const s of ['InstaPay', 'payment reference', '6 months']) assert.ok(m.includes(s), s);
 });
+
+test('runbook covers consent, audit, placement access, recordings and the group', () => {
+  const r = read('docs/cohort-runbook.md');
+  for (const s of [
+    'claude_allowed', 'two weeks in a row', 'Audit', 'P1', 'P2', 'only their assigned repo',
+    'the other repo', 'Delete the call recordings', '2027-03-09', 'decision-doc.md',
+    '#announcements', '#free-topic', '#mistakes', 'live-call',
+  ]) assert.ok(r.includes(s), s);
+});
+
+test('decision template has the bars split by Ramadan, the override check and the missed-bar actions', () => {
+  const d = read('cohort/templates/decision-doc.md');
+  assert.doesNotMatch(d.split(/\r?\n/)[0], /BUILDWISE-PRIVATE/, 'the public template itself is not marked');
+  for (const s of ['private/cohort-1-decision.md', 'Weeks 1–4', 'Weeks 5–8', 'top_stage_1', 'top_stage_2', 'override_candidate', '0.5',
+    'Shorten the weeks and run cohort 2', 'Fix the exercises before building anything',
+    "Test approach B's price on a landing page before building anything"]) assert.ok(d.includes(s), s);
+});
