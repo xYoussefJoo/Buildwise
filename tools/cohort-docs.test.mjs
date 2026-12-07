@@ -1,0 +1,40 @@
+// Consistency checks for the cohort documents. Run: node --test "tools/*.test.mjs"
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+
+const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+
+export const SIGNUP_FIELDS = [
+  'name', 'email', 'phone_instapay', 'angle', 'years', 'can_build_small_web_app',
+  'goal', 'commit_3_4h', 'consent_reuse', 'consent_named', 'consent_claude',
+];
+export const CONSENT_TEXT = [
+  'I agree that my anonymised submissions and mistake logs may be reused as Buildwise content.',
+  'I agree to be featured by name as a "best submission".',
+  'I agree that my work may be sent to Claude, anonymised, for a first-pass score. If I decline, a person scores it by hand.',
+];
+
+test('sign-up form lists every field exactly once', () => {
+  const form = read('cohort/sign-up-form.md');
+  for (const f of SIGNUP_FIELDS) {
+    const hits = form.match(new RegExp(`^### \`${f}\``, 'gm')) ?? [];
+    assert.equal(hits.length, 1, `field ${f}`);
+  }
+});
+
+test('sign-up form has the three consent items word for word', () => {
+  const form = read('cohort/sign-up-form.md');
+  for (const c of CONSENT_TEXT) assert.ok(form.includes(c), c);
+  assert.match(form, /### `consent_reuse`[\s\S]*?Required/);
+});
+
+test('senior ask names hours, unpaid, credit and the reply deadline', () => {
+  const ask = read('cohort/messages/ask-seniors.md');
+  for (const s of ['2–3 hours', 'unpaid', 'credited by name', '2026-12-12']) assert.ok(ask.includes(s), s);
+});
+
+test('recruitment copy promises no certificate', () => {
+  assert.ok(existsSync(new URL('../cohort/messages/recruit.md', import.meta.url)));
+  assert.doesNotMatch(read('cohort/messages/recruit.md'), /certificate|شهادة/i);
+});
