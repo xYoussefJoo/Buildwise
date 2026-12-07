@@ -1,6 +1,6 @@
 # Buildwise web app: roadmap
 
-**Date:** 2026-12-07 · **Status:** draft for approval · **Method:** `docs/roadmap/how-i-build-the-roadmap.pdf`
+**Date:** 2026-12-07 · **Status:** approved 2026-12-07 · **Method:** `docs/roadmap/how-i-build-the-roadmap.pdf`
 
 ## Intent and why
 
