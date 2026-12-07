@@ -27,7 +27,11 @@ const SAMPLE = {
     { member_id: 'M3', week: 1, category: 'security' },
     { member_id: 'M1', week: 2, category: 'data' },
   ],
-  presale: { M1: { paid: 'Yes', amount_egp: 1500, payment_ref: 'IP-123' }, M3: { paid: 'Yes', amount_egp: 1500 } },
+  presale: {
+    M1: { paid: 'Yes', amount_egp: 1500, payment_ref: 'IP-123' },
+    M2: { paid: 'Yes', amount_egp: 1500, payment_ref: 'IP-456' }, // a non-finisher who pays
+    M3: { paid: 'Yes', amount_egp: 1500 },
+  },
 };
 
 let hf, sheets;
@@ -103,7 +107,10 @@ test('improvement averages only members with both placements', () => {
 });
 
 test('pre-sale counts only payments with a reference', () => {
-  assert.equal(v('Summary', 'presale_payments'), 1);
+  assert.equal(v('Summary', 'presale_payments'), 2);
+});
+
+test('pre-sale share counts only finishers who paid', () => {
   assert.equal(v('Summary', 'presale_share_of_finishers'), 0.5);
 });
 
@@ -146,4 +153,11 @@ test('P1/P2 balance is checked within each track', async () => {
 
 test('members carry their track', () => {
   assert.equal(v('Members', 'track', 'M3'), '.NET');
+});
+
+test('a placement with a track the workbook does not know is flagged', async () => {
+  const typo = { ...SAMPLE, members: SAMPLE.members.map((m) => (m.id === 'M1' ? { ...m, track: 'TypeScript / Node' } : m)) };
+  const other = await load(typo, 'typo');
+  const vals = other.hf.getSheetValues(other.hf.getSheetId('Summary'));
+  assert.equal(vals.find((row) => row[0] === 'p1_p2_balanced')[2], 'Check tracks');
 });

@@ -54,7 +54,7 @@ const SHEETS = {
   ],
   PreSale: [
     ['member_id', 10, 'calc'], ['paid', 8, 'input', 'Yes,No'], ['amount_egp', 12, 'input'],
-    ['payment_ref', 16, 'input'], ['counts', 8, 'calc'],
+    ['payment_ref', 16, 'input'], ['counts', 8, 'calc'], ['finisher_paid', 12, 'calc'],
   ],
 };
 
@@ -87,6 +87,7 @@ const CALC = {
   PreSale: {
     member_id: idFrom,
     counts: (r) => `IF(AND(B${r}="Yes",D${r}<>""),1,0)`,
+    finisher_paid: (r) => `IF(AND(E${r}=1,Submissions!K${r}="Yes"),1,0)`,
   },
 };
 
@@ -155,15 +156,17 @@ function addSummary(wb) {
   put('design_delta_avg', 'Design rubric change (of 10)', () => avg('G'), { target: 3, fmt: '0.0', note: 'Average of w8 - w0 design' });
   put('presale_payments', 'Pre-sale payments', () => `SUM(${range('PreSale', 'E')})`,
     { target: 5, note: 'paid = Yes AND a payment reference' });
-  put('presale_share_of_finishers', 'Pre-sale payments / finishers', (a) => `IF(C${a.finishers}=0,"",C${a.presale_payments}/C${a.finishers})`,
+  put('presale_share_of_finishers', 'Finishers who paid / finishers', (a) => `IF(C${a.finishers}=0,"",SUM(${range('PreSale', 'F')})/C${a.finishers})`,
     { target: 0.25, fmt: '0%' });
   put('activity_w6', 'Posted in the group, week 6', (a) => `IF(C${a.w0_members}=0,"",COUNTIFS(${M('I')},"Yes",${range('Activity', 'G')},"Y")/C${a.w0_members})`,
     { target: 0.5, fmt: '0%' });
   put('activity_w1_4', 'Activity rate, weeks 1-4', (a) => `IF(C${a.w0_members}=0,"",SUMIF(${M('I')},"Yes",${range('Activity', 'J')})/(C${a.w0_members}*4))`, { fmt: '0%' });
   put('activity_w5_8', 'Activity rate, weeks 5-8', (a) => `IF(C${a.w0_members}=0,"",SUMIF(${M('I')},"Yes",${range('Activity', 'K')})/(C${a.w0_members}*4))`, { fmt: '0%' });
   const gap = (track) => `ABS(COUNTIFS(${M('H')},"P1",${M('L')},"${track}")-COUNTIFS(${M('H')},"P2",${M('L')},"${track}"))`;
-  put('p1_p2_balanced', 'Placement forms balanced (P1 vs P2, per track)', () => `IF(AND(${gap('TypeScript')}<=1,${gap('.NET')}<=1),"OK","Unbalanced")`,
-    { note: 'Within each track, assigned P1 and P2 differ by at most 1' });
+  const placed = `(COUNTIF(${M('H')},"P1")+COUNTIF(${M('H')},"P2"))`;
+  const known = ['TypeScript', '.NET'].flatMap((t) => ['P1', 'P2'].map((p) => `COUNTIFS(${M('H')},"${p}",${M('L')},"${t}")`)).join('+');
+  put('p1_p2_balanced', 'Placement forms balanced (P1 vs P2, per track)', () => `IF(${placed}<>${known},"Check tracks",IF(AND(${gap('TypeScript')}<=1,${gap('.NET')}<=1),"OK","Unbalanced"))`,
+    { note: 'Within each track, assigned P1 and P2 differ by at most 1. "Check tracks": a placed member has no valid track (TypeScript or .NET)' });
 
   title('Usefulness by stage (average, 1-5)');
   STAGES.forEach((stage, i) => {
