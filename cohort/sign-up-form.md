@@ -36,16 +36,22 @@ Years of professional (or serious project) experience. / عدد سنين الخ�
 Can you build a small web app on your own (a few pages, a database, deployed)? / تقدر تبني web app صغير لوحدك؟ *(Required, Yes / No)*
 If "No", show: "This cohort assumes you can already code. We'll let you know about beginner options."
 
+### `track`
+Which track do you want for the code exercises? / تحب تتمرن بأنهي track؟ *(Required, one choice)*
+- TypeScript / Node (Express, React)
+- C# / .NET (ASP.NET Core)
+
+The design, data and tools weeks are the same for everyone; only the code exercises (Daily Diffs, the incident drill, placement) differ by track. If your stack is something else, pick the one closer to it.
+أسابيع التصميم والداتابيز واحدة للكل، الفرق بس في تمارين الكود. لو بتشتغل بلغة تانية، اختار الأقرب ليها.
+
 ### `stack`
 Which language and framework do you work in most? / بتشتغل بأنهي لغة و framework أكتر؟ *(Required, one choice + "Other")*
 - TypeScript / JavaScript (Node, React…)
-- Python (Django, FastAPI…)
 - C# / .NET
+- Python (Django, FastAPI…)
 - Java / Kotlin (Spring…)
 - PHP (Laravel…)
 - Other: ___
-
-The cohort's code exercises use one track, chosen on 2026-12-15 from interviews and early sign-ups. / تمارين الكود هتكون بلغة واحدة، هنختارها يوم 15 ديسمبر حسب الأغلبية.
 
 ### `goal`
 What do you want to be able to do after these 9 weeks? / عايز تبقى قادر تعمل إيه بعد 9 أسابيع؟ *(Required, paragraph)*

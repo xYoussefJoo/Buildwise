@@ -4,7 +4,7 @@
 Find your starting point. Nothing here is graded for the cohort; it's the baseline we compare against in week 8, so you can see how much you've improved. Do it alone, without AI help.
 
 ## Exercise
-You'll get a GitHub invite to **one** private repo: `buildwise-p1` or `buildwise-p2`. Each placement member gets one of the two, at random.
+You'll get a GitHub invite to **one** private repo in your track: form P1 or P2 (TypeScript: `buildwise-p1-ts` / `buildwise-p2-ts`; .NET: `buildwise-p1-net` / `buildwise-p2-net`). Each member gets one of the two forms, at random.
 
 1. **Daily Diff.** Open the repo's pull request. An AI coding assistant wrote it. Review it like a real PR: what is wrong, why it matters, how you'd fix it. Time yourself from opening the PR to "done".
 2. **Design question.** Answer the question in the repo's `QUESTION.md`: sketch the parts of a small system and its data. A rough diagram and half a page are enough.

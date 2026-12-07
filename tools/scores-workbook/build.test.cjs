@@ -9,10 +9,10 @@ const { buildWorkbook } = require('./build.cjs');
 
 const SAMPLE = {
   members: [
-    { id: 'M1', name: 'Test One', angle: 'A', status: 'Active', consent_reuse: 'Yes', consent_named: 'No', consent_claude: 'Yes', placement_w0: 'P1' },
-    { id: 'M2', name: 'Test Two', angle: 'B', status: 'Audit', consent_reuse: 'Yes', consent_named: 'No', consent_claude: 'Yes', placement_w0: 'P2' },
-    { id: 'M3', name: 'Test Three', angle: 'B', status: 'Active', consent_reuse: 'Yes', consent_named: 'Yes', consent_claude: 'No', placement_w0: 'P1' },
-    { id: 'M4', name: 'Test Four', angle: 'A', status: 'Dropped', consent_reuse: 'Yes', consent_named: 'No', consent_claude: 'No', placement_w0: 'P2' },
+    { id: 'M1', name: 'Test One', angle: 'A', status: 'Active', consent_reuse: 'Yes', consent_named: 'No', consent_claude: 'Yes', placement_w0: 'P1', track: 'TypeScript' },
+    { id: 'M2', name: 'Test Two', angle: 'B', status: 'Audit', consent_reuse: 'Yes', consent_named: 'No', consent_claude: 'Yes', placement_w0: 'P2', track: 'TypeScript' },
+    { id: 'M3', name: 'Test Three', angle: 'B', status: 'Active', consent_reuse: 'Yes', consent_named: 'Yes', consent_claude: 'No', placement_w0: 'P1', track: '.NET' },
+    { id: 'M4', name: 'Test Four', angle: 'A', status: 'Dropped', consent_reuse: 'Yes', consent_named: 'No', consent_claude: 'No', placement_w0: 'P2', track: '.NET' },
   ],
   submissions: { M1: [1, 2, 3, 4, 5, 6, 7, 8], M2: [1, 2, 3, 4, 5], M3: [1, 2, 3, 4, 5, 6] },
   placement: {
@@ -45,16 +45,20 @@ function toArrays(ws) {
   return Array.from(out, (r) => Array.from(r ?? [], (x) => x ?? null));
 }
 
-before(async () => {
-  const out = path.join(os.tmpdir(), `buildwise-scores-${process.pid}.xlsx`);
-  await buildWorkbook(out, SAMPLE);
+async function load(sample, tag) {
+  const out = path.join(os.tmpdir(), `buildwise-scores-${process.pid}-${tag}.xlsx`);
+  await buildWorkbook(out, sample);
   const wb = new ExcelJS.Workbook();
   await wb.xlsx.readFile(out);
-  sheets = {};
+  const loaded = {};
   for (const name of ['Members', 'Submissions', 'Placement', 'Usefulness', 'Activity', 'Mistakes', 'PreSale', 'Summary']) {
-    sheets[name] = toArrays(wb.getWorksheet(name));
+    loaded[name] = toArrays(wb.getWorksheet(name));
   }
-  hf = HyperFormula.buildFromSheets(sheets, { licenseKey: 'gpl-v3' });
+  return { sheets: loaded, hf: HyperFormula.buildFromSheets(loaded, { licenseKey: 'gpl-v3' }) };
+}
+
+before(async () => {
+  ({ sheets, hf } = await load(SAMPLE, 'main'));
 });
 
 // Summary: value in column C of the row whose column A is `key`.
@@ -130,4 +134,16 @@ test('mistakes are counted per category', () => {
   assert.equal(v('Summary', 'mistakes_security'), 2);
   assert.equal(v('Summary', 'mistakes_data'), 1);
   assert.equal(v('Summary', 'mistakes_testing'), 0);
+});
+
+test('P1/P2 balance is checked within each track', async () => {
+  const tracks = { M1: ['TypeScript', 'P1'], M2: ['TypeScript', 'P1'], M3: ['.NET', 'P2'], M4: ['.NET', 'P2'] };
+  const skewed = { ...SAMPLE, members: SAMPLE.members.map((m) => ({ ...m, track: tracks[m.id][0], placement_w0: tracks[m.id][1] })) };
+  const other = await load(skewed, 'skewed');
+  const vals = other.hf.getSheetValues(other.hf.getSheetId('Summary'));
+  assert.equal(vals.find((row) => row[0] === 'p1_p2_balanced')[2], 'Unbalanced');
+});
+
+test('members carry their track', () => {
+  assert.equal(v('Members', 'track', 'M3'), '.NET');
 });

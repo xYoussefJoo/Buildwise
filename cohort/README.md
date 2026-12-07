@@ -35,7 +35,7 @@ Every week is **practice and feedback**, not reading.
 
 ## How to submit
 
-- **Code work** (Daily Diffs, the incident): fork the repo you're given, push your fix to a branch, and open a PR **in your fork**. Write your findings in the PR description. Never comment on the original PR, because others would see your answers.
+- **Code work** (Daily Diffs, the incident) comes in two tracks, **TypeScript / Node** and **C# / .NET**; you chose yours at sign-up. Fork the repo for your track, push your fix to a branch, and open a PR **in your fork**. Write your findings in the PR description. Never comment on the original PR, because others would see your answers.
 - **Design work** (data, tools, system design, capstone): a Google Doc shared as "anyone with the link can comment", posted in the week's thread.
 - **Mistake log:** the form linked in `#mistakes`, using `cohort/templates/mistake-log.md`.
 

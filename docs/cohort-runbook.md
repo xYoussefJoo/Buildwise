@@ -6,7 +6,7 @@ For the organizer. Follow it every week from 2027-01-04 to 2027-03-07. Spec: `do
 
 - [ ] **Discord server** with: `#announcements`, `#week-00` … `#week-08`, `#free-topic`, `#mistakes`, and the voice channel `live-call`. Members can post in the week threads; only the organizer posts in `#announcements`.
 - [ ] Sign-up form closed. 10–25 members accepted (15 if only one senior agreed). Each is on the `Members` sheet with a `member_id` (M01…), and every accepted member has `consent_reuse = Yes`.
-- [ ] **Assign placement forms:** shuffle the member list and alternate P1/P2, so the two groups differ by at most one. Check `Summary > p1_p2_balanced = OK`.
+- [ ] **Assign placement forms per track:** within each track, shuffle the members and alternate P1/P2, so P1 and P2 differ by at most one **in each track**. Check `Summary > p1_p2_balanced = OK`.
 - [ ] Dry run with 2 test accounts: each can open only their assigned repo, and their scores land in the workbook.
 
 ## Every week
@@ -21,7 +21,7 @@ For the organizer. Follow it every week from 2027-01-04 to 2027-03-07. Spec: `do
 
 ## Week 0 (2027-01-04)
 
-- [ ] Invite each member **only their assigned repo** (`buildwise-p1` or `buildwise-p2`), as a read collaborator. Check with `gh api repos/xYoussefJoo/buildwise-p1/collaborators` that no P2 member is listed (and the reverse).
+- [ ] Invite each member **only their assigned repo**, as a read collaborator: `buildwise-p1-ts`, `buildwise-p2-ts`, `buildwise-p1-net` or `buildwise-p2-net` (`Members > track` + `placement_w0`). Check with `gh api repos/xYoussefJoo/<repo>/collaborators` that each repo lists only its own members.
 - [ ] Fill in `Placement > w0_caught` and `w0_design` as the answers come in.
 
 ## Weeks 5–8 (Ramadan)
@@ -31,7 +31,7 @@ For the organizer. Follow it every week from 2027-01-04 to 2027-03-07. Spec: `do
 
 ## Week 8 (2027-03-01)
 
-- [ ] Remove each member's week-0 repo access and invite them to **the other repo** (`Members > placement_w8`).
+- [ ] Remove each member's week-0 repo access and invite them to **the other repo** in their track (`Members > placement_w8`).
 - [ ] Fill in `Placement > w8_caught` and `w8_design`, and copy the feedback form's answers into `Usefulness`.
 - [ ] After the final call (Mar 6), send `cohort/messages/presale.md` with the blanks filled in. Record each payment in `PreSale` **with its payment reference**.
 

@@ -28,7 +28,7 @@ const SHEETS = {
     ['status', 10, 'input', 'Active,Audit,Dropped'], ['consent_reuse', 12, 'input', 'Yes'],
     ['consent_named', 12, 'input', 'Yes,No'], ['consent_claude', 12, 'input', 'Yes,No'],
     ['placement_w0', 12, 'input', 'P1,P2'], ['did_w0', 9, 'calc'], ['placement_w8', 12, 'calc'],
-    ['claude_allowed', 20, 'calc'],
+    ['claude_allowed', 20, 'calc'], ['track', 12, 'input', 'TypeScript,.NET'],
   ],
   Submissions: [
     ['member_id', 10, 'calc'], ...weekCols(1).map((_, i) => [`w${i + 1}`, 6, 'input', 'Y']),
@@ -161,8 +161,9 @@ function addSummary(wb) {
     { target: 0.5, fmt: '0%' });
   put('activity_w1_4', 'Activity rate, weeks 1-4', (a) => `IF(C${a.w0_members}=0,"",SUMIF(${M('I')},"Yes",${range('Activity', 'J')})/(C${a.w0_members}*4))`, { fmt: '0%' });
   put('activity_w5_8', 'Activity rate, weeks 5-8', (a) => `IF(C${a.w0_members}=0,"",SUMIF(${M('I')},"Yes",${range('Activity', 'K')})/(C${a.w0_members}*4))`, { fmt: '0%' });
-  put('p1_p2_balanced', 'Placement forms balanced (P1 vs P2)', () => `IF(ABS(COUNTIF(${M('H')},"P1")-COUNTIF(${M('H')},"P2"))<=1,"OK","Unbalanced")`,
-    { note: 'Assigned P1 and P2 differ by at most 1' });
+  const gap = (track) => `ABS(COUNTIFS(${M('H')},"P1",${M('L')},"${track}")-COUNTIFS(${M('H')},"P2",${M('L')},"${track}"))`;
+  put('p1_p2_balanced', 'Placement forms balanced (P1 vs P2, per track)', () => `IF(AND(${gap('TypeScript')}<=1,${gap('.NET')}<=1),"OK","Unbalanced")`,
+    { note: 'Within each track, assigned P1 and P2 differ by at most 1' });
 
   title('Usefulness by stage (average, 1-5)');
   STAGES.forEach((stage, i) => {
@@ -213,7 +214,7 @@ function addHowTo(wb) {
     ['7. Before sending work to Claude, check Members > claude_allowed.'],
     ['8. Summary holds every bar from the design doc; the decision doc reads from it.'],
     [''],
-    ['Example Members row (format only, not counted): M01 | Mariam H. | B | Active | Yes | No | Yes | P1', { italic: true, color: { argb: 'FF595959' } }],
+    ['Example Members row (format only, not counted): M01 | Mariam H. | B | Active | Yes | No | Yes | P1 | (formulas) | TypeScript', { italic: true, color: { argb: 'FF595959' } }],
   ].forEach(([t, f = {}], i) => {
     const c = how.getCell(`A${i + 1}`);
     c.value = t; c.font = { ...FONT, ...f };
@@ -228,6 +229,7 @@ function fillSample(wb, sample) {
     const ws = wb.getWorksheet('Members');
     ['id', 'name', 'angle', 'status', 'consent_reuse', 'consent_named', 'consent_claude', 'placement_w0']
       .forEach((k, j) => { ws.getCell(`${col(j)}${r}`).value = m[k]; });
+    if (m.track) ws.getCell(`L${r}`).value = m.track;
   });
   for (const [id, weeks] of Object.entries(sample.submissions ?? {})) {
     weeks.forEach((w) => { wb.getWorksheet('Submissions').getCell(`${col(w)}${rowOf[id]}`).value = 'Y'; });

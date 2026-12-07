@@ -4,7 +4,7 @@
 See how far you've come. You'll do the same kind of placement as week 0, with a different diff and a different design question of the same difficulty, so the comparison is fair.
 
 ## Exercise
-You'll get access to the **other** placement repo (`buildwise-p1` or `buildwise-p2`, whichever you didn't have in week 0).
+You'll get access to the **other** placement form in your track (P1 or P2, whichever you didn't have in week 0).
 
 1. **Daily Diff.** Review the PR like a real one, and time yourself. Do it alone, without AI help.
 2. **Design question.** Answer `QUESTION.md` in the repo.

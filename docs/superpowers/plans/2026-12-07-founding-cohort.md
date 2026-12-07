@@ -63,7 +63,7 @@
   - Nothing under `private/` and no file containing the marker `BUILDWISE-PRIVATE` is ever tracked in git.
   - Placement diffs live only in `buildwise-p1` and `buildwise-p2`.
   - Call recordings are deleted after the cohort.
-- **Code track:** one track, chosen on **2026-12-15** from interview and sign-up stacks (founder). Tasks 4, 5 and 9 start only after that. If the track is TypeScript: Node ≥ 24, Express 5, `node:sqlite`, `node --test`, matching `daily-diffs/001-user-search`. Otherwise: that stack's usual web framework, its built-in or most common SQL access and test runner, the same layout (base app on `main`, AI-style PR on a branch, private `verify-bugs` test).
+- **Code tracks (founder, 2026-12-07):** **TypeScript / Node** and **C# / .NET** (ASP.NET Core minimal API, .NET 10, `Microsoft.Data.Sqlite`, xUnit). Tasks 4, 5 and 9 build every exercise in both tracks with the same planted bugs. Placement repos: `buildwise-p1-ts`, `buildwise-p2-ts`, `buildwise-p1-net`, `buildwise-p2-net`. Daily Diffs: `daily-diffs/<nnn>-<slug>-ts/` and `-dotnet/`. Superseded: "one track, chosen on 2026-12-15". If the track is TypeScript: Node ≥ 24, Express 5, `node:sqlite`, `node --test`, matching `daily-diffs/001-user-search`. Otherwise: that stack's usual web framework, its built-in or most common SQL access and test runner, the same layout (base app on `main`, AI-style PR on a branch, private `verify-bugs` test).
 
 ## Review Focus
 

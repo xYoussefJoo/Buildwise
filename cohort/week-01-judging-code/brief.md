@@ -4,7 +4,7 @@
 Learn to judge code you didn't write, which today is mostly code an AI wrote. This is the base for every later week: you can't design or troubleshoot well if you can't tell when code is wrong.
 
 ## Exercise
-Two Daily Diffs, each a pull request written by an AI coding assistant, in the cohort's code track. The links are pinned in `#week-01`.
+Two Daily Diffs in your track (TypeScript / Node or C# / .NET), each a pull request written by an AI coding assistant. Both tracks get the same problems to find, so everyone's scores compare fairly. The links for each track are pinned in `#week-01`.
 
 For **each** diff:
 1. Read the folder's `README.md` for context, then review the PR like a real one. Time yourself.

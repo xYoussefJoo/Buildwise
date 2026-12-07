@@ -7,7 +7,7 @@ const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
 export const SIGNUP_FIELDS = [
   'name', 'email', 'phone_instapay', 'angle', 'years', 'can_build_small_web_app',
-  'stack', 'goal', 'commit_3_4h', 'consent_reuse', 'consent_named', 'consent_claude',
+  'track', 'stack', 'goal', 'commit_3_4h', 'consent_reuse', 'consent_named', 'consent_claude',
 ];
 export const CONSENT_TEXT = [
   'I agree that my anonymised submissions and mistake logs may be reused as Buildwise content.',
@@ -138,4 +138,15 @@ test('decision template has the bars split by Ramadan, the override check and th
   for (const s of ['private/cohort-1-decision.md', 'Weeks 1–4', 'Weeks 5–8', 'top_stage_1', 'top_stage_2', 'override_candidate', '0.5',
     'Shorten the weeks and run cohort 2', 'Fix the exercises before building anything',
     "Test approach B's price on a landing page before building anything"]) assert.ok(d.includes(s), s);
+});
+
+test('both code tracks are named the same way everywhere', () => {
+  const form = read('cohort/sign-up-form.md');
+  const trackQuestion = form.slice(form.indexOf('### `track`'), form.indexOf('### `stack`'));
+  assert.ok(trackQuestion.includes('TypeScript / Node') && trackQuestion.includes('C# / .NET'), 'track question offers both tracks');
+  const runbook = read('docs/cohort-runbook.md');
+  for (const repo of ['buildwise-p1-ts', 'buildwise-p2-ts', 'buildwise-p1-net', 'buildwise-p2-net']) {
+    assert.ok(runbook.includes(repo), repo);
+  }
+  for (const w of [0, 1, 8]) assert.match(read(briefPath(w)), /your track/i, `week ${w} brief names the track`);
 });
