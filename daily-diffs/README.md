@@ -13,4 +13,6 @@ You are scored on bugs caught, bugs missed, false alarms, time taken, and how cl
 
 | # | Folder | Stack | Pull request |
 |---|---|---|---|
-| 001 | `001-user-search` | Express 5 · TypeScript · SQLite | "Add user search endpoint" |
+| 001 | `001-user-search` | Express 5 · TypeScript · SQLite | "Add user search endpoint" (used in interviews) |
+| 002 | `002-csv-export-ts` / `002-csv-export-dotnet` | TypeScript / Node · C# / .NET 10 | "Add CSV export of users" (cohort week 1) |
+| 003 | `003-login-rate-limit-ts` / `003-login-rate-limit-dotnet` | TypeScript / Node · C# / .NET 10 | "Rate-limit failed logins" (cohort week 1) |
