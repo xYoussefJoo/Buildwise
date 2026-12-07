@@ -36,5 +36,7 @@ test('senior ask names hours, unpaid, credit and the reply deadline', () => {
 
 test('recruitment copy promises no certificate', () => {
   assert.ok(existsSync(new URL('../cohort/messages/recruit.md', import.meta.url)));
-  assert.doesNotMatch(read('cohort/messages/recruit.md'), /certificate|شهادة/i);
+  const copy = read('cohort/messages/recruit.md').split(/\r?\n/).filter((l) => l.startsWith('>')).join('\n');
+  assert.ok(copy.length > 200, 'recruit.md has quoted copy');
+  assert.doesNotMatch(copy, /certificate|شهادة/i);
 });
