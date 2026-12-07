@@ -69,7 +69,7 @@ const CALC = {
   Submissions: {
     member_id: idFrom,
     count: (r) => `COUNTIF(B${r}:I${r},"Y")`,
-    finisher: (r) => `IF(AND(Members!I${r}="Yes",J${r}>=6),"Yes","No")`,
+    finisher: (r) => `IF(AND(Members!I${r}="Yes",Members!D${r}<>"Audit",J${r}>=6),"Yes","No")`,
     w1_4: (r) => `COUNTIF(B${r}:E${r},"Y")`,
     w5_8: (r) => `COUNTIF(F${r}:I${r},"Y")`,
   },

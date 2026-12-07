@@ -9,6 +9,8 @@ Each folder is a small, runnable app. Its Daily Diff is an open pull request, "w
 3. Write your findings in the form or doc you were sent, **not as PR comments**, so other people can't see them.
 4. Optional: check out the branch, fix the bugs, and add a test that would have caught each one.
 
+**These pull requests are practice material: never merge them.** Each one carries the label `practice: do not merge`.
+
 You are scored on bugs caught, bugs missed, false alarms, time taken, and how clearly you explain each finding.
 
 | # | Folder | Stack | Pull request |

@@ -8,12 +8,12 @@ Troubleshoot a real production problem: start from a complaint, read the evidenc
 
 You get:
 - the clinic booking API in your track: `app-ts/` (TypeScript / Node) or `app-dotnet/` (C# / .NET);
-- `logs/app.log`: the API's production log from that morning (about 300 lines, one JSON object per line; times are UTC, Cairo is UTC+2).
+- `logs/app.log`: the production log from that morning (about 300 lines, one JSON object per line; times are UTC, Cairo is UTC+2). It also has lines from parts that aren't in your repo (the gateway's access log, health checks, the reminder-email job); the repo is only the booking API.
 
 Steps:
 1. **Find the root cause.** Use the log to find what happened to doctor 3's 10:20 slot, then find the code that allowed it. Don't stop at the first odd thing you see in the log.
 2. **Reproduce it** with an automated test that fails today.
-3. **Fix it** so the test passes, without breaking the existing tests. The fix should still hold if the calendar service gets slower.
+3. **Fix it** so the test passes, without breaking the existing tests. The fix should hold in production, not only in your test.
 4. **Write a postmortem** with `templates/postmortem.md`.
 
 ## What to submit

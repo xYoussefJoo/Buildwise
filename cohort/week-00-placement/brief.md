@@ -25,4 +25,4 @@ Diff: `rubrics/daily-diff.md`. Design: `rubrics/design.md` (0–10). You'll see 
 No entries this week: you'll see what you missed in placement after the week-8 final check, and log it then. Saturday's call is a welcome and an introduction to the cohort, not an answer walkthrough.
 
 ## Due
-Submission: Thursday 2027-01-07. Call: Saturday 2027-01-09. Mistake log: Sunday 2027-01-10.
+Submission: Saturday 2027-01-09, before the call (Thursday Jan 7 is Coptic Christmas). Call: Saturday 2027-01-09. Mistake log: Sunday 2027-01-10.

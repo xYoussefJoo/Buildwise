@@ -161,3 +161,10 @@ test('a placement with a track the workbook does not know is flagged', async () 
   const vals = other.hf.getSheetValues(other.hf.getSheetId('Summary'));
   assert.equal(vals.find((row) => row[0] === 'p1_p2_balanced')[2], 'Check tracks');
 });
+
+test('an Audit member is never a finisher, even with 6+ submissions', async () => {
+  const audit = { ...SAMPLE, submissions: { ...SAMPLE.submissions, M2: [1, 2, 3, 4, 5, 6, 7] } };
+  const other = await load(audit, 'audit');
+  const vals = other.hf.getSheetValues(other.hf.getSheetId('Summary'));
+  assert.equal(vals.find((row) => row[0] === 'finishers')[2], 2, 'M2 is Audit, so only M1 and M3 finish');
+});
