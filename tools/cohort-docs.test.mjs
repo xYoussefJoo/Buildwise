@@ -112,10 +112,10 @@ for (const w of [2, 3, 4, 5]) {
 
 test('retro form asks usefulness and difficulty separately for weeks 1-7', () => {
   const r = read('cohort/retro-form.md');
-  assert.match(r, /How useful was this week? (1–5)/);
-  assert.match(r, /How hard was this week? (1–5)/);
+  assert.ok(r.includes('How useful was this week? (1–5)'), 'usefulness question');
+  assert.ok(r.includes('How hard was this week? (1–5)'), 'difficulty question');
   for (const stage of ['Judging code', 'Data', 'Choosing tools', 'System design I', 'System design II', 'Troubleshooting', 'Capstone']) assert.ok(r.includes(stage), stage);
-  assert.match(r, /What should the app build first?/);
+  assert.ok(r.includes('What should the app build first?'), 'build-first question');
 });
 
 test('pre-sale message asks for a real InstaPay payment with a reference', () => {
