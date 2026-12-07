@@ -82,3 +82,29 @@ test('decision-record and postmortem templates exist', () => {
   assert.ok(existsSync(new URL('../cohort/templates/decision-record.md', import.meta.url)));
   assert.ok(existsSync(new URL('../cohort/templates/postmortem.md', import.meta.url)));
 });
+
+const WEEKS = {
+  0: 'week-00-placement', 1: 'week-01-judging-code', 2: 'week-02-data', 3: 'week-03-choosing-tools',
+  4: 'week-04-system-design-1', 5: 'week-05-system-design-2', 6: 'week-06-troubleshooting',
+  7: 'week-07-capstone', 8: 'week-08-final',
+};
+const briefPath = (w) => `cohort/${WEEKS[w]}/brief.md`;
+const exists = (p) => existsSync(new URL(`../${p}`, import.meta.url));
+
+for (const w of [0, 1, 2, 3, 4, 5, 6, 7, 8]) {
+  test(`week ${w} brief follows the template and the time budget`, { skip: !exists(briefPath(w)) && w > 3 ? 'not written yet' : false }, () => {
+    const b = read(briefPath(w));
+    assert.deepEqual(headings(b), BRIEF_SECTIONS);
+    if (w >= 1 && w <= 4) assert.match(b, /3–4 hours/);
+    if (w >= 5) assert.match(b, /2–3 hours/);
+    assert.doesNotMatch(b, /model answer|answer key|planted/i, 'no answers in a public brief');
+  });
+}
+
+for (const w of [2, 3]) {
+  test(`week ${w} model answer is private and marked`, () => {
+    const p = new URL(`../private/cohort/week-0${w}/model-answer.md`, import.meta.url);
+    assert.ok(existsSync(p), 'exists');
+    assert.match(readFileSync(p, 'utf8').split(/\r?\n/)[0], /BUILDWISE-PRIVATE/);
+  });
+}
