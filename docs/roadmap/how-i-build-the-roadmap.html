@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How I Build the Buildwise Roadmap</title>
+<style>
+  @page { size: A4; margin: 16mm 16mm 18mm; }
+  :root {
+    --ink: #1b2430; --muted: #5b6573; --line: #d9dee5; --bg-soft: #f4f6f9;
+    --brand: #1f3a5f; --accent: #e0803a; --ok: #2f7d5b; --warn: #b5532a;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: var(--ink); font-size: 10.5pt; line-height: 1.5; margin: 0; }
+  h1 { font-size: 24pt; line-height: 1.15; margin: 0 0 6px; color: var(--brand); letter-spacing: -0.3px; }
+  h2 { font-size: 14pt; color: var(--brand); margin: 22px 0 8px; padding-bottom: 4px; border-bottom: 2px solid var(--line); break-after: avoid; }
+  h3 { font-size: 11pt; margin: 14px 0 4px; break-after: avoid; }
+  p { margin: 0 0 8px; }
+  ul, ol { margin: 0 0 8px; padding-left: 20px; }
+  li { margin-bottom: 3px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 9pt; }
+  .cover { padding: 18px 20px; background: var(--brand); color: #fff; border-radius: 10px; margin-bottom: 16px; }
+  .cover h1 { color: #fff; }
+  .cover p { color: #dfe7f1; margin: 0; }
+  .tag { display: inline-block; font-size: 8pt; font-weight: 600; letter-spacing: .4px; text-transform: uppercase; padding: 2px 8px; border-radius: 99px; background: rgba(255,255,255,.16); color: #fff; margin-bottom: 10px; }
+  .box { background: var(--bg-soft); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 8px 0 10px; break-inside: avoid; }
+  .box.accent { border-left: 4px solid var(--accent); }
+  .box.ok { border-left: 4px solid var(--ok); }
+  .box.warn { border-left: 4px solid var(--warn); }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: 9.5pt; break-inside: avoid; }
+  th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  th { background: var(--bg-soft); font-weight: 600; color: var(--brand); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .step { display: grid; grid-template-columns: 30px 1fr; gap: 10px; margin: 8px 0; break-inside: avoid; }
+  .num { width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 10pt; }
+  .page-break { break-before: page; }
+  .timeline { width: 100%; margin: 6px 0 4px; }
+  footer { position: fixed; bottom: -12mm; left: 0; right: 0; font-size: 8pt; color: var(--muted); display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+
+
+<div class="cover">
+  <span class="tag">Before the roadmap</span>
+  <h1>How I build the Buildwise web-app roadmap</h1>
+  <p>My method, my reasoning, and the questions I need you to answer first, so you can check my thinking before I write the roadmap itself.</p>
+  <p style="margin-top:8px;font-size:9pt;color:#b9c7d8">Buildwise · draft for the founder · 2026-12-07</p>
+</div>
+
+<h2>1. The short version</h2>
+<p>A roadmap is a set of <b>bets in order</b>, not a feature list with dates. For Buildwise, the biggest unknowns aren't technical. They're whether people <b>finish</b>, <b>improve</b> and <b>pay</b>. The founding cohort (Jan 4 – Mar 7, 2027) answers those three, so I'm building the roadmap around that evidence:</p>
+<div class="box accent">
+  <b>Every phase starts only when the phase before it has produced evidence.</b> Each phase has a clear goal, the features that serve it, the number that proves it worked, and a <b>gate</b>: a go / change / stop decision with the threshold written down in advance. Far-off phases stay deliberately vague, because the cohort's results will reshape them.
+</div>
+
+<h2>2. What the roadmap is for, and who reads it</h2>
+<div class="grid2">
+  <div class="box">
+    <h3>It should help you decide</h3>
+    <ul>
+      <li>what the app builds <b>first</b>, and what it doesn't build at all;</li>
+      <li>when to start building, and with how many people;</li>
+      <li>when to charge, and how much;</li>
+      <li>when to stop or change direction.</li>
+    </ul>
+  </div>
+  <div class="box">
+    <h3>It is not</h3>
+    <ul>
+      <li>a promise of dates past the next gate;</li>
+      <li>a list of every feature we could imagine;</li>
+      <li>the learning roadmap for members (that's the 6 stages the cohort already follows);</li>
+      <li>an investor pitch (that can be cut from it later).</li>
+    </ul>
+  </div>
+</div>
+<p class="muted small">Assumption: the readers are you, the seniors who help, and anyone who joins to build. If an investor will read it, the structure stays the same but I'd add a one-page summary and the numbers behind each gate.</p>
+
+<h2>3. What I already know (my inputs)</h2>
+<table>
+  <tr><th style="width:30%">Input</th><th>What it tells the roadmap</th></tr>
+  <tr><td><b>Your product decision</b></td><td>Buildwise teaches <b>judgment, not syntax</b>. The four end abilities: design a system · choose the database and language, and design the data · troubleshoot · learn from mistakes.</td></tr>
+  <tr><td><b>Desk research</b> (Dec 5)</td><td>The pain is strong and hiring is shifting toward "review and fix AI code". <b>Willingness to pay is weak.</b> SharpSkill and others already do daily "spot the bug", so practice alone isn't the edge: <b>realism + measured improvement</b> is.</td></tr>
+  <tr><td><b>The cohort design</b> (approved)</td><td>The default first build is <b>placement + Daily Diffs</b>. Another stage goes first only if it beats Judging code by ≥ 0.5 on usefulness <b>and</b> shows improvement. The missed-bar actions are already written down.</td></tr>
+  <tr><td><b>Your track decision</b></td><td>Two code tracks, TypeScript and .NET. The app must serve both from day one, or we choose one for the first release.</td></tr>
+  <tr><td><b>What's already built</b></td><td>12 exercise apps with planted bugs, answer keys, rubrics, a mistake taxonomy and a scoring workbook. <b>This is the app's first content</b>, so the roadmap starts with a content library, not an empty product.</td></tr>
+  <tr><td><b>Constraints</b></td><td>About 2 developers, about 12 weeks for an MVP (from the first assessment). Egyptian pricing. A free cohort followed by a real-money pre-sale.</td></tr>
+</table>
+
+<h2>4. How I think: six rules I follow</h2>
+
+<div class="step"><div class="num">1</div><div><b>Evidence gates, not dates.</b> Each phase ends with a measurable gate set <i>before</i> we see the result, so we can't talk ourselves into continuing. Example: "≥ 25% of finishers paid". If a gate is missed, the roadmap already says what happens: change the thing and retest, or stop.</div></div>
+
+<div class="step"><div class="num">2</div><div><b>Build the hard-to-copy part first.</b> Anyone can publish a list of topics (roadmap.sh is free). What's hard to copy is <b>realistic practice + scoring + a mistake map that shows improvement</b>. The first release puts that loop in the app; content pages and community features come later.</div></div>
+
+<div class="step"><div class="num">3</div><div><b>Do it by hand before automating it.</b> Anything the cohort does by hand (scoring, peer review, the mistake log) only moves into code once we know it matters and how it should work. The cohort is our specification.</div></div>
+
+<div class="step"><div class="num">4</div><div><b>Now / Next / Later, with less detail further out.</b> "Now" has features and weekly tasks. "Next" has goals and candidate features. "Later" has only directions. Planning details for a phase that may never happen is wasted work.</div></div>
+
+<div class="step"><div class="num">5</div><div><b>Every feature must answer "which number does this move?"</b> The numbers that matter: activation (the first Daily Diff done in 24 hours), weekly return rate, measured improvement (catch rate, design score), and paid conversion. A feature that moves none of them waits.</div></div>
+
+<div class="step"><div class="num">6</div><div><b>Name the cut list.</b> Every phase says what we're <b>not</b> building. Your first idea had a timer, habit tracker, IDE for all languages, to-do list and reminder emails; most of those stay cut until the data asks for them.</div></div>
+
+<h2>5. The shape the roadmap will take</h2>
+<svg class="timeline" viewBox="0 0 700 150" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial" font-size="11">
+  <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#5b6573"/></marker></defs>
+  <line x1="10" y1="70" x2="690" y2="70" stroke="#d9dee5" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="10" y="40" width="140" height="60" rx="8" fill="#1f3a5f"/>
+  <text x="80" y="62" fill="#fff" text-anchor="middle" font-weight="600">Phase 0 · Validate</text>
+  <text x="80" y="80" fill="#dfe7f1" text-anchor="middle" font-size="10">cohort · Dec–Mar</text>
+  <polygon points="168,70 180,58 192,70 180,82" fill="#e0803a"/>
+  <text x="180" y="108" text-anchor="middle" fill="#b5532a" font-size="10" font-weight="600">Gate A</text>
+  <rect x="205" y="40" width="140" height="60" rx="8" fill="#2c5282"/>
+  <text x="275" y="62" fill="#fff" text-anchor="middle" font-weight="600">Phase 1 · MVP</text>
+  <text x="275" y="80" fill="#dfe7f1" text-anchor="middle" font-size="10">~12 weeks</text>
+  <polygon points="363,70 375,58 387,70 375,82" fill="#e0803a"/>
+  <text x="375" y="108" text-anchor="middle" fill="#b5532a" font-size="10" font-weight="600">Gate B</text>
+  <rect x="400" y="40" width="130" height="60" rx="8" fill="#3b6ea5"/>
+  <text x="465" y="62" fill="#fff" text-anchor="middle" font-weight="600">Phase 2 · Paid</text>
+  <text x="465" y="80" fill="#eef3f9" text-anchor="middle" font-size="10">launch + next stage</text>
+  <polygon points="548,70 560,58 572,70 560,82" fill="#e0803a"/>
+  <text x="560" y="108" text-anchor="middle" fill="#b5532a" font-size="10" font-weight="600">Gate C</text>
+  <rect x="585" y="40" width="100" height="60" rx="8" fill="#8fa9c9"/>
+  <text x="635" y="62" fill="#fff" text-anchor="middle" font-weight="600">Phase 3</text>
+  <text x="635" y="80" fill="#fff" text-anchor="middle" font-size="10">teams · later</text>
+  <text x="10" y="24" fill="#5b6573" font-size="10">Detail:  high ────────────────────────────────────────────────────►  low</text>
+</svg>
+
+<table>
+  <tr><th style="width:17%">Phase</th><th style="width:30%">Goal</th><th>What I'll write for it</th></tr>
+  <tr><td><b>0 · Validate</b><br><span class="muted small">now → Mar 2027</span></td><td>Prove people finish, improve and pay, by hand.</td><td>Already planned (the cohort). The roadmap only adds what the app team does <i>during</i> it: technical spikes, and turning the cohort content into app content.</td></tr>
+  <tr><td><b>Gate A</b></td><td colspan="2">The cohort decision doc: which stage is built first, plus go / change / stop. The thresholds are already in the design.</td></tr>
+  <tr><td><b>1 · MVP</b><br><span class="muted small">~12 weeks</span></td><td>One stage in the app, end to end, for founding members.</td><td>Features, cut list, weekly milestones, the activation and retention numbers to hit, the main risks (running members' code safely, scoring with AI), and an AI cost per user.</td></tr>
+  <tr><td><b>Gate B</b></td><td colspan="2">Beta numbers: do people come back weekly? Do scores improve? Does the founding price convert?</td></tr>
+  <tr><td><b>2 · Paid</b></td><td>Public paid launch, plus the second stage.</td><td>Goals and candidate features (the next stage chosen from cohort data, the mistake map, a shareable score), pricing, and channels.</td></tr>
+  <tr><td><b>3 · Later</b></td><td>Teams and bootcamps (B2B), and the community.</td><td>Directions only: a team dashboard, cohorts sold to companies, and community features once the group shows real use.</td></tr>
+</table>
+
+<h2>6. How I'll choose what goes in each phase</h2>
+<p>For every candidate feature I score four things, then sort by the result. The scores go in an appendix so you can disagree with any of them.</p>
+<table>
+  <tr><th style="width:24%">Question</th><th>What I look at</th></tr>
+  <tr><td><b>Evidence</b></td><td>Did the cohort, interviews or research show people need it? (strong / some / none)</td></tr>
+  <tr><td><b>Moves a number</b></td><td>Activation, weekly return, measured improvement or payment: which one, and how directly?</td></tr>
+  <tr><td><b>Effort</b></td><td>Developer-weeks for 2 people, including tests and content.</td></tr>
+  <tr><td><b>Risk removed</b></td><td>Does building it answer a scary unknown early (e.g. "can we run members' code safely and cheaply?")?</td></tr>
+</table>
+<p>Two hard rules sit above the scoring: <b>dependencies</b> (you can't show a mistake map before scoring exists), and <b>the gate rule</b> (nothing from a later phase starts before its gate opens).</p>
+
+<h2>7. The branches I'll write down in advance</h2>
+<p>Because Gate A isn't decided yet, the roadmap will show what changes in each likely case, so nobody has to re-plan from scratch in March:</p>
+<table>
+  <tr><th style="width:36%">If the cohort shows…</th><th>Then the roadmap…</th></tr>
+  <tr><td>Daily Diffs are the most useful stage (the default)</td><td>MVP = placement + Daily Diffs + scoring + mistake map.</td></tr>
+  <tr><td>Another stage (e.g. system design) wins by ≥ 0.5 and shows improvement</td><td>MVP = that stage's exercise format first, which needs a different scoring approach (a rubric, not a bug list).</td></tr>
+  <tr><td>Job seekers (angle B) dominate</td><td>Phase 2 adds interview-style rounds and a shareable score before team features.</td></tr>
+  <tr><td>Employed juniors and managers (angle A) dominate</td><td>Phase 2–3 bring the team dashboard and company pilots forward.</td></tr>
+  <tr><td>People finish and improve, but don't pay</td><td>No MVP yet: test pricing on a landing page first (as the design already says).</td></tr>
+  <tr><td>People don't finish</td><td>Shorten the exercises and run cohort 2 before any build.</td></tr>
+</table>
+
+<h2>8. The technical questions I'll answer inside the roadmap</h2>
+<div class="box warn">
+  <ul>
+    <li><b>Running members' code safely.</b> Fixes and tests need to run in a sandbox. That's the biggest technical risk and cost, so I'll propose a spike during the cohort (Phase 0) to measure it.</li>
+    <li><b>Two tracks.</b> Should the MVP run both TypeScript and .NET exercises, or launch one first? The answer depends on the sign-up split.</li>
+    <li><b>Scoring with AI.</b> What Claude scores, what people score, and the cost per member per month, using the cohort's real numbers instead of estimates.</li>
+    <li><b>The app's own stack.</b> I'll recommend one stack and explain why. You built LEGAN with .NET + Next.js, so that's a strong candidate, but it's your call (question 3 below).</li>
+  </ul>
+</div>
+
+<h2>9. How I'll make it, step by step</h2>
+<ol>
+  <li><b>You read this document</b> and answer the questions in section 10.</li>
+  <li>I write the roadmap as a design doc in the repo (<span class="small">docs/superpowers/specs/</span>), with Phase 1 in detail and Phases 2–3 as goals and directions.</li>
+  <li>A fresh reviewer reads it as if they had to build from it, and I bring you only the questions that need your decision.</li>
+  <li>You approve it. I export it to PDF too, and it gets <b>updated at each gate</b>: Gate A in March rewrites Phase 1 with real data.</li>
+</ol>
+
+<h2>10. What I need from you first</h2>
+<table>
+  <tr><th style="width:5%">#</th><th>Question</th><th style="width:38%">Why it matters</th></tr>
+  <tr><td>1</td><td>Who will <b>build</b> the app, and how many hours a week? (You alone, you + one developer, a hire?)</td><td>Sets how big Phase 1 can be and how long it takes.</td></tr>
+  <tr><td>2</td><td>When can building <b>start</b>: during the cohort (risky but faster) or after Gate A in March?</td><td>Decides whether Phase 1 work overlaps Phase 0.</td></tr>
+  <tr><td>3</td><td>Do you want to build the app in <b>.NET + Next.js</b> (what you know from LEGAN), TypeScript end to end, or should I recommend?</td><td>Changes speed, hiring and hosting.</td></tr>
+  <tr><td>4</td><td>Is there a <b>budget</b> per month for hosting, AI and sandboxing before revenue?</td><td>Sets what Phase 1 can afford (e.g. running code in the cloud).</td></tr>
+  <tr><td>5</td><td>Will anyone besides you read the roadmap: seniors, a co-founder, investors?</td><td>Decides the tone and whether I add an investor summary.</td></tr>
+</table>
+<p class="muted small">If you'd rather not answer some of these, say "you decide" and I'll pick, mark each choice as my call, and explain it.</p>
+
+</body>
+</html>

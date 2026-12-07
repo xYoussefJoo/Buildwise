@@ -1,0 +1,520 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Buildwise Web App Roadmap</title><style>
+  @page { size: A4; margin: 16mm 16mm 18mm; }
+  :root {
+    --ink: #1b2430; --muted: #5b6573; --line: #d9dee5; --bg-soft: #f4f6f9;
+    --brand: #1f3a5f; --accent: #e0803a; --ok: #2f7d5b; --warn: #b5532a;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: var(--ink); font-size: 10.5pt; line-height: 1.5; margin: 0; }
+  h1 { font-size: 24pt; line-height: 1.15; margin: 0 0 6px; color: var(--brand); letter-spacing: -0.3px; }
+  h2 { font-size: 14pt; color: var(--brand); margin: 22px 0 8px; padding-bottom: 4px; border-bottom: 2px solid var(--line); break-after: avoid; }
+  h3 { font-size: 11pt; margin: 14px 0 4px; break-after: avoid; }
+  p { margin: 0 0 8px; }
+  ul, ol { margin: 0 0 8px; padding-left: 20px; }
+  li { margin-bottom: 3px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 9pt; }
+  .cover { padding: 18px 20px; background: var(--brand); color: #fff; border-radius: 10px; margin-bottom: 16px; }
+  .cover h1 { color: #fff; }
+  .cover p { color: #dfe7f1; margin: 0; }
+  .tag { display: inline-block; font-size: 8pt; font-weight: 600; letter-spacing: .4px; text-transform: uppercase; padding: 2px 8px; border-radius: 99px; background: rgba(255,255,255,.16); color: #fff; margin-bottom: 10px; }
+  .box { background: var(--bg-soft); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 8px 0 10px; break-inside: avoid; }
+  .box.accent { border-left: 4px solid var(--accent); }
+  .box.ok { border-left: 4px solid var(--ok); }
+  .box.warn { border-left: 4px solid var(--warn); }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: 9.5pt; break-inside: avoid; }
+  th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  th { background: var(--bg-soft); font-weight: 600; color: var(--brand); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .step { display: grid; grid-template-columns: 30px 1fr; gap: 10px; margin: 8px 0; break-inside: avoid; }
+  .num { width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 10pt; }
+  .page-break { break-before: page; }
+  .timeline { width: 100%; margin: 6px 0 4px; }
+  footer { position: fixed; bottom: -12mm; left: 0; right: 0; font-size: 8pt; color: var(--muted); display: flex; justify-content: space-between; }
+
+  table { break-inside: auto; } tr { break-inside: avoid; } hr { border: 0; border-top: 1px dashed var(--line); margin: 18px 0; }
+  code { font-family: Consolas, monospace; font-size: 9pt; background: var(--bg-soft); padding: 0 3px; border-radius: 3px; }
+  h2 { break-before: auto; }
+</style></head><body>
+<div class="cover"><span class="tag">Roadmap · draft for approval</span><h1>Buildwise web app: roadmap</h1>
+<p>From the founding cohort to a paid product: phases, gates, and what we build first.</p>
+<p style="margin-top:8px;font-size:9pt;color:#b9c7d8">Buildwise · 2026-12-07 · method: how-i-build-the-roadmap.pdf</p></div>
+<p><strong>Date:</strong> 2026-12-07 · <strong>Status:</strong> draft for approval · <strong>Method:</strong> <code>docs/roadmap/how-i-build-the-roadmap.pdf</code></p>
+<h2>Intent and why</h2>
+<p>Buildwise trains <strong>the judgment behind the code</strong>:</p>
+<ol>
+<li>design a system;</li>
+<li>choose the database and language, and design the data;</li>
+<li>troubleshoot;</li>
+<li>learn from your own mistakes.</li>
+</ol>
+<p>The founding cohort (Jan 4 – Mar 7, 2027) does this by hand. The web app does it <strong>at scale and with measurement</strong>: realistic AI-written pull requests to review, instant scoring against a known answer key, and a <strong>mistake map</strong> that shows a member improving. Plenty of sites teach coding. What&#39;s hard to copy is <strong>realistic practice + scoring + proof of improvement</strong>, so that&#39;s what the app builds first.</p>
+<p>This roadmap is a set of <strong>bets in order</strong>. Each phase ends in a <strong>gate</strong> with thresholds set in advance; later phases have less detail, because the cohort&#39;s data will reshape them.</p>
+<h2>Decisions already made (founder)</h2>
+<table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Who builds</td>
+<td><strong>The founder and Claude</strong>, no hires</td>
+</tr>
+<tr>
+<td>When building starts</td>
+<td><strong>After the cohort decision (Gate A), mid-March 2027</strong></td>
+</tr>
+<tr>
+<td>Stack</td>
+<td><strong>ASP.NET Core (.NET 10) + Next.js</strong>, the same pattern as LEGAN</td>
+</tr>
+<tr>
+<td>Audience</td>
+<td><strong>Junior and mid-level developers</strong> (wider than the cohort&#39;s 0–3 years)</td>
+</tr>
+<tr>
+<td>Code tracks</td>
+<td><strong>TypeScript / Node and C# / .NET</strong></td>
+</tr>
+<tr>
+<td>Phase 1 approach</td>
+<td><strong>A: review inside the app, no member code runs on our servers</strong></td>
+</tr>
+<tr>
+<td>Beta access</td>
+<td><strong>Invite-only.</strong> Founding members (pre-sale payers) first, their 6 months starting <strong>Jun 7, 2027</strong>; then the waitlist in batches of 20, <strong>free for 4 weeks</strong>, then the founding price</td>
+</tr>
+<tr>
+<td>Content sign-off</td>
+<td><strong>The seniors continue after the cohort</strong> (asked in the same message as the cohort ask); if fewer than 2 agree, launch with <strong>one track</strong></td>
+</tr>
+</tbody></table>
+<h2>Goals</h2>
+<ol>
+<li>Ship one stage of the roadmap as a self-serve web app that a junior or mid-level developer can use alone, without an organizer.</li>
+<li>Prove, with app data, that members <strong>come back weekly</strong>, <strong>measurably improve</strong>, and <strong>pay</strong>.</li>
+<li>Turn the cohort&#39;s hand-made assets (exercises, answer keys, rubrics, mistake taxonomy) into a repeatable <strong>content pipeline</strong>.</li>
+</ol>
+<h2>Non-goals (Phase 1)</h2>
+<ul>
+<li>Running members&#39; code on our servers (that&#39;s approach B; approach C comes in Phase 2).</li>
+<li>Teaching syntax or languages, or an in-browser IDE.</li>
+<li>The timer, habit tracker, to-do list or reminder emails from the first idea (only one weekly recap email, below).</li>
+<li>Community features inside the app: the group stays in Discord.</li>
+<li>Team or bootcamp accounts, a mobile app, certificates, public leaderboards.</li>
+</ul>
+<h2>Anti-goals (failure even if it ships)</h2>
+<ul>
+<li>A content site: pages to read instead of exercises to do.</li>
+<li>Scores members don&#39;t trust, because the AI grades inconsistently or the answer keys are unfair.</li>
+<li>Answer keys leaking (the private/public split from the cohort continues).</li>
+<li>Spending money before evidence: the infrastructure must stay close to zero until Gate B.</li>
+</ul>
+<h2>Constraints</h2>
+<ul>
+<li><strong>People:</strong> the founder (product, content sign-off, users, payments) and Claude (design, code, tests, content drafts). Seniors keep signing off content realism. <strong>[A]</strong> The founder has about 10–15 hours a week for the app, <strong>including reviewing Claude&#39;s work</strong>. So the plan uses <strong>one review point a week</strong> (a demo plus merge), not daily reviews (my call).</li>
+<li><strong>Budget (my call; the founder didn&#39;t set one):</strong> close to zero before revenue. One small VM (about $6–12 a month), SQLite with off-site backups, pay-as-you-go Claude API, and email on a free tier.</li>
+<li><strong>Market:</strong> Egypt first. Prices in EGP, paid via InstaPay (manual) in Phase 1, a payment gateway in Phase 2.</li>
+<li><strong>Privacy:</strong> the public repo holds no answer keys. The production database holds answer keys, so it is never public.</li>
+</ul>
+<h2>Approaches considered (for Phase 1)</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Approach</th>
+<th>Trade-off</th>
+<th>Decision</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A</td>
+<td><strong>Review in the app, no code execution</strong>: click lines, categorise, explain; scored against the answer key and by AI</td>
+<td>Cheapest and safest, the same for both tracks, fits 12 weeks; drops &quot;prove the fix with a test&quot; in-app</td>
+<td><strong>Chosen</strong> (founder)</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Full loop: members&#39; fixes and tests run in containers on our server</td>
+<td>The complete experience; heavy security and hosting cost, two runtimes, puts the 12 weeks at risk</td>
+<td>Only if data shows people won&#39;t pay without it</td>
+</tr>
+<tr>
+<td>C</td>
+<td>A + fixes checked through GitHub: hidden tests run in the member&#39;s private repo via GitHub Actions</td>
+<td>The full loop with no code-running servers; needs a GitHub App</td>
+<td><strong>Phase 2</strong></td>
+</tr>
+</tbody></table>
+<h2>The phases</h2>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Dates <strong>[A]</strong></th>
+<th>Goal</th>
+<th>Ends with</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>0 · Validate</strong></td>
+<td>now → Mar 9, 2027</td>
+<td>The cohort proves people finish, improve and pay, by hand. Small app spikes only.</td>
+<td><strong>Gate A</strong>, Mar 10–14</td>
+</tr>
+<tr>
+<td><strong>1 · MVP</strong></td>
+<td>Mar 15 → Jun 6, 2027 (12 weeks)</td>
+<td>One stage in the app, end to end, for founding members and the waitlist</td>
+<td>Beta, then <strong>Gate B</strong>, early Jul</td>
+</tr>
+<tr>
+<td><strong>2 · Paid launch</strong></td>
+<td>Jul → Sep 2027</td>
+<td>Public paid launch, the fix-and-test loop (C), the second stage</td>
+<td><strong>Gate C</strong>, end of Sep</td>
+</tr>
+<tr>
+<td><strong>3 · Later</strong></td>
+<td>Q4 2027 →</td>
+<td>Teams and bootcamps, more tracks, community</td>
+<td>—</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Phase 0 · Validate (now → Mar 9, 2027)</h2>
+<p>The cohort runs as designed (<code>2026-12-07-founding-cohort-design.md</code>). The app work during it is <strong>three time-boxed spikes</strong> (each under one week, for Claude, with the founder reviewing). Their findings go into the Gate A decision.</p>
+<table>
+<thead>
+<tr>
+<th>Spike</th>
+<th>Question it answers</th>
+<th>Done when</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>S1 · Exercise format</strong></td>
+<td>Can every Daily Diff and placement form be described as data the app can load?</td>
+<td>A versioned <strong>exercise spec</strong> (YAML or JSON) describes all 12 existing exercises: the base files, the PR diff, each planted bug (file, line range, category and allowed alternatives, the 0/1/2 explanation rules), the distractors and the expected minutes. A converter reads the current repos and answer keys into it.</td>
+</tr>
+<tr>
+<td><strong>S2 · AI scoring</strong></td>
+<td>Does Claude score explanations like the seniors do, and what does it cost?</td>
+<td>On cohort submissions <strong>from members who opted in</strong> (anonymised), Claude&#39;s 0–2 explanation scores agree with the human score on ≥ 80% of caught bugs, measured cost per submission, and a chosen model.</td>
+</tr>
+<tr>
+<td><strong>S3 · Mid-level content</strong></td>
+<td>What makes a diff &quot;mid-level&quot;, and can we produce them?</td>
+<td>2 mid-level Daily Diffs per track (subtler bugs: authorisation across tenants, cache invalidation, a race, a retry that duplicates side effects), signed off by a senior, plus a written <strong>difficulty guide</strong>.</td>
+</tr>
+</tbody></table>
+<p><strong>Gate A (Mar 10–14, 2027):</strong> the cohort decision doc (<code>cohort/templates/decision-doc.md</code>) plus the spike results. It decides:</p>
+<ol>
+<li><strong>go / change / stop</strong> using the cohort&#39;s bars;</li>
+<li><strong>which stage the MVP builds</strong> (default: Judging code, the Daily Diffs);</li>
+<li><strong>one track or both</strong> at launch, from the sign-up split: if one track has fewer than 30% of members, launch with the other and add it in Phase 2;</li>
+<li><strong>the founding price</strong>, from the pre-sale.</li>
+</ol>
+<hr>
+<h2>Phase 1 · MVP (Mar 15 → Jun 6, 2027)</h2>
+<p>Written for the default outcome (Judging code first). Other outcomes are under <strong>Branches</strong>.</p>
+<h3>What a member can do</h3>
+<ol>
+<li><strong>Sign up</strong> with email, then a magic link (no passwords). Choose a <strong>track</strong> and accept the AI-scoring notice.</li>
+<li>Take <strong>placement</strong>: one form from the app&#39;s own placement pool in their track (see <strong>Measuring improvement</strong>). The result sets their <strong>recommended level</strong> (junior or mid) and their baseline.</li>
+<li>Do <strong>Daily Diffs</strong>, about <strong>3 a week</strong> (the name stays even though it isn&#39;t daily):<ul>
+<li>read the context;</li>
+<li>review the PR in a diff viewer;</li>
+<li><strong>click a line or range</strong> and add a finding (category from the fixed 8, plus an explanation);</li>
+<li>submit.</li>
+</ul>
+</li>
+<li><strong>Get scored right away:</strong><ul>
+<li>each planted bug caught or missed;</li>
+<li>false alarms (the answer key&#39;s distractors);</li>
+<li>explanation quality 0–2 per caught bug;</li>
+<li>minutes taken.
+Then the <strong>answer reveal</strong>: each bug, why it matters, the fix, and the test that would catch it.</li>
+</ul>
+</li>
+<li><strong>Log mistakes:</strong> for each bug missed, &quot;why&quot; and &quot;next time&quot; (prefilled with the bug and its category). This feeds the <strong>mistake map</strong>: misses per category over time.</li>
+<li>See <strong>progress:</strong> catch rate and explanation score over time, the mistake map, and <strong>re-placement</strong> on an unseen form (first after 4 weeks, then every 8 weeks), to show improvement.</li>
+<li>Get a <strong>weekly recap email</strong>: what you did, what you missed most, and the next diff. Weekly streak: at least 2 diffs in the week.</li>
+</ol>
+<h3>What the founder can do (admin)</h3>
+<ul>
+<li>Import exercises from the exercise spec (S1) and publish or unpublish them per track and level.</li>
+<li>See members, their level, activity and scores; <strong>mark a member as paid</strong> (manual InstaPay with a reference, as in the cohort).</li>
+<li>Review <strong>disputed scores</strong>: a member can flag &quot;I think this finding is right&quot;. The founder accepts it (credit plus an answer-key update) or rejects it.</li>
+</ul>
+<h3>Scoring (my call)</h3>
+<ul>
+<li><strong>Caught or missed is deterministic, and only that counts toward catch rate.</strong> A finding catches a bug if its line range overlaps the bug&#39;s range <strong>and</strong> its category matches the bug&#39;s category or an allowed alternative listed in the spec. The AI never changes catch rate, which is the Gate B improvement metric.</li>
+<li><strong>Explanation 0–2 per caught bug</strong>, scored by Claude against the bug&#39;s credit rules (0 = vague, 1 = what, 2 = what + why + fix), with the answer key in the prompt and the result cached per submission. The member sees the reasoning. This replaces the cohort&#39;s &quot;half credit&quot;: caught + 1 is the old half credit, caught + 2 is full credit.</li>
+<li><strong>A finding on a distractor</strong> is a false alarm. <strong>A finding matching nothing</strong> is &quot;unlisted&quot;: neither credit nor penalty, and it goes to the dispute queue if the member flags it. Neither kind is scored by the AI, which also keeps cost down.</li>
+<li><strong>[A]</strong> The model is chosen in S2; the starting candidate is <strong>Claude Sonnet 5</strong> (<code>claude-sonnet-5</code>) for cost.</li>
+</ul>
+<h3>Measuring improvement (my call)</h3>
+<ul>
+<li><strong>The app has its own placement pool: 3 forms per track (A, B, C)</strong>, separate from the cohort&#39;s P1 and P2. Founding members have seen both cohort forms and their answers, so those forms can&#39;t give a valid baseline.</li>
+<li>The cohort&#39;s P1/P2 become <strong>ordinary Daily Diffs</strong> in the app.</li>
+<li>A member&#39;s placements always use <strong>forms they haven&#39;t seen</strong>, assigned at random. Re-placement comes <strong>4 weeks</strong> after the baseline, so beta members re-place before Gate B, and then every 8 weeks. A fourth placement waits until the pool grows (new forms are added in Phase 2).</li>
+<li><strong>No cohort data is imported into accounts.</strong> Cohort members agreed to anonymised reuse as content, not to having their records loaded into a personal account. Founding members start fresh with an app baseline.</li>
+</ul>
+<h3>Level (my call)</h3>
+<ul>
+<li>Level is a <strong>recommendation, not a gate.</strong> The &quot;next diff&quot; picks from the recommended level first; members can switch level at any time.</li>
+<li><strong>Mid</strong> = placement catch rate ≥ 2 of 3 <strong>and</strong> design score ≥ 6 of 10. Otherwise <strong>junior</strong>. This is recalculated at each re-placement.</li>
+<li>A member who runs out of their level&#39;s diffs is offered the other level, so mid-level members never hit an empty queue.</li>
+</ul>
+<h3>Content at launch (my call)</h3>
+<ul>
+<li><strong>Per track: 16 diffs</strong> (10 junior, 6 mid) <strong>plus 3 app placement forms</strong>. <strong>38 exercises in total</strong> across both tracks.</li>
+<li>Sources:<ul>
+<li>the cohort&#39;s 002 and 003;</li>
+<li>the S3 mid-level diffs;</li>
+<li>new diffs: Claude drafts each one with proof tests that confirm its planted bugs, and a senior signs off.</li>
+</ul>
+</li>
+<li><strong>After launch: 2 new diffs per track per week.</strong></li>
+<li><strong>This is Phase 1&#39;s biggest risk</strong> (see Risks). The content pipeline starts on day 1, alongside the code.</li>
+</ul>
+<h3>Beta access (founder)</h3>
+<ul>
+<li><strong>Invite-only:</strong> sign-up needs an invite link. The admin creates invites in batches.</li>
+<li><strong>Founding members:</strong> access from Jun 7, 2027 for 6 months, as sold in the pre-sale. Fill <code>[access starts]</code> in <code>cohort/messages/presale.md</code> with <strong>Jun 7, 2027</strong>.</li>
+<li><strong>Waitlist:</strong> 4 free weeks from their first sign-in, then the founding price (manual InstaPay). After the trial without payment, the account stays readable (history, mistake map), but new diffs are locked.</li>
+<li>So Phase 1 needs: invites, a trial end date, a paid-until date, and a lock on new diffs. <strong>No paywall or free tier.</strong></li>
+</ul>
+<h3>Architecture (decided here)</h3>
+<ul>
+<li><strong>Backend:</strong> ASP.NET Core minimal API on .NET 10, organised like LEGAN (Domain / Application / Infrastructure / Api); EF Core with migrations; <strong>SQLite</strong> with nightly off-site backups. Move to PostgreSQL only if load or features need it.</li>
+<li><strong>Frontend:</strong> Next.js (App Router), exported statically and served by the API on one origin, the LEGAN pattern. <strong>English UI</strong> at launch (the content is English); Arabic UI in Phase 2.</li>
+<li><strong>Auth:</strong> email magic links, cookie session, CSRF protection, rate limiting on sign-in.</li>
+<li><strong>Content storage:</strong> exercise specs are loaded into the database. <strong>Answer keys never reach the browser before the member submits.</strong></li>
+<li><strong>AI:</strong> server-side Claude calls only. Prompts and answer keys stay on the server. Explanations are sent <strong>without names or emails</strong>.</li>
+<li><strong>Hosting:</strong> one VM behind Nginx (as LEGAN), HTTPS, daily backups, and a simple uptime check.</li>
+<li><strong>Analytics:</strong> our own events table (sign-up, placement done, diff submitted, recap opened, paid), so there&#39;s no third-party tracking.</li>
+</ul>
+<h3>Milestones (12 weeks)</h3>
+<table>
+<thead>
+<tr>
+<th>Weeks</th>
+<th>Ship</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1–2</td>
+<td>Repo, CI, deploy pipeline to the VM; auth (magic link); exercise spec import (from S1); admin publish</td>
+</tr>
+<tr>
+<td>3–5</td>
+<td>Diff viewer + findings; deterministic scoring; answer reveal; <strong>content: 8 diffs per track</strong></td>
+</tr>
+<tr>
+<td>6–7</td>
+<td>AI explanation scoring (from S2), with caching and cost logging; disputes; mistake log + mistake map</td>
+</tr>
+<tr>
+<td>8–9</td>
+<td>Placement + level; progress page; re-placement; <strong>content: 16 per track</strong></td>
+</tr>
+<tr>
+<td>10</td>
+<td>Weekly recap email + weekly streak; invites, trial end, paid-until and the new-diff lock; founding-member onboarding</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Security review, load test (100 concurrent members), backups and restore drill, privacy check (no answer keys in public bundles)</td>
+</tr>
+<tr>
+<td>12</td>
+<td><strong>Beta opens</strong> to founding members (the pre-sale payers), then the waitlist in batches of 20</td>
+</tr>
+</tbody></table>
+<h3>Gate B (after 4 beta weeks, early Jul 2027) <strong>[A thresholds, to confirm at Gate A]</strong></h3>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Measure</th>
+<th>Bar</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Do they start?</td>
+<td>Sign-ups who finish placement and 1 diff within 48 h</td>
+<td>≥ 60%</td>
+</tr>
+<tr>
+<td>Do they come back?</td>
+<td>Week-1 actives still active in week 4</td>
+<td>≥ 40%</td>
+</tr>
+<tr>
+<td>Do they improve?</td>
+<td>Catch rate at the 4-week re-placement vs baseline, on unseen forms</td>
+<td>+15 points</td>
+</tr>
+<tr>
+<td>Do they trust the score?</td>
+<td>Disputes accepted / findings scored</td>
+<td>≤ 3%</td>
+</tr>
+<tr>
+<td>Will they pay?</td>
+<td>Paying members (founding + new)</td>
+<td>≥ 40</td>
+</tr>
+<tr>
+<td>Does it cost what we think?</td>
+<td>AI + hosting cost per active member per month</td>
+<td>≤ 10% of the price</td>
+</tr>
+</tbody></table>
+<p><strong>If a bar is missed:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Missed</th>
+<th>Then</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Start</td>
+<td>Fix onboarding (shorter placement, a guided first diff) before more content</td>
+</tr>
+<tr>
+<td>Come back</td>
+<td>Test cadence and recap changes for 4 weeks before Phase 2</td>
+</tr>
+<tr>
+<td>Improve</td>
+<td>Revisit content difficulty and the answer reveal; no paid launch yet</td>
+</tr>
+<tr>
+<td>Trust</td>
+<td>Fix scoring and keys; pause new content</td>
+</tr>
+<tr>
+<td>Pay</td>
+<td>Price test on a landing page; consider the team angle (Phase 3) earlier</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>Cheaper model or batch scoring; cap diffs during the 4-week trial</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Phase 2 · Paid launch (Jul → Sep 2027): goals and candidates</h2>
+<p><strong>Goal:</strong> public paid launch, with a reason to pay and a reason to stay.</p>
+<p>Candidate features, ranked at Gate B by evidence, metric moved, effort and risk removed:</p>
+<ul>
+<li><strong>Fix-and-test loop (approach C):</strong> members push a fix to their private repo; a Buildwise GitHub App runs the hidden tests in GitHub Actions and reports back.</li>
+<li><strong>Second stage:</strong> the next stage by cohort usefulness (likely data or system design). It needs <strong>rubric scoring with AI</strong> (0–10 design rubric) instead of the bug matching.</li>
+<li><strong>Payment gateway</strong> (e.g. Paymob) and subscriptions in EGP, plus a USD price for the region.</li>
+<li><strong>Arabic UI</strong> (right-to-left), English content.</li>
+<li><strong>A shareable, verified score</strong> (if job seekers dominate) or <strong>interview-style rounds</strong>.</li>
+<li><strong>More content:</strong> 2 diffs per track per week, plus a third track only if sign-ups ask for it (Python or Java).</li>
+</ul>
+<p><strong>Gate C (end of Sep 2027):</strong> paying members and month-3 retention, thresholds set at Gate B.</p>
+<h2>Phase 3 · Later (Q4 2027 →): directions only</h2>
+<ul>
+<li><strong>Teams and bootcamps:</strong> seats, a manager view of team gaps, cohort-as-a-service for companies (the employed-junior angle).</li>
+<li><strong>Community:</strong> in-app peer review and discussion, once the Discord group shows steady use.</li>
+<li><strong>Senior-level content and more tracks.</strong></li>
+</ul>
+<hr>
+<h2>Branches decided in advance (applied at Gate A)</h2>
+<table>
+<thead>
+<tr>
+<th>If the cohort shows…</th>
+<th>Then Phase 1…</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Judging code is the most useful stage (default)</td>
+<td>As written above</td>
+</tr>
+<tr>
+<td>Another stage wins by ≥ 0.5 <strong>and</strong> shows improvement</td>
+<td>That stage&#39;s exercises first: the same app shell, but rubric scoring with AI replaces bug matching (S2 then also tests rubric scoring), and Daily Diffs move to Phase 2</td>
+</tr>
+<tr>
+<td>Job seekers dominate</td>
+<td>Phase 2 brings the shareable score and interview rounds forward</td>
+</tr>
+<tr>
+<td>Employed juniors and managers dominate</td>
+<td>Phase 2 adds a small team pilot (5–10 seats, manual billing)</td>
+</tr>
+<tr>
+<td>One track has &lt; 30% of members</td>
+<td>Launch with the bigger track; add the other in Phase 2</td>
+</tr>
+<tr>
+<td>People finish and improve but don&#39;t pay</td>
+<td>No Phase 1 build: price test on a landing page and a second cohort with a paid entry</td>
+</tr>
+<tr>
+<td>People don&#39;t finish</td>
+<td>Shorten the exercises and run cohort 2 before any build</td>
+</tr>
+</tbody></table>
+<h2>Risks</h2>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Effect</th>
+<th>Mitigation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Content takes longer to make than code</strong></td>
+<td>Not enough diffs, so members run out</td>
+<td>The pipeline starts on day 1 (S1 + S3 first); 16 per track + 3 placement forms is the launch bar; Claude drafts with proof tests, seniors only sign off (about 2–3 diffs each per week). <strong>If fewer than 2 seniors continue after the cohort: one track at launch</strong></td>
+</tr>
+<tr>
+<td>AI scores explanations inconsistently</td>
+<td>Members stop trusting the score</td>
+<td>Deterministic matching decides caught/missed; AI only scores explanations; the S2 agreement bar; disputes</td>
+</tr>
+<tr>
+<td>Answer keys leak</td>
+<td>Content loses value</td>
+<td>Keys only on the server, never in the client bundle before submit; a check on the static export (week 11)</td>
+</tr>
+<tr>
+<td>Two tracks double the content</td>
+<td>Slower launch</td>
+<td>The Gate A rule (one track if &lt; 30%); shared bug patterns written once, implemented twice</td>
+</tr>
+<tr>
+<td>Founder time</td>
+<td>Delays</td>
+<td>Claude does code and drafts; the founder&#39;s time goes to sign-off, users and payments; milestones assume 10–15 hours a week</td>
+</tr>
+<tr>
+<td>Manual payments don&#39;t scale</td>
+<td>Lost sales</td>
+<td>Fine for ≤ 100 members; a gateway in Phase 2</td>
+</tr>
+<tr>
+<td>Eid al-Adha (about May 16–19, 2027) in weeks 9–10</td>
+<td>Lost days</td>
+<td>One buffer week is built into weeks 10–12</td>
+</tr>
+</tbody></table>
+<h2>Left to the builder</h2>
+<ul>
+<li>The exact exercise-spec schema (S1 settles it), the UI layout and visual design, and the email wording.</li>
+<li>The database schema and the project layout inside the LEGAN-style structure.</li>
+<li>The choice of email provider (free tier) and VM host.</li>
+<li>The detailed implementation plan for Phase 1, written after Gate A with superpowers:writing-plans.</li>
+</ul>
+</body></html>
