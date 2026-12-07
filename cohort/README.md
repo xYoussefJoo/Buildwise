@@ -35,7 +35,7 @@ Every week is **practice and feedback**, not reading.
 
 ## How to submit
 
-- **Code work** (Daily Diffs, the incident) comes in two tracks, **TypeScript / Node** and **C# / .NET**; you chose yours at sign-up. Fork the repo for your track, push your fix to a branch, and open a PR **in your fork**. Write your findings in the PR description. Never comment on the original PR, because others would see your answers.
+- **Code work** (Daily Diffs, the incident) comes in two tracks, **TypeScript / Node** and **C# / .NET**; you chose yours at sign-up. Make a **private repo** from your track's repo with GitHub's **Import repository** (GitHub's normal copy of a public repo stays public, so don't use it). Push your fix there and add the organizer and the seniors as collaborators. Write your findings in the week's **submission form**, never on GitHub, so your answers stay private. After Thursday's deadline, the organizer shares each submission with its 2 peer reviewers.
 - **Design work** (data, tools, system design, capstone): a Google Doc shared as "anyone with the link can comment", posted in the week's thread.
 - **Mistake log:** the form linked in `#mistakes`, using `cohort/templates/mistake-log.md`.
 

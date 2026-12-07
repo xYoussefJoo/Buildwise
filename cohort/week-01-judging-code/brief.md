@@ -9,12 +9,12 @@ Two Daily Diffs in your track (TypeScript / Node or C# / .NET), each a pull requ
 For **each** diff:
 1. Read the folder's `README.md` for context, then review the PR like a real one. Time yourself.
 2. Write each finding: **what** is wrong (file and line), **why it matters**, and **how to fix it**.
-3. Fork the repo, check out the PR branch, fix what you found, and add **a test that fails before your fix and passes after**.
+3. Make a **private repo** from your track's repo (GitHub's **Import repository**; see the handbook), check out the PR branch, fix what you found, and add **a test that fails before your fix and passes after**.
 
 Look beyond "does it work": security, data, performance, and whether the tests really test anything.
 
 ## What to submit
-For each diff, a PR **in your own fork** with your fixes and tests. Put your findings and your review minutes in the PR description. Post both PR links in the `#week-01` thread.
+For each diff: your findings and review minutes in the week-1 **submission form**, plus the link to your **private repo** with your fixes and tests (add the organizer and the seniors as collaborators). Don't post answers in the thread; after Thursday, the organizer shares submissions with your peer reviewers.
 
 ## Time budget
 About 3–4 hours in total: about 20 minutes to review each diff, the rest for fixes and tests.

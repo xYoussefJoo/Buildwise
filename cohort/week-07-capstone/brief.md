@@ -4,6 +4,8 @@
 Show all four abilities on one app: design the system, choose and justify its data and tools, plan for what breaks, and defend your choices out loud, the way a real design review works.
 
 ## Exercise
+This brief is posted on Monday Feb 15, a week early (alongside week 6), so you can start your design doc before the defenses.
+
 Pick **one** app:
 - **your own idea** (something you've built or want to build), or
 - **a ride-booking app for a small city:** riders request a ride, nearby drivers accept, both see the car on a map, payment by card or cash, about 2,000 rides a day.

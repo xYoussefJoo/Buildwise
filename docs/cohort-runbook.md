@@ -15,11 +15,13 @@ For the organizer. Follow it every week from 2027-01-04 to 2027-03-07. Spec: `do
 |---|---|
 | **Mon** | Post the week's brief (`cohort/week-NN-…/brief.md`) in `#week-NN`, plus any repo links. **Audit check:** a member with no submission for two weeks in a row gets one friendly check-in message; if there's still nothing by the next Monday, set `Members > status = Audit`. |
 | **Mon–Thu** | Answer questions in the thread. Don't give answers before Saturday. |
-| **Thu–Fri** | Assign each member 2 peers to review. Score submissions with the rubrics. **Before sending any work to Claude for a first-pass score, check `Members > claude_allowed`.** Only members marked `Yes`, and only anonymised work (no name, no email, no repo URL). A person sets every final score. |
+| **Thu–Fri** | After Thursday's deadline, share each submission (form answers and private repo) with its 2 peer reviewers; never before. Assign each member 2 peers to review. Score submissions with the rubrics. **Before sending any work to Claude for a first-pass score, check `Members > claude_allowed`.** Only members marked `Yes`, and only anonymised work (no name, no email, no repo URL). A person sets every final score. |
 | **Sat** | 60-minute call in `live-call` (weeks 5–8: after iftar, about 9–10 pm Cairo). Walk through the answer, the common mistakes, and 1–2 best submissions (named only if `consent_named = Yes`). Record it for the group. Then fill in `Submissions`, `Activity` (who posted that week) and the scores. |
 | **Sun** | Remind members to log mistakes. Copy the form's mistake entries into `Mistakes`. Post the free-topic poll in `#free-topic`. |
 
 ## Week 0 (2027-01-04)
+
+- [ ] **Week 0 exception:** no answer walkthrough on the week-0 Saturday call and no discussion of the placement diffs in `#week-00` (keep it announcement-only). Half the cohort gets the other form in week 8, so any discussion spoils it. Use the call to introduce the cohort instead. Members get their own scores privately; the placement walkthrough happens after the week-8 final check.
 
 - [ ] Invite each member **only their assigned repo**, as a read collaborator: `buildwise-p1-ts`, `buildwise-p2-ts`, `buildwise-p1-net` or `buildwise-p2-net` (`Members > track` + `placement_w0`). Check with `gh api repos/xYoussefJoo/<repo>/collaborators` that each repo lists only its own members.
 - [ ] Fill in `Placement > w0_caught` and `w0_design` as the answers come in.
@@ -27,6 +29,7 @@ For the organizer. Follow it every week from 2027-01-04 to 2027-03-07. Spec: `do
 ## Weeks 5–8 (Ramadan)
 
 - [ ] Calls after iftar. Week-7 defenses run in short slots Tuesday to Friday, each with one senior.
+- [ ] On Monday Feb 15, post the week-7 brief together with week 6, so members have a week to write the capstone doc before the defenses start.
 - [ ] Expect lower activity. The decision doc reads weeks 1–4 and weeks 5–8 separately; don't push people beyond the 2–3 hour budget.
 
 ## Week 8 (2027-03-01)

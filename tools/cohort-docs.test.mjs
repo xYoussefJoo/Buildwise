@@ -150,3 +150,33 @@ test('both code tracks are named the same way everywhere', () => {
   }
   for (const w of [0, 1, 8]) assert.match(read(briefPath(w)), /your track/i, `week ${w} brief names the track`);
 });
+
+test('code submissions stay private: no public forks', () => {
+  for (const p of ['cohort/README.md', briefPath(1), briefPath(6)]) {
+    const doc = read(p);
+    assert.doesNotMatch(doc, /\bfork\b/i, `${p} must not send members to a public fork`);
+    assert.match(doc, /private repo/i, `${p} names a private repo`);
+  }
+});
+
+test('placement answers are never discussed before week 8', () => {
+  assert.ok(read('docs/cohort-runbook.md').includes('Week 0 exception'), 'runbook has the week-0 exception');
+  assert.ok(read(briefPath(0)).includes("Don't discuss or share your placement diff"), 'week-0 brief asks for silence');
+  assert.ok(read(briefPath(8)).includes('placement walkthrough'), 'week 8 is when placement answers are shown');
+});
+
+test('the week-7 brief is posted a week early', () => {
+  assert.ok(read(briefPath(7)).includes('posted on Monday Feb 15'), 'week-7 brief says when it is posted');
+  assert.ok(read('docs/cohort-runbook.md').includes('week-7 brief'), 'runbook posts it with week 6');
+});
+
+test('track options on the form match the workbook values exactly', () => {
+  const form = read('cohort/sign-up-form.md');
+  const q = form.slice(form.indexOf('### `track`'), form.indexOf('### `stack`'));
+  const options = q.split(/\r?\n/).filter((l) => l.startsWith('- ')).map((l) => l.slice(2).trim());
+  assert.deepEqual(options, ['TypeScript', '.NET']);
+});
+
+test('Daily Diff 002 states the size of the user table', () => {
+  for (const t of ['ts', 'dotnet']) assert.match(read(`daily-diffs/002-csv-export-${t}/README.md`), /120,000/);
+});

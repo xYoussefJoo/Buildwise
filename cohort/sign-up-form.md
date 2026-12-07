@@ -38,8 +38,10 @@ If "No", show: "This cohort assumes you can already code. We'll let you know abo
 
 ### `track`
 Which track do you want for the code exercises? / تحب تتمرن بأنهي track؟ *(Required, one choice)*
-- TypeScript / Node (Express, React)
-- C# / .NET (ASP.NET Core)
+- TypeScript
+- .NET
+
+"TypeScript" means TypeScript / Node (Express, React). ".NET" means C# / .NET (ASP.NET Core). Keep the option text exactly as written: it's copied into the scores workbook.
 
 The design, data and tools weeks are the same for everyone; only the code exercises (Daily Diffs, the incident drill, placement) differ by track. If your stack is something else, pick the one closer to it.
 أسابيع التصميم والداتابيز واحدة للكل، الفرق بس في تمارين الكود. لو بتشتغل بلغة تانية، اختار الأقرب ليها.

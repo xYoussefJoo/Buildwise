@@ -23,7 +23,7 @@ About 1 hour, plus 10 minutes for the feedback form.
 Same as week 0: `rubrics/daily-diff.md` and `rubrics/design.md`. You'll get your before/after scores and your mistake map privately.
 
 ## Mistake log
-Add your last entries, then write three lines: your most common mistake category, what changed, and what you'll keep practising.
+After the placement walkthrough on the final call (both forms, now that everyone has done both), log what you missed in week 0 and week 8. Then write three lines: your most common mistake category, what changed, and what you'll keep practising.
 
 ## Due
 Submission: Thursday Mar 4. Final call: Saturday Mar 6, after iftar (about 9–10 pm Cairo), with results, what's next, and early access to the app.

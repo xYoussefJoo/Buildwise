@@ -17,7 +17,7 @@ Steps:
 4. **Write a postmortem** with `templates/postmortem.md`.
 
 ## What to submit
-A PR **in your fork** with your test and fix. Put your postmortem in the PR description (or link a Google Doc), and post the PR link in the `#week-06` thread.
+Your postmortem (a Google Doc link) and the link to your **private repo** with your test and fix, in the week-6 **submission form**. Make the private repo with GitHub's **Import repository**, as in the handbook. Don't post answers in the thread; after Thursday, the organizer shares submissions with your peer reviewers.
 
 ## Time budget
 About 2–3 hours (Ramadan): about 45 minutes to find the cause, an hour to reproduce and fix, 30 minutes for the postmortem.
