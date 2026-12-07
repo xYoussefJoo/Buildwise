@@ -1,5 +1,7 @@
 # Week-1 interview script
 
+> **Not used (founder, 2026-12-07).** Replaced by direct recruiting (`cohort/messages/recruit.md` + the sign-up form). The cohort measures finishing, improvement and paying; public data covered the pain and the stack. Kept for reference.
+
 **Goal:** answer what desk research could not (see `2026-12-05-desk-research.md` → "What desk research cannot answer"), and pick the stronger of two angles.
 
 | Angle | Who | Why they would pay |

@@ -24,12 +24,12 @@ Buyers: individuals, teams (engineering managers), bootcamps.
 
 ## Plan
 
-Interviews → cohort set-up → 9-week founding cohort → decide which stage the app builds first.
+Recruiting → cohort set-up → 9-week founding cohort → decide which stage the app builds first. Roadmap: [`docs/roadmap/buildwise-webapp-roadmap.pdf`](docs/roadmap/buildwise-webapp-roadmap.pdf).
 Design: [`docs/superpowers/specs/2026-12-07-founding-cohort-design.md`](docs/superpowers/specs/2026-12-07-founding-cohort-design.md).
 
 | Dates | Step |
 |---|---|
-| 2026-12-08 → 12-14 | Interviews (`research/interview-script.md`); ask the seniors |
+| 2026-12-08 → 2027-01-03 | Recruiting (`cohort/messages/recruit.md` + the sign-up form); ask the seniors. Fewer than 10 sign-ups by Jan 3 → don't start |
 | 2026-12-15 → 2027-01-03 | Set-up: group, sign-up form, placement diffs, weeks 0–3 content |
 | 2027-01-04 | Week 0: placement |
 | Jan 11, 18, 25, Feb 1 | Weeks 1–4: judging code, data, choosing tools, system design I |

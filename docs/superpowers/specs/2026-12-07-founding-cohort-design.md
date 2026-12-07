@@ -193,6 +193,8 @@ At the end, a one-page decision doc (`private/cohort-1-decision.md`) picks what 
 
 ## Relation to the existing validation plan
 
+**Update (founder, 2026-12-07): the interviews are dropped.** Desk research and public data already cover the pain and the stack, and the cohort itself measures finishing, improvement and paying. Recruiting is done directly with `cohort/messages/recruit.md` and the sign-up form. **The stop rule is now: fewer than 10 sign-ups by 2027-01-03 → don't start.** The original text below is kept for the record.
+
 The week-1 interviews (`research/interview-script.md`) still run first (my call):
 - The cohort goes ahead unless the interviews hit the script's **"Stop"** outcome.
 - The winning angle (A: employed junior, or B: job seeker) shapes the cohort's pitch and who is recruited first. The roadmap stays the same.
