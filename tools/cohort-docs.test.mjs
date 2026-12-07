@@ -7,7 +7,7 @@ const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
 export const SIGNUP_FIELDS = [
   'name', 'email', 'phone_instapay', 'angle', 'years', 'can_build_small_web_app',
-  'goal', 'commit_3_4h', 'consent_reuse', 'consent_named', 'consent_claude',
+  'stack', 'goal', 'commit_3_4h', 'consent_reuse', 'consent_named', 'consent_claude',
 ];
 export const CONSENT_TEXT = [
   'I agree that my anonymised submissions and mistake logs may be reused as Buildwise content.',

@@ -55,8 +55,9 @@ Its results decide **which stage the app builds first** (approach B, below).
 - **Language (founder):**
   - Calls, feedback and the group chat are in **Arabic**.
   - Briefs, code, diffs, rubrics and the mistake taxonomy are in **English**, so the content can be reused in the app.
-- **Programming language:**
-  - Code exercises use TypeScript/Node, as the existing Daily Diff does.
+- **Programming language (founder, 2026-12-07):**
+  - Code exercises use **one track**, chosen on **2026-12-15** from the interviews and early sign-ups: the most common stack wins. Until then the default is TypeScript/Node, as the existing Daily Diff does.
+  - The interviews and the sign-up form ask each person's stack.
   - Design, data and troubleshooting exercises are language-agnostic.
 
 ## Approaches considered

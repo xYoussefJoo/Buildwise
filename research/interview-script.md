@@ -30,7 +30,7 @@ Everyone gets the **same core questions**, so the two angles can be compared. Ea
 
 ## Core questions (everyone, ~12 min)
 
-1. Role, years of experience, stack. Employed or job hunting? Which AI tools do you use, and roughly how much of your code do they write?
+1. Role, years of experience, **stack (main language and framework; this picks the cohort's code track)**. Employed or job hunting? Which AI tools do you use, and roughly how much of your code do they write?
 2. **"Tell me about the last time a reviewer, a test, or an incident caught something in code an AI wrote for you. What was it, and what happened next?"**
 3. "When you get a 150-line AI diff, what do you actually do before you commit? Walk me through yesterday."
 4. "What learning or practice products have you paid for in the last 12 months? With whose money? What made you cancel?"
@@ -68,7 +68,7 @@ Then ask:
 
 ## Tracking sheet columns
 
-`name · angle (A/B/lead) · years · stranger or friend · AI-bug story (yes/no + one line) · paid to learn (what, amount, whose money) · interview has review-AI round (B only: yes/no/unknown) · diff minutes · caught / missed / false alarms · wants tomorrow's (yes/maybe/no) · would pay (amount or no) · joins cohort (yes/no) · best quote (word for word)`
+`name · angle (A/B/lead) · years · stack · stranger or friend · AI-bug story (yes/no + one line) · paid to learn (what, amount, whose money) · interview has review-AI round (B only: yes/no/unknown) · diff minutes · caught / missed / false alarms · wants tomorrow's (yes/maybe/no) · would pay (amount or no) · joins cohort (yes/no) · best quote (word for word)`
 
 ## End-of-week pass bars
 
