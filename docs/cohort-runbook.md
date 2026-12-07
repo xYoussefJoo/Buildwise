@@ -1,0 +1,45 @@
+# Founding cohort runbook
+
+For the organizer. Follow it every week from 2027-01-04 to 2027-03-07. Spec: `docs/superpowers/specs/2026-12-07-founding-cohort-design.md`. Numbers go into `private/cohort-1-scores.xlsx` (built by `tools/scores-workbook`).
+
+## Before week 0 (by 2027-01-03)
+
+- [ ] **Discord server** with: `#announcements`, `#week-00` … `#week-08`, `#free-topic`, `#mistakes`, and the voice channel `live-call`. Members can post in the week threads; only the organizer posts in `#announcements`.
+- [ ] Sign-up form closed. 10–25 members accepted (15 if only one senior agreed). Each is on the `Members` sheet with a `member_id` (M01…), and every accepted member has `consent_reuse = Yes`.
+- [ ] **Assign placement forms per track:** within each track, shuffle the members and alternate P1/P2, so P1 and P2 differ by at most one **in each track**. Check `Summary > p1_p2_balanced = OK`.
+- [ ] Dry run with 2 test accounts: each can open only their assigned repo, and their scores land in the workbook.
+
+## Every week
+
+| Day | Do |
+|---|---|
+| **Mon** | Post the week's brief (`cohort/week-NN-…/brief.md`) in `#week-NN`, plus any repo links. **Audit check:** a member with no submission for two weeks in a row gets one friendly check-in message; if there's still nothing by the next Monday, set `Members > status = Audit`. |
+| **Mon–Thu** | Answer questions in the thread. Don't give answers before Saturday. |
+| **Thu–Fri** | After Thursday's deadline, share each submission (form answers and private repo) with its 2 peer reviewers; never before. Assign each member 2 peers to review. Score submissions with the rubrics. **Before sending any work to Claude for a first-pass score, check `Members > claude_allowed`.** Only members marked `Yes`, and only anonymised work (no name, no email, no repo URL). A person sets every final score. |
+| **Sat** | 60-minute call in `live-call` (weeks 5–8: after iftar, about 9–10 pm Cairo). Walk through the answer, the common mistakes, and 1–2 best submissions (named only if `consent_named = Yes`). Record it for the group. Then fill in `Submissions`, `Activity` (who posted that week) and the scores. |
+| **Sun** | Remind members to log mistakes. Copy the form's mistake entries into `Mistakes`. Post the free-topic poll in `#free-topic`. |
+
+## Week 0 (2027-01-04)
+
+- [ ] **Week 0 exception:** no answer walkthrough on the week-0 Saturday call and no discussion of the placement diffs in `#week-00` (keep it announcement-only). Half the cohort gets the other form in week 8, so any discussion spoils it. Use the call to introduce the cohort instead. Members get their own scores privately; the placement walkthrough happens after the week-8 final check.
+
+- [ ] Invite each member **only their assigned repo**, as a read collaborator: `buildwise-p1-ts`, `buildwise-p2-ts`, `buildwise-p1-net` or `buildwise-p2-net` (`Members > track` + `placement_w0`). Check with `gh api repos/xYoussefJoo/<repo>/collaborators` that each repo lists only its own members.
+- [ ] Fill in `Placement > w0_caught` and `w0_design` as the answers come in.
+
+## Weeks 5–8 (Ramadan)
+
+- [ ] Calls after iftar. Week-7 defenses run in short slots Tuesday to Friday, each with one senior.
+- [ ] On Monday Feb 15, post the week-7 brief together with week 6, so members have a week to write the capstone doc before the defenses start.
+- [ ] Expect lower activity. The decision doc reads weeks 1–4 and weeks 5–8 separately; don't push people beyond the 2–3 hour budget.
+
+## Week 8 (2027-03-01)
+
+- [ ] Remove each member's week-0 repo access and invite them to **the other repo** in their track (`Members > placement_w8`).
+- [ ] Fill in `Placement > w8_caught` and `w8_design`, and copy the feedback form's answers into `Usefulness`.
+- [ ] After the final call (Mar 6), send `cohort/messages/presale.md` with the blanks filled in. Record each payment in `PreSale` **with its payment reference**.
+
+## After the cohort
+
+- [ ] **Delete the call recordings by 2027-03-09.**
+- [ ] Copy `cohort/templates/decision-doc.md` to `private/cohort-1-decision.md` and fill it in from the `Summary` sheet.
+- [ ] Bring the decision doc back for the next brainstorm: what the app builds first.

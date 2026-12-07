@@ -22,11 +22,25 @@ Buyers: individuals, teams (engineering managers), bootcamps.
 - `docs/superpowers/specs/`: design docs (after validation)
 - `docs/superpowers/plans/`: implementation plans (after validation)
 
-## Validation plan (30 days)
+## Plan
 
-| Week | Step | Pass bar |
-|---|---|---|
-| 1 | Desk research (done), then 10–12 interviews testing angle A (employed junior) vs B (job seeker), see `research/interview-script.md`; seniors write the first 10 Daily Diffs | ≥ 6 of 9 juniors with a first-person AI-bug story; 30 sign up for week 2 |
-| 2 | Concierge test: one Daily Diff a day for 10 days, graded by hand | ≥ 40% complete 7 of 10 |
-| 3 | Landing page with prices, public "spot the bug" posts | 300 waitlist, ≥ 20 pre-orders |
-| 4 | Paid B2B / bootcamp pilots; retest the cohort | ≥ 2 pilots; catch rate +10 points |
+Interviews → cohort set-up → 9-week founding cohort → decide which stage the app builds first.
+Design: [`docs/superpowers/specs/2026-12-07-founding-cohort-design.md`](docs/superpowers/specs/2026-12-07-founding-cohort-design.md).
+
+| Dates | Step |
+|---|---|
+| 2026-12-08 → 12-14 | Interviews (`research/interview-script.md`); ask the seniors |
+| 2026-12-15 → 2027-01-03 | Set-up: group, sign-up form, placement diffs, weeks 0–3 content |
+| 2027-01-04 | Week 0: placement |
+| Jan 11, 18, 25, Feb 1 | Weeks 1–4: judging code, data, choosing tools, system design I |
+| Feb 8, 15, 22, Mar 1 | Weeks 5–8 (during Ramadan): system design II, troubleshooting, capstone, final check |
+
+## Keeping private material private
+
+The repo is public. Answer keys, model answers and member data live in the git-ignored `private/` folder, and every private file starts with the private marker on its first line. Enable the pre-push check once per clone:
+
+```
+git config core.hooksPath tools/hooks
+```
+
+`tools/check-private.sh` blocks a push if anything under `private/` or any marked file is tracked.

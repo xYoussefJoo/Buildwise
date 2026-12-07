@@ -1,0 +1,15 @@
+{
+  "name": "buildwise-scores-workbook",
+  "private": true,
+  "description": "Builds private/cohort-1-scores.xlsx. Usage: node build.cjs <out.xlsx>",
+  "scripts": {
+    "build": "node build.cjs ../../private/cohort-1-scores.xlsx",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0"
+  },
+  "devDependencies": {
+    "hyperformula": "^3.0.0"
+  }
+}

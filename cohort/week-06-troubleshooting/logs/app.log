@@ -1,0 +1,291 @@
+{"ts":"2027-02-09T07:00:06.218Z","level":"info","msg":"booking created","appointmentId":1791,"doctorId":3,"startsAt":"2027-02-11T09:40"}
+{"ts":"2027-02-09T07:00:06.218Z","level":"info","msg":"http","reqId":"r-0001","method":"POST","path":"/appointments","status":201,"durationMs":72}
+{"ts":"2027-02-09T07:00:15.627Z","level":"info","msg":"http","reqId":"r-0002","method":"GET","path":"/doctors/4/schedule?date=2027-02-09","status":200,"durationMs":57}
+{"ts":"2027-02-09T07:00:22.270Z","level":"info","msg":"http","reqId":"r-0003","method":"GET","path":"/health","status":200,"durationMs":1}
+{"ts":"2027-02-09T07:00:25.986Z","level":"info","msg":"http","reqId":"r-0004","method":"GET","path":"/doctors/1/schedule?date=2027-02-09","status":200,"durationMs":30}
+{"ts":"2027-02-09T07:00:29.537Z","level":"info","msg":"http","reqId":"r-0005","method":"GET","path":"/doctors/7/schedule?date=2027-02-09","status":200,"durationMs":22}
+{"ts":"2027-02-09T07:00:41.439Z","level":"info","msg":"booking created","appointmentId":1792,"doctorId":4,"startsAt":"2027-02-11T10:20"}
+{"ts":"2027-02-09T07:00:41.439Z","level":"info","msg":"http","reqId":"r-0006","method":"POST","path":"/appointments","status":201,"durationMs":47}
+{"ts":"2027-02-09T07:00:46.839Z","level":"info","msg":"booking created","appointmentId":1793,"doctorId":5,"startsAt":"2027-02-11T12:20"}
+{"ts":"2027-02-09T07:00:46.839Z","level":"info","msg":"http","reqId":"r-0007","method":"POST","path":"/appointments","status":201,"durationMs":82}
+{"ts":"2027-02-09T07:00:57.640Z","level":"info","msg":"booking created","appointmentId":1794,"doctorId":7,"startsAt":"2027-02-09T11:20"}
+{"ts":"2027-02-09T07:00:57.640Z","level":"info","msg":"http","reqId":"r-0008","method":"POST","path":"/appointments","status":201,"durationMs":54}
+{"ts":"2027-02-09T07:01:04.317Z","level":"info","msg":"http","reqId":"r-0009","method":"GET","path":"/doctors/1/schedule?date=2027-02-09","status":200,"durationMs":52}
+{"ts":"2027-02-09T07:01:10.790Z","level":"info","msg":"booking created","appointmentId":1795,"doctorId":8,"startsAt":"2027-02-11T12:40"}
+{"ts":"2027-02-09T07:01:10.790Z","level":"info","msg":"http","reqId":"r-0010","method":"POST","path":"/appointments","status":201,"durationMs":81}
+{"ts":"2027-02-09T07:01:15.395Z","level":"info","msg":"booking created","appointmentId":1796,"doctorId":5,"startsAt":"2027-02-10T11:00"}
+{"ts":"2027-02-09T07:01:15.395Z","level":"info","msg":"http","reqId":"r-0011","method":"POST","path":"/appointments","status":201,"durationMs":46}
+{"ts":"2027-02-09T07:01:20.974Z","level":"info","msg":"booking created","appointmentId":1797,"doctorId":1,"startsAt":"2027-02-11T10:00"}
+{"ts":"2027-02-09T07:01:20.974Z","level":"info","msg":"http","reqId":"r-0012","method":"POST","path":"/appointments","status":201,"durationMs":84}
+{"ts":"2027-02-09T07:01:31.019Z","level":"info","msg":"http","reqId":"r-0013","method":"GET","path":"/doctors/7/schedule?date=2027-02-09","status":200,"durationMs":32}
+{"ts":"2027-02-09T07:01:41.804Z","level":"info","msg":"http","reqId":"r-0014","method":"GET","path":"/doctors/1/schedule?date=2027-02-09","status":200,"durationMs":48}
+{"ts":"2027-02-09T07:01:48.848Z","level":"info","msg":"booking created","appointmentId":1798,"doctorId":2,"startsAt":"2027-02-11T10:40"}
+{"ts":"2027-02-09T07:01:48.848Z","level":"info","msg":"http","reqId":"r-0015","method":"POST","path":"/appointments","status":201,"durationMs":78}
+{"ts":"2027-02-09T07:02:00.604Z","level":"info","msg":"http","reqId":"r-0016","method":"GET","path":"/doctors/2/schedule?date=2027-02-09","status":200,"durationMs":29}
+{"ts":"2027-02-09T07:02:04.399Z","level":"info","msg":"http","reqId":"r-0017","method":"GET","path":"/doctors/5/schedule?date=2027-02-09","status":200,"durationMs":46}
+{"ts":"2027-02-09T07:02:08.839Z","level":"info","msg":"http","reqId":"r-0018","method":"GET","path":"/doctors/2/schedule?date=2027-02-09","status":200,"durationMs":49}
+{"ts":"2027-02-09T07:02:14.136Z","level":"info","msg":"http","reqId":"r-0019","method":"GET","path":"/doctors/2/schedule?date=2027-02-09","status":200,"durationMs":47}
+{"ts":"2027-02-09T07:02:17.393Z","level":"info","msg":"booking created","appointmentId":1799,"doctorId":3,"startsAt":"2027-02-09T09:20"}
+{"ts":"2027-02-09T07:02:17.393Z","level":"info","msg":"http","reqId":"r-0020","method":"POST","path":"/appointments","status":201,"durationMs":54}
+{"ts":"2027-02-09T07:02:27.874Z","level":"info","msg":"booking created","appointmentId":1800,"doctorId":4,"startsAt":"2027-02-09T11:00"}
+{"ts":"2027-02-09T07:02:27.874Z","level":"info","msg":"http","reqId":"r-0021","method":"POST","path":"/appointments","status":201,"durationMs":59}
+{"ts":"2027-02-09T07:02:33.124Z","level":"info","msg":"http","reqId":"r-0022","method":"GET","path":"/health","status":200,"durationMs":1}
+{"ts":"2027-02-09T07:02:36.260Z","level":"info","msg":"http","reqId":"r-0023","method":"GET","path":"/health","status":200,"durationMs":1}
+{"ts":"2027-02-09T07:02:40.295Z","level":"warn","msg":"reminder email failed, retrying","job":"reminders-544","attempt":1,"err":"SMTP 421 Service not available, closing transmission channel"}
+{"ts":"2027-02-09T07:02:44.295Z","level":"info","msg":"reminder email sent","job":"reminders-544","attempt":2}
+{"ts":"2027-02-09T07:02:49.410Z","level":"warn","msg":"slow query","sql":"SELECT id, patient_name, starts_at FROM appointments WHERE doctor_id = ? AND starts_at LIKE ? ...","durationMs":568}
+{"ts":"2027-02-09T07:02:49.410Z","level":"info","msg":"http","reqId":"r-0024","method":"GET","path":"/doctors/3/schedule?date=2027-02-09","status":200,"durationMs":574}
+{"ts":"2027-02-09T07:03:00.881Z","level":"info","msg":"http","reqId":"r-0025","method":"GET","path":"/doctors/2/schedule?date=2027-02-09","status":200,"durationMs":51}
+{"ts":"2027-02-09T07:03:05.367Z","level":"info","msg":"http","reqId":"r-0026","method":"GET","path":"/doctors/2/schedule?date=2027-02-09","status":200,"durationMs":35}
+{"ts":"2027-02-09T07:03:10.751Z","level":"info","msg":"booking created","appointmentId":1801,"doctorId":2,"startsAt":"2027-02-09T12:20"}
+{"ts":"2027-02-09T07:03:10.751Z","level":"info","msg":"http","reqId":"r-0027","method":"POST","path":"/appointments","status":201,"durationMs":84}
+{"ts":"2027-02-09T07:03:13.869Z","level":"info","msg":"http","reqId":"r-0028","method":"GET","path":"/doctors/3/schedule?date=2027-02-09","status":200,"durationMs":36}
+{"ts":"2027-02-09T07:03:25.071Z","level":"info","msg":"booking created","appointmentId":1802,"doctorId":2,"startsAt":"2027-02-09T11:00"}
+{"ts":"2027-02-09T07:03:25.071Z","level":"info","msg":"http","reqId":"r-0029","method":"POST","path":"/appointments","status":201,"durationMs":71}
+{"ts":"2027-02-09T07:03:36.786Z","level":"info","msg":"http","reqId":"r-0030","method":"GET","path":"/health","status":200,"durationMs":1}
+{"ts":"2027-02-09T07:03:45.978Z","level":"info","msg":"booking created","appointmentId":1803,"doctorId":1,"startsAt":"2027-02-10T11:20"}
+{"ts":"2027-02-09T07:03:45.978Z","level":"info","msg":"http","reqId":"r-0031","method":"POST","path":"/appointments","status":201,"durationMs":37}
+{"ts":"2027-02-09T07:03:52.554Z","level":"info","msg":"booking created","appointmentId":1804,"doctorId":3,"startsAt":"2027-02-10T10:40"}
+{"ts":"2027-02-09T07:03:52.554Z","level":"info","msg":"http","reqId":"r-0032","method":"POST","path":"/appointments","status":201,"durationMs":52}
+{"ts":"2027-02-09T07:03:57.897Z","level":"info","msg":"booking created","appointmentId":1805,"doctorId":2,"startsAt":"2027-02-11T10:00"}
+{"ts":"2027-02-09T07:03:57.897Z","level":"info","msg":"http","reqId":"r-0033","method":"POST","path":"/appointments","status":201,"durationMs":69}
+{"ts":"2027-02-09T07:04:09.721Z","level":"info","msg":"booking created","appointmentId":1806,"doctorId":6,"startsAt":"2027-02-10T09:40"}
+{"ts":"2027-02-09T07:04:09.721Z","level":"info","msg":"http","reqId":"r-0034","method":"POST","path":"/appointments","status":201,"durationMs":35}
+{"ts":"2027-02-09T07:04:20.394Z","level":"info","msg":"booking created","appointmentId":1807,"doctorId":6,"startsAt":"2027-02-11T12:00"}
+{"ts":"2027-02-09T07:04:20.394Z","level":"info","msg":"http","reqId":"r-0035","method":"POST","path":"/appointments","status":201,"durationMs":80}
+{"ts":"2027-02-09T07:04:30.911Z","level":"info","msg":"http","reqId":"r-0036","method":"GET","path":"/doctors/8/schedule?date=2027-02-09","status":200,"durationMs":20}
+{"ts":"2027-02-09T07:04:34.894Z","level":"info","msg":"http","reqId":"r-0037","method":"GET","path":"/health","status":200,"durationMs":1}
+{"ts":"2027-02-09T07:04:42.114Z","level":"info","msg":"booking created","appointmentId":1808,"doctorId":3,"startsAt":"2027-02-09T10:40"}
+{"ts":"2027-02-09T07:04:42.114Z","level":"info","msg":"http","reqId":"r-0038","method":"POST","path":"/appointments","status":201,"durationMs":52}
+{"ts":"2027-02-09T07:04:50.337Z","level":"info","msg":"http","reqId":"r-0039","method":"GET","path":"/doctors/1/schedule?date=2027-02-09","status":200,"durationMs":38}
+{"ts":"2027-02-09T07:04:56.999Z","level":"warn","msg":"slow query","sql":"SELECT id, patient_name, starts_at FROM appointments WHERE doctor_id = ? AND starts_at LIKE ? ...","durationMs":746}
+{"ts":"2027-02-09T07:04:56.999Z","level":"info","msg":"http","reqId":"r-0040","method":"GET","path":"/doctors/1/schedule?date=2027-02-09","status":200,"durationMs":752}
+{"ts":"2027-02-09T07:05:05.814Z","level":"info","msg":"http","reqId":"r-0041","method":"GET","path":"/doctors/5/schedule?date=2027-02-09","status":200,"durationMs":30}
+{"ts":"2027-02-09T07:05:14.930Z","level":"info","msg":"booking created","appointmentId":1809,"doctorId":7,"startsAt":"2027-02-11T12:20"}
+{"ts":"2027-02-09T07:05:14.930Z","level":"info","msg":"http","reqId":"r-0042","method":"POST","path":"/appointments","status":201,"durationMs":42}
+{"ts":"2027-02-09T07:05:21.292Z","level":"info","msg":"http","reqId":"r-0043","method":"GET","path":"/doctors/5/schedule?date=2027-02-09","status":200,"durationMs":22}
+{"ts":"2027-02-09T07:05:30.337Z","level":"info","msg":"booking created","appointmentId":1810,"doctorId":2,"startsAt":"2027-02-11T09:40"}
+{"ts":"2027-02-09T07:05:30.337Z","level":"info","msg":"http","reqId":"r-0044","method":"POST","path":"/appointments","status":201,"durationMs":41}
+{"ts":"2027-02-09T07:05:40.377Z","level":"info","msg":"booking created","appointmentId":1811,"doctorId":4,"startsAt":"2027-02-10T12:20"}
+{"ts":"2027-02-09T07:05:40.377Z","level":"info","msg":"http","reqId":"r-0045","method":"POST","path":"/appointments","status":201,"durationMs":43}
+{"ts":"2027-02-09T07:05:50.494Z","level":"info","msg":"booking created","appointmentId":1812,"doctorId":2,"startsAt":"2027-02-10T11:20"}
+{"ts":"2027-02-09T07:05:50.494Z","level":"info","msg":"http","reqId":"r-0046","method":"POST","path":"/appointments","status":201,"durationMs":72}
+{"ts":"2027-02-09T07:06:02.386Z","level":"info","msg":"http","reqId":"r-0047","method":"DELETE","path":"/appointments/1767","status":204,"durationMs":9}
+{"ts":"2027-02-09T07:06:14.212Z","level":"info","msg":"http","reqId":"r-0048","method":"DELETE","path":"/appointments/1770","status":204,"durationMs":9}
+{"ts":"2027-02-09T07:06:18.967Z","level":"info","msg":"booking created","appointmentId":1813,"doctorId":4,"startsAt":"2027-02-09T10:00"}
+{"ts":"2027-02-09T07:06:18.967Z","level":"info","msg":"http","reqId":"r-0049","method":"POST","path":"/appointments","status":201,"durationMs":66}
+{"ts":"2027-02-09T07:06:24.333Z","level":"info","msg":"http","reqId":"r-0050","method":"GET","path":"/doctors/4/schedule?date=2027-02-09","status":200,"durationMs":27}
+{"ts":"2027-02-09T07:06:28.912Z","level":"info","msg":"http","reqId":"r-0051","method":"DELETE","path":"/appointments/1779","status":204,"durationMs":9}
+{"ts":"2027-02-09T07:06:36.757Z","level":"info","msg":"http","reqId":"r-0052","method":"POST","path":"/appointments","status":409,"durationMs":5}
+{"ts":"2027-02-09T07:06:48.551Z","level":"info","msg":"booking created","appointmentId":1814,"doctorId":2,"startsAt":"2027-02-11T11:40"}
+{"ts":"2027-02-09T07:06:48.551Z","level":"info","msg":"http","reqId":"r-0053","method":"POST","path":"/appointments","status":201,"durationMs":81}
+{"ts":"2027-02-09T07:06:59.252Z","level":"warn","msg":"slow query","sql":"SELECT id, patient_name, starts_at FROM appointments WHERE doctor_id = ? AND starts_at LIKE ? ...","durationMs":794}
+{"ts":"2027-02-09T07:06:59.252Z","level":"info","msg":"http","reqId":"r-0054","method":"GET","path":"/doctors/8/schedule?date=2027-02-09","status":200,"durationMs":800}
+{"ts":"2027-02-09T07:07:02.569Z","level":"info","msg":"http","reqId":"r-0055","method":"GET","path":"/health","status":200,"durationMs":1}
+{"ts":"2027-02-09T07:07:14.413Z","level":"info","msg":"http","reqId":"r-0056","method":"GET","path":"/doctors/5/schedule?date=2027-02-09","status":200,"durationMs":37}
+{"ts":"2027-02-09T07:07:24.744Z","level":"info","msg":"http","reqId":"r-0057","method":"DELETE","path":"/appointments/1741","status":204,"durationMs":9}
+{"ts":"2027-02-09T07:07:29.314Z","level":"info","msg":"http","reqId":"r-0058","method":"GET","path":"/doctors/4/schedule?date=2027-02-09","status":200,"durationMs":30}
+{"ts":"2027-02-09T07:07:33.050Z","level":"info","msg":"http","reqId":"r-0059","method":"GET","path":"/doctors/4/schedule?date=2027-02-09","status":200,"durationMs":54}
+{"ts":"2027-02-09T07:07:40.052Z","level":"info","msg":"http","reqId":"r-0060","method":"GET","path":"/health","status":200,"durationMs":1}
+{"ts":"2027-02-09T07:07:50.177Z","level":"info","msg":"booking created","appointmentId":1815,"doctorId":6,"startsAt":"2027-02-10T10:20"}
+{"ts":"2027-02-09T07:07:50.177Z","level":"info","msg":"http","reqId":"r-0061","method":"POST","path":"/appointments","status":201,"durationMs":77}
+{"ts":"2027-02-09T07:08:02.079Z","level":"info","msg":"http","reqId":"r-0062","method":"GET","path":"/doctors/4/schedule?date=2027-02-09","status":200,"durationMs":25}
+{"ts":"2027-02-09T07:08:09.093Z","level":"info","msg":"booking created","appointmentId":1816,"doctorId":8,"startsAt":"2027-02-10T09:00"}
+{"ts":"2027-02-09T07:08:09.093Z","level":"info","msg":"http","reqId":"r-0063","method":"POST","path":"/appointments","status":201,"durationMs":63}
+{"ts":"2027-02-09T07:08:18.674Z","level":"info","msg":"http","reqId":"r-0064","method":"GET","path":"/doctors/4/schedule?date=2027-02-09","status":200,"durationMs":33}
+{"ts":"2027-02-09T07:08:25.590Z","level":"info","msg":"http","reqId":"r-0065","method":"GET","path":"/health","status":200,"durationMs":1}
+{"ts":"2027-02-09T07:08:32.280Z","level":"info","msg":"booking created","appointmentId":1817,"doctorId":6,"startsAt":"2027-02-11T09:00"}
+{"ts":"2027-02-09T07:08:32.280Z","level":"info","msg":"http","reqId":"r-0066","method":"POST","path":"/appointments","status":201,"durationMs":57}
+{"ts":"2027-02-09T07:08:43.058Z","level":"info","msg":"http","reqId":"r-0067","method":"GET","path":"/doctors/5/schedule?date=2027-02-09","status":200,"durationMs":30}
+{"ts":"2027-02-09T07:08:53.136Z","level":"info","msg":"booking created","appointmentId":1818,"doctorId":7,"startsAt":"2027-02-11T10:20"}
+{"ts":"2027-02-09T07:08:53.136Z","level":"info","msg":"http","reqId":"r-0068","method":"POST","path":"/appointments","status":201,"durationMs":50}
+{"ts":"2027-02-09T07:08:58.857Z","level":"info","msg":"http","reqId":"r-0069","method":"GET","path":"/doctors/6/schedule?date=2027-02-09","status":200,"durationMs":44}
+{"ts":"2027-02-09T07:09:08.723Z","level":"info","msg":"http","reqId":"r-0070","method":"POST","path":"/appointments","status":409,"durationMs":7}
+{"ts":"2027-02-09T07:09:16.845Z","level":"info","msg":"booking created","appointmentId":1819,"doctorId":4,"startsAt":"2027-02-09T12:00"}
+{"ts":"2027-02-09T07:09:16.845Z","level":"info","msg":"http","reqId":"r-0071","method":"POST","path":"/appointments","status":201,"durationMs":60}
+{"ts":"2027-02-09T07:09:26.997Z","level":"info","msg":"booking created","appointmentId":1820,"doctorId":7,"startsAt":"2027-02-11T11:00"}
+{"ts":"2027-02-09T07:09:26.997Z","level":"info","msg":"http","reqId":"r-0072","method":"POST","path":"/appointments","status":201,"durationMs":71}
+{"ts":"2027-02-09T07:09:33.934Z","level":"info","msg":"booking created","appointmentId":1821,"doctorId":5,"startsAt":"2027-02-11T11:20"}
+{"ts":"2027-02-09T07:09:33.934Z","level":"info","msg":"http","reqId":"r-0073","method":"POST","path":"/appointments","status":201,"durationMs":46}
+{"ts":"2027-02-09T07:09:44.896Z","level":"warn","msg":"reminder email failed, retrying","job":"reminders-291","attempt":1,"err":"SMTP 421 Service not available, closing transmission channel"}
+{"ts":"2027-02-09T07:09:48.896Z","level":"info","msg":"reminder email sent","job":"reminders-291","attempt":2}
+{"ts":"2027-02-09T07:09:57.772Z","level":"info","msg":"http","reqId":"r-0074","method":"GET","path":"/doctors/4/schedule?date=2027-02-09","status":200,"durationMs":32}
+{"ts":"2027-02-09T07:10:05.885Z","level":"info","msg":"booking created","appointmentId":1822,"doctorId":4,"startsAt":"2027-02-09T11:20"}
+{"ts":"2027-02-09T07:10:05.885Z","level":"info","msg":"http","reqId":"r-0075","method":"POST","path":"/appointments","status":201,"durationMs":83}
+{"ts":"2027-02-09T07:10:11.437Z","level":"info","msg":"http","reqId":"r-0076","method":"DELETE","path":"/appointments/1728","status":204,"durationMs":9}
+{"ts":"2027-02-09T07:10:20.677Z","level":"info","msg":"booking created","appointmentId":1823,"doctorId":2,"startsAt":"2027-02-10T09:40"}
+{"ts":"2027-02-09T07:10:20.677Z","level":"info","msg":"http","reqId":"r-0077","method":"POST","path":"/appointments","status":201,"durationMs":54}
+{"ts":"2027-02-09T07:10:28.327Z","level":"info","msg":"http","reqId":"r-0078","method":"POST","path":"/appointments","status":409,"durationMs":6}
+{"ts":"2027-02-09T07:10:38.299Z","level":"info","msg":"booking created","appointmentId":1824,"doctorId":2,"startsAt":"2027-02-10T11:00"}
+{"ts":"2027-02-09T07:10:38.299Z","level":"info","msg":"http","reqId":"r-0079","method":"POST","path":"/appointments","status":201,"durationMs":78}
+{"ts":"2027-02-09T07:10:45.645Z","level":"info","msg":"http","reqId":"r-0080","method":"DELETE","path":"/appointments/1730","status":204,"durationMs":9}
+{"ts":"2027-02-09T07:10:48.779Z","level":"info","msg":"booking created","appointmentId":1825,"doctorId":2,"startsAt":"2027-02-11T12:00"}
+{"ts":"2027-02-09T07:10:48.779Z","level":"info","msg":"http","reqId":"r-0081","method":"POST","path":"/appointments","status":201,"durationMs":54}
+{"ts":"2027-02-09T07:10:56.894Z","level":"info","msg":"http","reqId":"r-0082","method":"GET","path":"/doctors/8/schedule?date=2027-02-09","status":200,"durationMs":37}
+{"ts":"2027-02-09T07:11:08.319Z","level":"info","msg":"http","reqId":"r-0083","method":"GET","path":"/doctors/6/schedule?date=2027-02-09","status":200,"durationMs":44}
+{"ts":"2027-02-09T07:11:16.930Z","level":"info","msg":"http","reqId":"r-0084","method":"POST","path":"/appointments","status":409,"durationMs":9}
+{"ts":"2027-02-09T07:11:28.784Z","level":"info","msg":"http","reqId":"r-0085","method":"POST","path":"/appointments","status":409,"durationMs":4}
+{"ts":"2027-02-09T07:11:32.502Z","level":"info","msg":"booking created","appointmentId":1826,"doctorId":1,"startsAt":"2027-02-10T10:20"}
+{"ts":"2027-02-09T07:11:32.502Z","level":"info","msg":"http","reqId":"r-0086","method":"POST","path":"/appointments","status":201,"durationMs":84}
+{"ts":"2027-02-09T07:11:39.635Z","level":"info","msg":"booking created","appointmentId":1827,"doctorId":5,"startsAt":"2027-02-09T11:40"}
+{"ts":"2027-02-09T07:11:39.635Z","level":"info","msg":"http","reqId":"r-0087","method":"POST","path":"/appointments","status":201,"durationMs":49}
+{"ts":"2027-02-09T07:11:48.521Z","level":"info","msg":"booking created","appointmentId":1828,"doctorId":5,"startsAt":"2027-02-09T10:00"}
+{"ts":"2027-02-09T07:11:48.521Z","level":"info","msg":"http","reqId":"r-0088","method":"POST","path":"/appointments","status":201,"durationMs":78}
+{"ts":"2027-02-09T07:11:53.239Z","level":"info","msg":"http","reqId":"r-0089","method":"DELETE","path":"/appointments/1706","status":204,"durationMs":9}
+{"ts":"2027-02-09T07:12:04.703Z","level":"warn","msg":"slow query","sql":"SELECT id, patient_name, starts_at FROM appointments WHERE doctor_id = ? AND starts_at LIKE ? ...","durationMs":591}
+{"ts":"2027-02-09T07:12:04.703Z","level":"info","msg":"http","reqId":"r-0090","method":"GET","path":"/doctors/3/schedule?date=2027-02-09","status":200,"durationMs":597}
+{"ts":"2027-02-09T07:12:08.031Z","level":"info","msg":"booking created","appointmentId":1829,"doctorId":4,"startsAt":"2027-02-10T10:40"}
+{"ts":"2027-02-09T07:12:08.031Z","level":"info","msg":"http","reqId":"r-0091","method":"POST","path":"/appointments","status":201,"durationMs":82}
+{"ts":"2027-02-09T07:12:13.520Z","level":"info","msg":"booking created","appointmentId":1830,"doctorId":6,"startsAt":"2027-02-09T12:40"}
+{"ts":"2027-02-09T07:12:13.520Z","level":"info","msg":"http","reqId":"r-0092","method":"POST","path":"/appointments","status":201,"durationMs":55}
+{"ts":"2027-02-09T07:12:23.084Z","level":"info","msg":"booking created","appointmentId":1831,"doctorId":1,"startsAt":"2027-02-10T09:40"}
+{"ts":"2027-02-09T07:12:23.084Z","level":"info","msg":"http","reqId":"r-0093","method":"POST","path":"/appointments","status":201,"durationMs":75}
+{"ts":"2027-02-09T07:12:26.847Z","level":"info","msg":"booking created","appointmentId":1832,"doctorId":3,"startsAt":"2027-02-10T10:00"}
+{"ts":"2027-02-09T07:12:26.847Z","level":"info","msg":"http","reqId":"r-0094","method":"POST","path":"/appointments","status":201,"durationMs":42}
+{"ts":"2027-02-09T07:12:33.629Z","level":"info","msg":"http","reqId":"r-0095","method":"POST","path":"/appointments","status":409,"durationMs":7}
+{"ts":"2027-02-09T07:12:38.621Z","level":"info","msg":"http","reqId":"r-0096","method":"POST","path":"/appointments","status":409,"durationMs":6}
+{"ts":"2027-02-09T07:12:46.100Z","level":"info","msg":"http","reqId":"r-0097","method":"GET","path":"/doctors/1/schedule?date=2027-02-09","status":200,"durationMs":35}
+{"ts":"2027-02-09T07:12:57.699Z","level":"info","msg":"http","reqId":"r-0098","method":"GET","path":"/health","status":200,"durationMs":1}
+{"ts":"2027-02-09T07:13:01.261Z","level":"info","msg":"http","reqId":"r-0099","method":"GET","path":"/doctors/7/schedule?date=2027-02-09","status":200,"durationMs":40}
+{"ts":"2027-02-09T07:13:08.850Z","level":"warn","msg":"reminder email failed, retrying","job":"reminders-213","attempt":1,"err":"SMTP 421 Service not available, closing transmission channel"}
+{"ts":"2027-02-09T07:13:12.850Z","level":"info","msg":"reminder email sent","job":"reminders-213","attempt":2}
+{"ts":"2027-02-09T07:13:16.825Z","level":"warn","msg":"slow query","sql":"SELECT id, patient_name, starts_at FROM appointments WHERE doctor_id = ? AND starts_at LIKE ? ...","durationMs":571}
+{"ts":"2027-02-09T07:13:16.825Z","level":"info","msg":"http","reqId":"r-0100","method":"GET","path":"/doctors/8/schedule?date=2027-02-09","status":200,"durationMs":577}
+{"ts":"2027-02-09T07:13:27.974Z","level":"warn","msg":"slow query","sql":"SELECT id, patient_name, starts_at FROM appointments WHERE doctor_id = ? AND starts_at LIKE ? ...","durationMs":535}
+{"ts":"2027-02-09T07:13:27.974Z","level":"info","msg":"http","reqId":"r-0101","method":"GET","path":"/doctors/3/schedule?date=2027-02-09","status":200,"durationMs":541}
+{"ts":"2027-02-09T07:13:34.019Z","level":"info","msg":"http","reqId":"r-0102","method":"GET","path":"/doctors/8/schedule?date=2027-02-09","status":200,"durationMs":39}
+{"ts":"2027-02-09T07:13:40.858Z","level":"info","msg":"http","reqId":"r-0103","method":"GET","path":"/health","status":200,"durationMs":1}
+{"ts":"2027-02-09T07:13:51.759Z","level":"info","msg":"booking created","appointmentId":1833,"doctorId":7,"startsAt":"2027-02-10T12:20"}
+{"ts":"2027-02-09T07:13:51.759Z","level":"info","msg":"http","reqId":"r-0104","method":"POST","path":"/appointments","status":201,"durationMs":39}
+{"ts":"2027-02-09T07:14:01.328Z","level":"info","msg":"http","reqId":"r-0105","method":"GET","path":"/doctors/3/schedule?date=2027-02-09","status":200,"durationMs":39}
+{"ts":"2027-02-09T07:14:08.944Z","level":"info","msg":"http","reqId":"r-0106","method":"GET","path":"/doctors/7/schedule?date=2027-02-09","status":200,"durationMs":35}
+{"ts":"2027-02-09T07:14:15.551Z","level":"info","msg":"http","reqId":"r-0107","method":"GET","path":"/doctors/5/schedule?date=2027-02-09","status":200,"durationMs":49}
+{"ts":"2027-02-09T07:14:26.571Z","level":"info","msg":"booking created","appointmentId":1834,"doctorId":8,"startsAt":"2027-02-09T10:00"}
+{"ts":"2027-02-09T07:14:26.571Z","level":"info","msg":"http","reqId":"r-0108","method":"POST","path":"/appointments","status":201,"durationMs":84}
+{"ts":"2027-02-09T07:14:36.519Z","level":"info","msg":"http","reqId":"r-0109","method":"GET","path":"/doctors/7/schedule?date=2027-02-09","status":200,"durationMs":26}
+{"ts":"2027-02-09T07:14:47.776Z","level":"info","msg":"http","reqId":"r-0110","method":"GET","path":"/health","status":200,"durationMs":1}
+{"ts":"2027-02-09T07:14:54.915Z","level":"info","msg":"http","reqId":"r-0111","method":"GET","path":"/doctors/8/schedule?date=2027-02-09","status":200,"durationMs":20}
+{"ts":"2027-02-09T07:15:00.123Z","level":"info","msg":"http","reqId":"r-0112","method":"GET","path":"/doctors/5/schedule?date=2027-02-09","status":200,"durationMs":38}
+{"ts":"2027-02-09T07:15:07.314Z","level":"info","msg":"http","reqId":"r-0113","method":"GET","path":"/doctors/3/schedule?date=2027-02-09","status":200,"durationMs":47}
+{"ts":"2027-02-09T07:15:15.018Z","level":"warn","msg":"slow query","sql":"SELECT id, patient_name, starts_at FROM appointments WHERE doctor_id = ? AND starts_at LIKE ? ...","durationMs":543}
+{"ts":"2027-02-09T07:15:15.018Z","level":"info","msg":"http","reqId":"r-0114","method":"GET","path":"/doctors/6/schedule?date=2027-02-09","status":200,"durationMs":549}
+{"ts":"2027-02-09T07:15:23.440Z","level":"info","msg":"http","reqId":"r-0115","method":"GET","path":"/doctors/3/schedule?date=2027-02-09","status":200,"durationMs":41}
+{"ts":"2027-02-09T07:15:25.711Z","level":"info","msg":"booking created","appointmentId":1835,"doctorId":3,"startsAt":"2027-02-09T10:20"}
+{"ts":"2027-02-09T07:15:25.711Z","level":"info","msg":"http","reqId":"r-0116","method":"POST","path":"/appointments","status":201,"durationMs":71}
+{"ts":"2027-02-09T07:15:25.742Z","level":"info","msg":"booking created","appointmentId":1836,"doctorId":3,"startsAt":"2027-02-09T10:20"}
+{"ts":"2027-02-09T07:15:25.742Z","level":"info","msg":"http","reqId":"r-0117","method":"POST","path":"/appointments","status":201,"durationMs":64}
+{"ts":"2027-02-09T07:15:37.029Z","level":"info","msg":"booking created","appointmentId":1837,"doctorId":3,"startsAt":"2027-02-11T10:40"}
+{"ts":"2027-02-09T07:15:37.029Z","level":"info","msg":"http","reqId":"r-0118","method":"POST","path":"/appointments","status":201,"durationMs":67}
+{"ts":"2027-02-09T07:15:48.388Z","level":"info","msg":"http","reqId":"r-0119","method":"GET","path":"/doctors/3/schedule?date=2027-02-09","status":200,"durationMs":35}
+{"ts":"2027-02-09T07:15:55.633Z","level":"info","msg":"booking created","appointmentId":1838,"doctorId":5,"startsAt":"2027-02-10T11:20"}
+{"ts":"2027-02-09T07:15:55.633Z","level":"info","msg":"http","reqId":"r-0120","method":"POST","path":"/appointments","status":201,"durationMs":46}
+{"ts":"2027-02-09T07:15:59.107Z","level":"info","msg":"booking created","appointmentId":1839,"doctorId":2,"startsAt":"2027-02-11T11:20"}
+{"ts":"2027-02-09T07:15:59.107Z","level":"info","msg":"http","reqId":"r-0121","method":"POST","path":"/appointments","status":201,"durationMs":65}
+{"ts":"2027-02-09T07:16:06.863Z","level":"info","msg":"booking created","appointmentId":1840,"doctorId":7,"startsAt":"2027-02-11T09:40"}
+{"ts":"2027-02-09T07:16:06.863Z","level":"info","msg":"http","reqId":"r-0122","method":"POST","path":"/appointments","status":201,"durationMs":83}
+{"ts":"2027-02-09T07:16:11.361Z","level":"info","msg":"http","reqId":"r-0123","method":"GET","path":"/health","status":200,"durationMs":1}
+{"ts":"2027-02-09T07:16:19.766Z","level":"info","msg":"http","reqId":"r-0124","method":"GET","path":"/health","status":200,"durationMs":1}
+{"ts":"2027-02-09T07:16:27.371Z","level":"info","msg":"booking created","appointmentId":1841,"doctorId":7,"startsAt":"2027-02-09T11:00"}
+{"ts":"2027-02-09T07:16:27.371Z","level":"info","msg":"http","reqId":"r-0125","method":"POST","path":"/appointments","status":201,"durationMs":54}
+{"ts":"2027-02-09T07:16:32.117Z","level":"info","msg":"booking created","appointmentId":1842,"doctorId":5,"startsAt":"2027-02-11T11:40"}
+{"ts":"2027-02-09T07:16:32.117Z","level":"info","msg":"http","reqId":"r-0126","method":"POST","path":"/appointments","status":201,"durationMs":78}
+{"ts":"2027-02-09T07:16:36.079Z","level":"info","msg":"http","reqId":"r-0127","method":"DELETE","path":"/appointments/1784","status":204,"durationMs":9}
+{"ts":"2027-02-09T07:16:44.561Z","level":"info","msg":"http","reqId":"r-0128","method":"GET","path":"/health","status":200,"durationMs":1}
+{"ts":"2027-02-09T07:16:51.955Z","level":"info","msg":"booking created","appointmentId":1843,"doctorId":4,"startsAt":"2027-02-10T09:20"}
+{"ts":"2027-02-09T07:16:51.955Z","level":"info","msg":"http","reqId":"r-0129","method":"POST","path":"/appointments","status":201,"durationMs":62}
+{"ts":"2027-02-09T07:17:00.560Z","level":"info","msg":"http","reqId":"r-0130","method":"GET","path":"/doctors/1/schedule?date=2027-02-09","status":200,"durationMs":28}
+{"ts":"2027-02-09T07:17:07.741Z","level":"info","msg":"http","reqId":"r-0131","method":"GET","path":"/health","status":200,"durationMs":1}
+{"ts":"2027-02-09T07:17:10.870Z","level":"info","msg":"http","reqId":"r-0132","method":"POST","path":"/appointments","status":409,"durationMs":9}
+{"ts":"2027-02-09T07:17:18.079Z","level":"info","msg":"booking created","appointmentId":1844,"doctorId":4,"startsAt":"2027-02-09T09:00"}
+{"ts":"2027-02-09T07:17:18.079Z","level":"info","msg":"http","reqId":"r-0133","method":"POST","path":"/appointments","status":201,"durationMs":83}
+{"ts":"2027-02-09T07:17:29.730Z","level":"info","msg":"http","reqId":"r-0134","method":"DELETE","path":"/appointments/1772","status":204,"durationMs":9}
+{"ts":"2027-02-09T07:17:37.299Z","level":"warn","msg":"slow query","sql":"SELECT id, patient_name, starts_at FROM appointments WHERE doctor_id = ? AND starts_at LIKE ? ...","durationMs":804}
+{"ts":"2027-02-09T07:17:37.299Z","level":"info","msg":"http","reqId":"r-0135","method":"GET","path":"/doctors/8/schedule?date=2027-02-09","status":200,"durationMs":810}
+{"ts":"2027-02-09T07:17:48.812Z","level":"info","msg":"booking created","appointmentId":1845,"doctorId":5,"startsAt":"2027-02-11T10:40"}
+{"ts":"2027-02-09T07:17:48.812Z","level":"info","msg":"http","reqId":"r-0136","method":"POST","path":"/appointments","status":201,"durationMs":64}
+{"ts":"2027-02-09T07:17:56.354Z","level":"info","msg":"http","reqId":"r-0137","method":"POST","path":"/appointments","status":409,"durationMs":6}
+{"ts":"2027-02-09T07:18:02.382Z","level":"warn","msg":"reminder email failed, retrying","job":"reminders-966","attempt":1,"err":"SMTP 421 Service not available, closing transmission channel"}
+{"ts":"2027-02-09T07:18:06.382Z","level":"info","msg":"reminder email sent","job":"reminders-966","attempt":2}
+{"ts":"2027-02-09T07:18:13.499Z","level":"info","msg":"booking created","appointmentId":1846,"doctorId":6,"startsAt":"2027-02-11T10:20"}
+{"ts":"2027-02-09T07:18:13.499Z","level":"info","msg":"http","reqId":"r-0138","method":"POST","path":"/appointments","status":201,"durationMs":70}
+{"ts":"2027-02-09T07:18:20.047Z","level":"info","msg":"http","reqId":"r-0139","method":"POST","path":"/appointments","status":409,"durationMs":4}
+{"ts":"2027-02-09T07:18:27.679Z","level":"info","msg":"http","reqId":"r-0140","method":"GET","path":"/doctors/6/schedule?date=2027-02-09","status":200,"durationMs":50}
+{"ts":"2027-02-09T07:18:30.685Z","level":"info","msg":"http","reqId":"r-0141","method":"GET","path":"/doctors/6/schedule?date=2027-02-09","status":200,"durationMs":20}
+{"ts":"2027-02-09T07:18:35.767Z","level":"info","msg":"http","reqId":"r-0142","method":"GET","path":"/doctors/7/schedule?date=2027-02-09","status":200,"durationMs":52}
+{"ts":"2027-02-09T07:18:41.004Z","level":"info","msg":"http","reqId":"r-0143","method":"GET","path":"/doctors/1/schedule?date=2027-02-09","status":200,"durationMs":42}
+{"ts":"2027-02-09T07:18:45.418Z","level":"info","msg":"http","reqId":"r-0144","method":"GET","path":"/doctors/7/schedule?date=2027-02-09","status":200,"durationMs":48}
+{"ts":"2027-02-09T07:18:49.178Z","level":"warn","msg":"slow query","sql":"SELECT id, patient_name, starts_at FROM appointments WHERE doctor_id = ? AND starts_at LIKE ? ...","durationMs":920}
+{"ts":"2027-02-09T07:18:49.178Z","level":"info","msg":"http","reqId":"r-0145","method":"GET","path":"/doctors/5/schedule?date=2027-02-09","status":200,"durationMs":926}
+{"ts":"2027-02-09T07:18:53.637Z","level":"info","msg":"http","reqId":"r-0146","method":"GET","path":"/health","status":200,"durationMs":1}
+{"ts":"2027-02-09T07:18:58.050Z","level":"info","msg":"booking created","appointmentId":1847,"doctorId":5,"startsAt":"2027-02-11T10:00"}
+{"ts":"2027-02-09T07:18:58.050Z","level":"info","msg":"http","reqId":"r-0147","method":"POST","path":"/appointments","status":201,"durationMs":72}
+{"ts":"2027-02-09T07:19:01.240Z","level":"info","msg":"booking created","appointmentId":1848,"doctorId":5,"startsAt":"2027-02-11T10:20"}
+{"ts":"2027-02-09T07:19:01.240Z","level":"info","msg":"http","reqId":"r-0148","method":"POST","path":"/appointments","status":201,"durationMs":78}
+{"ts":"2027-02-09T07:19:05.558Z","level":"info","msg":"http","reqId":"r-0149","method":"GET","path":"/doctors/3/schedule?date=2027-02-09","status":200,"durationMs":27}
+{"ts":"2027-02-09T07:19:17.485Z","level":"info","msg":"booking created","appointmentId":1849,"doctorId":7,"startsAt":"2027-02-09T10:40"}
+{"ts":"2027-02-09T07:19:17.485Z","level":"info","msg":"http","reqId":"r-0150","method":"POST","path":"/appointments","status":201,"durationMs":77}
+{"ts":"2027-02-09T07:19:23.150Z","level":"info","msg":"http","reqId":"r-0151","method":"GET","path":"/doctors/4/schedule?date=2027-02-09","status":200,"durationMs":50}
+{"ts":"2027-02-09T07:19:31.457Z","level":"info","msg":"http","reqId":"r-0152","method":"GET","path":"/doctors/4/schedule?date=2027-02-09","status":200,"durationMs":28}
+{"ts":"2027-02-09T07:19:37.191Z","level":"info","msg":"http","reqId":"r-0153","method":"POST","path":"/appointments","status":409,"durationMs":5}
+{"ts":"2027-02-09T07:19:42.445Z","level":"info","msg":"http","reqId":"r-0154","method":"GET","path":"/doctors/6/schedule?date=2027-02-09","status":200,"durationMs":45}
+{"ts":"2027-02-09T07:19:51.641Z","level":"info","msg":"http","reqId":"r-0155","method":"GET","path":"/doctors/3/schedule?date=2027-02-09","status":200,"durationMs":40}
+{"ts":"2027-02-09T07:19:58.123Z","level":"info","msg":"http","reqId":"r-0156","method":"GET","path":"/health","status":200,"durationMs":1}
+{"ts":"2027-02-09T07:20:08.404Z","level":"info","msg":"http","reqId":"r-0157","method":"GET","path":"/doctors/6/schedule?date=2027-02-09","status":200,"durationMs":37}
+{"ts":"2027-02-09T07:20:18.367Z","level":"info","msg":"http","reqId":"r-0158","method":"DELETE","path":"/appointments/1767","status":204,"durationMs":9}
+{"ts":"2027-02-09T07:20:22.615Z","level":"info","msg":"booking created","appointmentId":1850,"doctorId":1,"startsAt":"2027-02-11T10:20"}
+{"ts":"2027-02-09T07:20:22.615Z","level":"info","msg":"http","reqId":"r-0159","method":"POST","path":"/appointments","status":201,"durationMs":46}
+{"ts":"2027-02-09T07:20:28.682Z","level":"info","msg":"http","reqId":"r-0160","method":"GET","path":"/doctors/8/schedule?date=2027-02-09","status":200,"durationMs":45}
+{"ts":"2027-02-09T07:20:32.849Z","level":"info","msg":"http","reqId":"r-0161","method":"POST","path":"/appointments","status":409,"durationMs":9}
+{"ts":"2027-02-09T07:20:42.115Z","level":"info","msg":"http","reqId":"r-0162","method":"GET","path":"/doctors/5/schedule?date=2027-02-09","status":200,"durationMs":43}
+{"ts":"2027-02-09T07:20:48.428Z","level":"info","msg":"booking created","appointmentId":1851,"doctorId":4,"startsAt":"2027-02-10T10:20"}
+{"ts":"2027-02-09T07:20:48.428Z","level":"info","msg":"http","reqId":"r-0163","method":"POST","path":"/appointments","status":201,"durationMs":60}
+{"ts":"2027-02-09T07:21:00.035Z","level":"warn","msg":"reminder email failed, retrying","job":"reminders-143","attempt":1,"err":"SMTP 421 Service not available, closing transmission channel"}
+{"ts":"2027-02-09T07:21:04.035Z","level":"info","msg":"reminder email sent","job":"reminders-143","attempt":2}
+{"ts":"2027-02-09T07:21:14.587Z","level":"info","msg":"http","reqId":"r-0164","method":"GET","path":"/doctors/3/schedule?date=2027-02-09","status":200,"durationMs":47}
+{"ts":"2027-02-09T07:21:22.019Z","level":"info","msg":"booking created","appointmentId":1852,"doctorId":6,"startsAt":"2027-02-10T10:00"}
+{"ts":"2027-02-09T07:21:22.019Z","level":"info","msg":"http","reqId":"r-0165","method":"POST","path":"/appointments","status":201,"durationMs":49}
+{"ts":"2027-02-09T07:21:32.213Z","level":"warn","msg":"reminder email failed, retrying","job":"reminders-127","attempt":1,"err":"SMTP 421 Service not available, closing transmission channel"}
+{"ts":"2027-02-09T07:21:36.213Z","level":"info","msg":"reminder email sent","job":"reminders-127","attempt":2}
+{"ts":"2027-02-09T07:21:47.923Z","level":"info","msg":"booking created","appointmentId":1853,"doctorId":1,"startsAt":"2027-02-10T11:40"}
+{"ts":"2027-02-09T07:21:47.923Z","level":"info","msg":"http","reqId":"r-0166","method":"POST","path":"/appointments","status":201,"durationMs":70}
+{"ts":"2027-02-09T07:21:59.482Z","level":"info","msg":"http","reqId":"r-0167","method":"GET","path":"/health","status":200,"durationMs":1}
+{"ts":"2027-02-09T07:22:08.561Z","level":"warn","msg":"slow query","sql":"SELECT id, patient_name, starts_at FROM appointments WHERE doctor_id = ? AND starts_at LIKE ? ...","durationMs":809}
+{"ts":"2027-02-09T07:22:08.561Z","level":"info","msg":"http","reqId":"r-0168","method":"GET","path":"/doctors/5/schedule?date=2027-02-09","status":200,"durationMs":815}
+{"ts":"2027-02-09T07:22:18.415Z","level":"info","msg":"http","reqId":"r-0169","method":"GET","path":"/doctors/6/schedule?date=2027-02-09","status":200,"durationMs":47}
+{"ts":"2027-02-09T07:22:29.260Z","level":"info","msg":"booking created","appointmentId":1854,"doctorId":6,"startsAt":"2027-02-09T10:00"}
+{"ts":"2027-02-09T07:22:29.260Z","level":"info","msg":"http","reqId":"r-0170","method":"POST","path":"/appointments","status":201,"durationMs":68}
+{"ts":"2027-02-09T07:22:35.194Z","level":"info","msg":"booking created","appointmentId":1855,"doctorId":2,"startsAt":"2027-02-09T10:20"}
+{"ts":"2027-02-09T07:22:35.194Z","level":"info","msg":"http","reqId":"r-0171","method":"POST","path":"/appointments","status":201,"durationMs":69}
+{"ts":"2027-02-09T07:22:44.216Z","level":"info","msg":"http","reqId":"r-0172","method":"DELETE","path":"/appointments/1737","status":204,"durationMs":9}
+{"ts":"2027-02-09T07:22:54.858Z","level":"info","msg":"http","reqId":"r-0173","method":"GET","path":"/health","status":200,"durationMs":1}
+{"ts":"2027-02-09T07:23:02.717Z","level":"info","msg":"http","reqId":"r-0174","method":"POST","path":"/appointments","status":409,"durationMs":8}
+{"ts":"2027-02-09T07:23:08.649Z","level":"info","msg":"http","reqId":"r-0175","method":"POST","path":"/appointments","status":409,"durationMs":7}
+{"ts":"2027-02-09T07:23:17.497Z","level":"warn","msg":"reminder email failed, retrying","job":"reminders-907","attempt":1,"err":"SMTP 421 Service not available, closing transmission channel"}
+{"ts":"2027-02-09T07:23:21.497Z","level":"info","msg":"reminder email sent","job":"reminders-907","attempt":2}
+{"ts":"2027-02-09T07:23:26.059Z","level":"warn","msg":"reminder email failed, retrying","job":"reminders-922","attempt":1,"err":"SMTP 421 Service not available, closing transmission channel"}
+{"ts":"2027-02-09T07:23:30.059Z","level":"info","msg":"reminder email sent","job":"reminders-922","attempt":2}
+{"ts":"2027-02-09T07:23:40.858Z","level":"info","msg":"http","reqId":"r-0176","method":"GET","path":"/doctors/8/schedule?date=2027-02-09","status":200,"durationMs":34}
+{"ts":"2027-02-09T07:23:46.284Z","level":"info","msg":"booking created","appointmentId":1856,"doctorId":6,"startsAt":"2027-02-09T11:20"}
+{"ts":"2027-02-09T07:23:46.284Z","level":"info","msg":"http","reqId":"r-0177","method":"POST","path":"/appointments","status":201,"durationMs":75}
+{"ts":"2027-02-09T07:23:56.841Z","level":"info","msg":"booking created","appointmentId":1857,"doctorId":5,"startsAt":"2027-02-09T10:20"}
+{"ts":"2027-02-09T07:23:56.841Z","level":"info","msg":"http","reqId":"r-0178","method":"POST","path":"/appointments","status":201,"durationMs":68}
+{"ts":"2027-02-09T07:24:07.413Z","level":"info","msg":"http","reqId":"r-0179","method":"GET","path":"/health","status":200,"durationMs":1}
+{"ts":"2027-02-09T07:24:14.175Z","level":"warn","msg":"slow query","sql":"SELECT id, patient_name, starts_at FROM appointments WHERE doctor_id = ? AND starts_at LIKE ? ...","durationMs":891}
+{"ts":"2027-02-09T07:24:14.175Z","level":"info","msg":"http","reqId":"r-0180","method":"GET","path":"/doctors/8/schedule?date=2027-02-09","status":200,"durationMs":897}
+{"ts":"2027-02-09T07:24:24.921Z","level":"info","msg":"booking created","appointmentId":1858,"doctorId":6,"startsAt":"2027-02-09T11:00"}
+{"ts":"2027-02-09T07:24:24.921Z","level":"info","msg":"http","reqId":"r-0181","method":"POST","path":"/appointments","status":201,"durationMs":65}
+{"ts":"2027-02-09T07:24:32.962Z","level":"info","msg":"http","reqId":"r-0182","method":"GET","path":"/doctors/4/schedule?date=2027-02-09","status":200,"durationMs":35}
+{"ts":"2027-02-09T07:24:42.354Z","level":"info","msg":"booking created","appointmentId":1859,"doctorId":5,"startsAt":"2027-02-10T10:20"}
+{"ts":"2027-02-09T07:24:42.354Z","level":"info","msg":"http","reqId":"r-0183","method":"POST","path":"/appointments","status":201,"durationMs":77}
+{"ts":"2027-02-09T07:24:54.042Z","level":"info","msg":"http","reqId":"r-0184","method":"GET","path":"/doctors/2/schedule?date=2027-02-09","status":200,"durationMs":28}
+{"ts":"2027-02-09T07:25:02.431Z","level":"info","msg":"http","reqId":"r-0185","method":"POST","path":"/appointments","status":409,"durationMs":5}
+{"ts":"2027-02-09T07:25:09.117Z","level":"info","msg":"http","reqId":"r-0186","method":"GET","path":"/doctors/8/schedule?date=2027-02-09","status":200,"durationMs":33}
+{"ts":"2027-02-09T07:25:20.873Z","level":"info","msg":"booking created","appointmentId":1860,"doctorId":7,"startsAt":"2027-02-11T10:40"}
+{"ts":"2027-02-09T07:25:20.873Z","level":"info","msg":"http","reqId":"r-0187","method":"POST","path":"/appointments","status":201,"durationMs":69}
+{"ts":"2027-02-09T07:25:27.678Z","level":"info","msg":"http","reqId":"r-0188","method":"POST","path":"/appointments","status":409,"durationMs":4}
+{"ts":"2027-02-09T07:25:36.937Z","level":"info","msg":"http","reqId":"r-0189","method":"GET","path":"/doctors/6/schedule?date=2027-02-09","status":200,"durationMs":54}
+{"ts":"2027-02-09T07:25:44.691Z","level":"info","msg":"http","reqId":"r-0190","method":"GET","path":"/doctors/1/schedule?date=2027-02-09","status":200,"durationMs":42}
+{"ts":"2027-02-09T07:25:49.370Z","level":"info","msg":"http","reqId":"r-0191","method":"GET","path":"/health","status":200,"durationMs":1}
+{"ts":"2027-02-09T07:25:54.622Z","level":"info","msg":"http","reqId":"r-0192","method":"GET","path":"/doctors/4/schedule?date=2027-02-09","status":200,"durationMs":20}
+{"ts":"2027-02-09T07:26:03.940Z","level":"info","msg":"http","reqId":"r-0193","method":"GET","path":"/doctors/2/schedule?date=2027-02-09","status":200,"durationMs":52}
+{"ts":"2027-02-09T07:26:03.940Z","level":"error","msg":"unhandled","reqId":"r-0194","method":"GET","path":"/favicon.ico","status":404,"err":"Cannot GET /favicon.ico"}

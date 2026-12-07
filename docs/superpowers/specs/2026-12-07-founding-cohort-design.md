@@ -55,8 +55,11 @@ Its results decide **which stage the app builds first** (approach B, below).
 - **Language (founder):**
   - Calls, feedback and the group chat are in **Arabic**.
   - Briefs, code, diffs, rubrics and the mistake taxonomy are in **English**, so the content can be reused in the app.
-- **Programming language:**
-  - Code exercises use TypeScript/Node, as the existing Daily Diff does.
+- **Programming language (founder, 2026-12-07, from public Egypt data: JS/TS lead languages; ASP.NET and Express lead backend frameworks):**
+  - **Two tracks: TypeScript / Node and C# / .NET (ASP.NET Core on .NET 10 LTS).** Members choose at sign-up.
+  - Every code exercise (placement P1/P2, the week-1 Daily Diffs, the week-6 incident) exists in both tracks with the **same planted bugs**, so scores compare across tracks.
+  - Design, data and tools weeks are shared.
+  - This roughly doubles the code-exercise work for the seniors' sign-off.
   - Design, data and troubleshooting exercises are language-agnostic.
 
 ## Approaches considered

@@ -30,7 +30,7 @@ Everyone gets the **same core questions**, so the two angles can be compared. Ea
 
 ## Core questions (everyone, ~12 min)
 
-1. Role, years of experience, stack. Employed or job hunting? Which AI tools do you use, and roughly how much of your code do they write?
+1. Role, years of experience, **stack (main language and framework; this picks the cohort's code track)**. Employed or job hunting? Which AI tools do you use, and roughly how much of your code do they write?
 2. **"Tell me about the last time a reviewer, a test, or an incident caught something in code an AI wrote for you. What was it, and what happened next?"**
 3. "When you get a 150-line AI diff, what do you actually do before you commit? Walk me through yesterday."
 4. "What learning or practice products have you paid for in the last 12 months? With whose money? What made you cancel?"
@@ -64,11 +64,11 @@ Record: minutes taken · bugs caught · bugs missed · false alarms · did they 
 Then ask:
 - "Would you want tomorrow's one? Why or why not?"
 - (A) "Would this be worth $15 a month to you?" / (B) "If this matched the interview round you're facing, what would you pay?"
-- "Can I send you one a day for 10 days, starting next week?" → **this is the week-2 sign-up.**
+- "Can I add you to the founding cohort? It's free, starts January 4, about 3–4 hours a week." → **this is the cohort sign-up.**
 
 ## Tracking sheet columns
 
-`name · angle (A/B/lead) · years · stranger or friend · AI-bug story (yes/no + one line) · paid to learn (what, amount, whose money) · interview has review-AI round (B only: yes/no/unknown) · diff minutes · caught / missed / false alarms · wants tomorrow's (yes/maybe/no) · would pay (amount or no) · joins week 2 (yes/no) · best quote (word for word)`
+`name · angle (A/B/lead) · years · stack · stranger or friend · AI-bug story (yes/no + one line) · paid to learn (what, amount, whose money) · interview has review-AI round (B only: yes/no/unknown) · diff minutes · caught / missed / false alarms · wants tomorrow's (yes/maybe/no) · would pay (amount or no) · joins cohort (yes/no) · best quote (word for word)`
 
 ## End-of-week pass bars
 
@@ -76,7 +76,7 @@ Then ask:
 |---|---|
 | Juniors with a concrete, first-person AI-bug story | ≥ 6 of 9 |
 | Said "yes" to tomorrow's diff | ≥ 50% |
-| Joined the week-2 test (incl. referrals) | 30 |
+| Signed up for the founding cohort (incl. referrals) | ≥ 10 by 2027-01-03 (target 20) |
 | B: job seekers facing or expecting a review-AI-code round | ≥ 3 of 5 |
 | Leads who would pay for measured improvement | ≥ 1 of 3 |
 
@@ -84,7 +84,7 @@ Then ask:
 
 | If… | Then… |
 |---|---|
-| B has more "review AI code" rounds and higher stated spend | Lead with **B** (interview prep). The daily habit becomes the practice plan. |
-| A has more first-person stories and leads say they'd pay | Lead with **A** and sell to teams. |
-| Both are weak on paying but strong on "wants tomorrow's" | Run week 2 anyway; test prices in week 3 before choosing. |
-| Few stories and few want tomorrow's | Stop. Revisit the idea before building. |
+| B has more "review AI code" rounds and higher stated spend | Lead with **B** (interview prep). The daily habit becomes the practice plan. → use this angle's pitch to recruit the cohort |
+| A has more first-person stories and leads say they'd pay | Lead with **A** and sell to teams. → use this angle's pitch to recruit the cohort |
+| Both are weak on paying but strong on "wants tomorrow's" | Run the cohort anyway; the week-8 pre-sale tests prices. |
+| Few stories and few want tomorrow's | Stop. Revisit the idea before building. → don't run the cohort |
