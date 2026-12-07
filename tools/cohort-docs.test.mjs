@@ -92,19 +92,33 @@ const briefPath = (w) => `cohort/${WEEKS[w]}/brief.md`;
 const exists = (p) => existsSync(new URL(`../${p}`, import.meta.url));
 
 for (const w of [0, 1, 2, 3, 4, 5, 6, 7, 8]) {
-  test(`week ${w} brief follows the template and the time budget`, { skip: !exists(briefPath(w)) && w > 3 ? 'not written yet' : false }, () => {
+  test(`week ${w} brief follows the template and the time budget`, { skip: !exists(briefPath(w)) && w === 6 ? 'week 6 waits for the code track (Task 9)' : false }, () => {
     const b = read(briefPath(w));
     assert.deepEqual(headings(b), BRIEF_SECTIONS);
     if (w >= 1 && w <= 4) assert.match(b, /3–4 hours/);
-    if (w >= 5) assert.match(b, /2–3 hours/);
+    if (w >= 5 && w <= 7) assert.match(b, /2–3 hours/);
+    if (w >= 5) assert.match(b, /after iftar/);
     assert.doesNotMatch(b, /model answer|answer key|planted/i, 'no answers in a public brief');
   });
 }
 
-for (const w of [2, 3]) {
+for (const w of [2, 3, 4, 5]) {
   test(`week ${w} model answer is private and marked`, () => {
     const p = new URL(`../private/cohort/week-0${w}/model-answer.md`, import.meta.url);
     assert.ok(existsSync(p), 'exists');
     assert.match(readFileSync(p, 'utf8').split(/\r?\n/)[0], /BUILDWISE-PRIVATE/);
   });
 }
+
+test('retro form asks usefulness and difficulty separately for weeks 1-7', () => {
+  const r = read('cohort/retro-form.md');
+  assert.match(r, /How useful was this week? (1–5)/);
+  assert.match(r, /How hard was this week? (1–5)/);
+  for (const stage of ['Judging code', 'Data', 'Choosing tools', 'System design I', 'System design II', 'Troubleshooting', 'Capstone']) assert.ok(r.includes(stage), stage);
+  assert.match(r, /What should the app build first?/);
+});
+
+test('pre-sale message asks for a real InstaPay payment with a reference', () => {
+  const m = read('cohort/messages/presale.md');
+  for (const s of ['InstaPay', 'payment reference', '6 months']) assert.ok(m.includes(s), s);
+});
