@@ -40,3 +40,45 @@ test('recruitment copy promises no certificate', () => {
   assert.ok(copy.length > 200, 'recruit.md has quoted copy');
   assert.doesNotMatch(copy, /certificate|شهادة/i);
 });
+
+export const CATEGORIES = ['security', 'data', 'design', 'testing', 'debugging', 'performance', 'tooling', 'communication'];
+export const BRIEF_SECTIONS = ['Goal', 'Exercise', 'What to submit', 'Time budget', "How it's scored", 'Mistake log', 'Due'];
+const headings = (md) => [...md.matchAll(/^## (.+)$/gm)].map((m) => m[1].trim());
+
+test('design rubric has the five items, each scored 0-2', () => {
+  const r = read('cohort/rubrics/design.md');
+  for (const item of ['Requirements understood', 'Choice made with a reason', 'Trade-offs named', 'Failure modes considered', 'Clearly communicated']) {
+    assert.ok(r.includes(`| ${item} |`), item);
+  }
+  assert.match(r, /0–10/);
+});
+
+test('troubleshooting and Daily Diff rubrics have their items', () => {
+  const t = read('cohort/rubrics/troubleshooting.md');
+  for (const item of ['Root cause found', 'Fix correct', 'Postmortem quality']) assert.ok(t.includes(`| ${item} |`), item);
+  const d = read('cohort/rubrics/daily-diff.md');
+  for (const item of ['Caught', 'Missed', 'False alarms', 'Minutes', 'Explanation']) assert.ok(d.includes(`| ${item} |`), item);
+});
+
+test('mistake log uses exactly the fixed categories', () => {
+  const m = read('cohort/templates/mistake-log.md');
+  const line = m.match(/^Categories: (.+)$/m);
+  assert.ok(line, 'Categories: line');
+  assert.deepEqual(line[1].split(',').map((s) => s.trim().replace(/`/g, '')), CATEGORIES);
+});
+
+test('brief template has the seven sections in order', () => {
+  assert.deepEqual(headings(read('cohort/templates/brief.md')), BRIEF_SECTIONS);
+});
+
+test('handbook has the calendar, rhythm, audit rule and consent', () => {
+  const h = read('cohort/README.md');
+  for (const s of ['2027-01-04', 'Jan 11', 'Feb 8', 'Mar 1', 'after iftar', 'audit', 'two weeks in a row', 'Arabic', 'English', 'deleted after the cohort']) {
+    assert.ok(h.includes(s), s);
+  }
+});
+
+test('decision-record and postmortem templates exist', () => {
+  assert.ok(existsSync(new URL('../cohort/templates/decision-record.md', import.meta.url)));
+  assert.ok(existsSync(new URL('../cohort/templates/postmortem.md', import.meta.url)));
+});
