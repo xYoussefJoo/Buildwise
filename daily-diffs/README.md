@@ -9,7 +9,7 @@ Each folder is a small, runnable app. Its Daily Diff is an open pull request, "w
 3. Write your findings in the form or doc you were sent, **not as PR comments**, so other people can't see them.
 4. Optional: check out the branch, fix the bugs, and add a test that would have caught each one.
 
-**These pull requests are practice material: never merge them.** Each one carries the label `practice: do not merge`, and each targets its own locked base branch (`practice/<nnn>-base`), never `main`, so it can't be merged.
+**Each practice pull request targets its own locked base branch (`practice/<nnn>-base`)**, so it always shows the same diff and can't be merged; it carries the label `practice: do not merge`. The same change is also merged into `main` (founder decision, 2026-12-08), so `main` holds every Daily Diff's code, including its planted bugs.
 
 You are scored on bugs caught, bugs missed, false alarms, time taken, and how clearly you explain each finding.
 

@@ -9,12 +9,12 @@ For the organizer. Follow it every week from 2027-01-04 to 2027-03-07. Spec: `do
 - [ ] **Assign placement forms per track:** within each track, shuffle the members and alternate P1/P2, so P1 and P2 differ by at most one **in each track**. Check `Summary > p1_p2_balanced = OK`.
 - [ ] Dry run with 2 test accounts: each can open only their assigned repo, and their scores land in the workbook.
 
-**Never merge a Daily Diff or placement PR.** They are practice material. When you open one in the public repo:
+**Opening a Daily Diff in the public repo** (founder decision 2026-12-08: the code also goes into `main`):
 1. push a base branch `practice/<nnn>-base` at the commit the diff branch starts from (the GitHub rule "Practice PRs can't be merged" locks every `practice/**` branch);
-2. open the PR with that branch as its **base**, never `main`;
-3. add the label `practice: do not merge`.
+2. open the practice PR with that branch as its **base** and add the label `practice: do not merge`; this is the PR members review, and it never changes;
+3. merge the same diff branch into `main` (a second PR, or a direct merge), so `main` has the code.
 
-If one still reaches `main`, revert the merge and reopen the change as a new PR (as was done for #1 and #2).
+Placement PRs (in the private `buildwise-p*` repos) are different: **never merge those**, because the week-8 retest needs them unmerged.
 
 ## Every week
 
