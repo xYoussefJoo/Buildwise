@@ -9,7 +9,12 @@ For the organizer. Follow it every week from 2027-01-04 to 2027-03-07. Spec: `do
 - [ ] **Assign placement forms per track:** within each track, shuffle the members and alternate P1/P2, so P1 and P2 differ by at most one **in each track**. Check `Summary > p1_p2_balanced = OK`.
 - [ ] Dry run with 2 test accounts: each can open only their assigned repo, and their scores land in the workbook.
 
-**Never merge a Daily Diff or placement PR.** They are practice material; label each one `practice: do not merge` when you open it. If one gets merged by mistake, revert the merge on `main` and reopen the change as a new PR (as was done for PR #1 → #2).
+**Never merge a Daily Diff or placement PR.** They are practice material. When you open one in the public repo:
+1. push a base branch `practice/<nnn>-base` at the commit the diff branch starts from (the GitHub rule "Practice PRs can't be merged" locks every `practice/**` branch);
+2. open the PR with that branch as its **base**, never `main`;
+3. add the label `practice: do not merge`.
+
+If one still reaches `main`, revert the merge and reopen the change as a new PR (as was done for #1 and #2).
 
 ## Every week
 
