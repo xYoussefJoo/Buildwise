@@ -61,6 +61,16 @@ What do you want to be able to do after these 9 weeks? / عايز تبقى قا�
 ### `commit_3_4h`
 Can you commit about 3–4 hours a week from 2027-01-04 to 2027-03-07 (2–3 hours during Ramadan)? / تقدر تلتزم بـ 3–4 ساعات في الأسبوع؟ *(Required, Yes / No)*
 
+### `heard_from`
+Where did you hear about Buildwise? / عرفت Buildwise منين؟ *(Optional, one choice + "Other")*
+- A friend or colleague
+- LinkedIn
+- A Facebook group
+- A Discord server
+- A meetup (EgyptJS, Cairo Software Architects, .NET…)
+- A university club (GDG on Campus…)
+- Other: ___
+
 ### `consent_reuse`
 I agree that my anonymised submissions and mistake logs may be reused as Buildwise content.
 بوافق إن حلولي وسجل أخطائي يتستخدموا من غير اسمي كمحتوى لـ Buildwise.

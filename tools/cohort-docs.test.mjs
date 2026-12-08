@@ -7,7 +7,7 @@ const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
 export const SIGNUP_FIELDS = [
   'name', 'email', 'phone_instapay', 'angle', 'years', 'can_build_small_web_app',
-  'track', 'stack', 'goal', 'commit_3_4h', 'consent_reuse', 'consent_named', 'consent_claude',
+  'track', 'stack', 'goal', 'commit_3_4h', 'heard_from', 'consent_reuse', 'consent_named', 'consent_claude',
 ];
 export const CONSENT_TEXT = [
   'I agree that my anonymised submissions and mistake logs may be reused as Buildwise content.',
@@ -179,4 +179,9 @@ test('track options on the form match the workbook values exactly', () => {
 
 test('Daily Diff 002 states the size of the user table', () => {
   for (const t of ['ts', 'dotnet']) assert.match(read(`daily-diffs/002-csv-export-${t}/README.md`), /120,000/);
+});
+
+test('the recruiting list names places for both tracks and asks admins first', () => {
+  const r = read('cohort/messages/where-to-recruit.md');
+  for (const s of ['EgyptJS', '.NET', 'GDG', 'Discord', 'admin', 'heard_from']) assert.ok(r.includes(s), s);
 });
