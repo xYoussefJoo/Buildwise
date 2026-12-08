@@ -35,7 +35,7 @@ Placement PRs (in the private `buildwise-p*` repos) are different: **never merge
 
 ## Weeks 5–8 (Ramadan)
 
-- [ ] Calls after iftar. Week-7 defenses run in short slots Tuesday to Friday, each with one senior.
+- [ ] Calls after iftar. Week-7 defenses run in short slots Tuesday to Friday. The organizer and the seniors **split the defenses equally** (with 2 seniors and 20 members: about 6–7 each).
 - [ ] On Monday Feb 15, post the week-7 brief together with week 6, so members have a week to write the capstone doc before the defenses start.
 - [ ] Expect lower activity. The decision doc reads weeks 1–4 and weeks 5–8 separately; don't push people beyond the 2–3 hour budget.
 
