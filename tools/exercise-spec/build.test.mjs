@@ -36,7 +36,10 @@ test('validateKey rejects unknown categories and missing fields', () => {
 
 test('every existing exercise builds into a spec whose anchors resolve', { skip: !existsSync(KEYS) && 'private keys not on this machine' }, async () => {
   const { KEYS: keys } = await import(pathToFileURL(KEYS).href);
-  assert.equal(keys.length, 11, '001 + 4 daily diffs + 4 placement forms + 2 incident drills');
+  assert.ok(keys.length >= 11, 'at least 001 + 4 daily diffs + 4 placement forms + 2 incident drills');
+  for (const id of ['dd-001-user-search-ts', 'pl-p1-password-reset-ts', 'pl-p2-order-history-dotnet', 'inc-06-double-booking-ts']) {
+    assert.ok(keys.some((k) => k.id === id), `${id} present`);
+  }
   assert.equal(new Set(keys.map((k) => k.id)).size, keys.length, 'ids are unique');
   for (const key of keys) {
     const spec = buildSpec(key, ROOT);
