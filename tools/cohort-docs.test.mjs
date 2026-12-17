@@ -41,6 +41,33 @@ test('recruitment copy promises no certificate', () => {
   assert.doesNotMatch(copy, /certificate|شهادة/i);
 });
 
+
+test('recruitment copy does not use superseded interview-first routing', () => {
+  const copy = read('cohort/messages/recruit.md');
+  assert.doesNotMatch(copy, /interviewees first|angle the interviews picked/i);
+  assert.match(copy, /personal network/);
+});
+
+test('form specifications map private responses to workbook fields', () => {
+  const forms = read('cohort/forms/README.md');
+  assert.ok(forms.includes('Placement!w0_caught') && forms.includes('Placement!w8_caught'));
+  assert.ok(forms.includes('Submissions!wN') && forms.includes('Activity!posted_wN'));
+  assert.ok(forms.includes('Mistakes!what I missed') && forms.includes('Mistakes!what I will do next time'));
+  assert.ok(forms.includes('Usefulness!useful_w1') && forms.includes('Usefulness!hard_w7'));
+  assert.match(forms, /no live URLs/i);
+});
+
+test('submission forms collect findings and evidence, never participant scores', () => {
+  const forms = read('cohort/forms/README.md');
+  for (const field of ['findings', 'exercise_id', 'repo_link', 'postmortem_link', 'design_link', 'consent_claude']) {
+    assert.ok(forms.includes('| ' + String.fromCharCode(96) + field + String.fromCharCode(96) + ' |'), field);
+  }
+  assert.match(forms, /Week 1 has two Daily Diffs/);
+  assert.match(forms, /Do not collect score, caught, missed, false-alarm, or explanation points/);
+  assert.doesNotMatch(forms, /caught_points|design_points/);
+});
+
+
 export const CATEGORIES = ['security', 'data', 'design', 'testing', 'debugging', 'performance', 'tooling', 'communication'];
 export const BRIEF_SECTIONS = ['Goal', 'Exercise', 'What to submit', 'Time budget', "How it's scored", 'Mistake log', 'Due'];
 const headings = (md) => [...md.matchAll(/^## (.+)$/gm)].map((m) => m[1].trim());
@@ -132,6 +159,14 @@ test('runbook covers consent, audit, placement access, recordings and the group'
   ]) assert.ok(r.includes(s), s);
 });
 
+
+test('runbook separates recruitment readiness from cohort launch readiness', () => {
+  const r = read('docs/cohort-runbook.md');
+  assert.match(r, /### Recruitment readiness[\s\S]*### Cohort launch readiness/);
+  assert.match(r, /Recruitment copy/);
+  assert.match(r, /Launch blockers/);
+  assert.match(r, /consent_claude/);
+});
 test('decision template has the bars split by Ramadan, the override check and the missed-bar actions', () => {
   const d = read('cohort/templates/decision-doc.md');
   assert.doesNotMatch(d.split(/\r?\n/)[0], /BUILDWISE-PRIVATE/, 'the public template itself is not marked');

@@ -1,6 +1,6 @@
 # Recruiting the founding cohort
 
-Order: interviewees first, then your network, then public posts. Use the pitch line for the angle the interviews picked (A or B). Link the sign-up form (Google Form built from `cohort/sign-up-form.md`).
+Start with your personal network, then ask community admins before making public posts. Choose the pitch line that matches the person (A or B). Link the sign-up form (Google Form built from `cohort/sign-up-form.md`).
 
 ## Pitch lines
 

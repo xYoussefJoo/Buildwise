@@ -25,6 +25,34 @@ commit() { git -C "$REPO" -c user.name=t -c user.email=t@t commit -qm "$1"; }
 
 REPO="$(mktemp -d)"
 trap 'rm -rf "$REPO"' EXIT
+
+REAL_GIT="$(command -v git)"
+FAIL_GIT_DIR="$REPO/failing-git"
+mkdir -p "$FAIL_GIT_DIR"
+cat > "$FAIL_GIT_DIR/git" <<EOF
+#!/usr/bin/env bash
+if [ "\${1:-}" = "\${FAIL_GIT_SUBCOMMAND:-}" ]; then
+  echo "simulated git failure: \${1:-}" >&2
+  exit 74
+fi
+exec "$REAL_GIT" "\$@"
+EOF
+chmod +x "$FAIL_GIT_DIR/git"
+
+run_git_failure_case() {
+  local name="$1" subcommand="$2" input="${3:-}" out code
+  if [ -n "$input" ]; then
+    out="$(cd "$REPO" && printf '%s\n' "$input" | PATH="$FAIL_GIT_DIR:$PATH" FAIL_GIT_SUBCOMMAND="$subcommand" bash "$CHECK" --pre-push 2>&1)"; code=$?
+  else
+    out="$(cd "$REPO" && PATH="$FAIL_GIT_DIR:$PATH" FAIL_GIT_SUBCOMMAND="$subcommand" bash "$CHECK" 2>&1)"; code=$?
+  fi
+  if [ "$code" -ne 0 ] && grep -qF "git $subcommand failed" <<<"$out"; then
+    pass=$((pass+1)); echo "ok   $name"
+  else
+    fail=$((fail+1)); echo "FAIL $name (exit $code, output: $out)"
+  fi
+}
+
 git -C "$REPO" init -q -b main && git -C "$REPO" config core.autocrlf false
 printf 'private/\n' > "$REPO/.gitignore"
 printf '# Public\n\nMentions %s further down, which is fine.\n' "$MARK" > "$REPO/README.md"
@@ -78,6 +106,14 @@ git -C "$REPO" checkout -q main
 run_case "other branch pushed from main fails" 1 "cohort/leak.md" "refs/heads/leaky $leaky refs/heads/leaky $ZERO"
 
 run_case "deleting a remote branch passes" 0 "clean" "(delete) $ZERO refs/heads/old $leaky"
+
+# --- Git command failures must fail closed ---
+run_git_failure_case "git ls-files failure blocks index check" "ls-files"
+head_sha=$(git -C "$REPO" rev-parse HEAD)
+push_line="refs/heads/main $head_sha refs/heads/main $ZERO"
+run_git_failure_case "git rev-list failure blocks pre-push check" "rev-list" "$push_line"
+run_git_failure_case "git diff-tree failure blocks pre-push check" "diff-tree" "$push_line"
+run_git_failure_case "git cat-file failure blocks index check" "cat-file"
 
 # --- the real repo ---
 mode=$(git -C "$HERE/.." ls-files -s tools/hooks/pre-push | cut -d' ' -f1)

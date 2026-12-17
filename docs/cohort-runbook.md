@@ -9,6 +9,29 @@ For the organizer. Follow it every week from 2027-01-04 to 2027-03-07. Spec: `do
 - [ ] **Assign placement forms per track:** within each track, shuffle the members and alternate P1/P2, so P1 and P2 differ by at most one **in each track**. Check `Summary > p1_p2_balanced = OK`.
 - [ ] Dry run with 2 test accounts: each can open only their assigned repo, and their scores land in the workbook.
 
+### Recruitment readiness
+
+Run this gate before sending invitations. A draft or placeholder is not evidence that the recruitment gate passed.
+
+- [ ] **Founder inputs:** replace the [link] signup placeholder with the published form URL; confirm the senior reply deadline (the current senior message says 2026-12-12, which has passed) and record the revised deadline before sending any follow-up.
+- [ ] **Senior capacity:** record each senior's answer and whether they will score during the cohort; do not treat an unanswered message as approval.
+- [ ] **Recruitment copy:** confirm target market, January 4 start, free cohort, 10?25 cap, and pre-sale terms are unchanged before publishing.
+- [ ] **Signup form:** test required fields and all three consent choices with synthetic responses; do not collect unnecessary personal data.
+
+### Cohort launch readiness
+
+Run this gate after recruitment closes and again with two test accounts. Record the result beside each item; a draft or placeholder is not evidence that the launch gate passed.
+
+- [ ] **Signup and consent:** close the form at the founder-approved cutoff; assign member_id values M01?M25; accept 10?25 eligible members (cap 15 with one senior); verify every accepted row has consent_reuse = Yes and record consent_claude before any AI scoring.
+- [ ] **Discord:** create #announcements, #week-00 through #week-08, #free-topic, #mistakes, and live-call; verify members can post in week threads and only the organizer can post announcements.
+- [ ] **Placement assignment:** within each track, shuffle members and alternate P1/P2; confirm Summary > p1_p2_balanced = OK; keep placement answers and repo assignments private.
+- [ ] **Private access:** invite each test member only to the assigned private placement repository; check collaborator lists and verify no member can open the other P1/P2 repo.
+- [ ] **Forms and links:** test placement, each week-1 Daily Diff submission, weekly design submission, week-6 repository plus postmortem submission, mistake-log, and feedback/retro forms with synthetic responses; confirm every response includes member_id, exercise_id where applicable, track/week context, consent state where needed, and the correct private evidence links.
+- [ ] **Scoring:** copy the two test responses into a scratch workbook (never the live workbook); verify Placement, Submissions, Activity, Mistakes, and Usefulness fields land in the mapped columns and Summary recalculates.
+- [ ] **Week-0 privacy:** do not discuss or walk through placement answers before the week-8 final check, including in the Saturday call.
+- [ ] **Launch blockers:** do not start week 0 until accepted-member consent, Discord setup, private repo permissions, placement assignments, scratch-workbook scoring, and all form tests are recorded.
+
+
 **Opening a Daily Diff in the public repo** (founder decision 2026-12-08: the code also goes into `main`):
 1. push a base branch `practice/<nnn>-base` at the commit the diff branch starts from (the GitHub rule "Practice PRs can't be merged" locks every `practice/**` branch);
 2. open the practice PR with that branch as its **base** and add the label `practice: do not merge`; this is the PR members review, and it never changes;

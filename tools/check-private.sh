@@ -13,7 +13,8 @@
 #     a copied private file keeps its marker, so copies are caught too
 # Exit 0 = clean, 1 = leak found.
 set -u
-cd "$(git rev-parse --show-toplevel)" || exit 2
+ROOT=$(git rev-parse --show-toplevel) || { echo "check-private: git rev-parse failed" >&2; exit 2; }
+cd "$ROOT" || { echo "check-private: cannot cd to repository root" >&2; exit 2; }
 MARK="BUILDWISE-""PRIVATE"
 ZERO=0000000000000000000000000000000000000000
 bad=0
@@ -27,8 +28,23 @@ check() { # <path> <blob id>
     echo "private folder: $path"; bad=1
   elif [[ "$lower" == *.xlsx || "$lower" == *.xls ]]; then
     echo "spreadsheet: $path"; bad=1
-  elif git cat-file -p "$blob" 2>/dev/null | head -n 2 | grep -qF "$MARK"; then
-    echo "file marked private: $path"; bad=1
+  else
+    local content_file
+    content_file=$(mktemp "${TMPDIR:-/tmp}/buildwise-private.XXXXXX") || {
+      echo "check-private: cannot create temporary file for $path" >&2
+      bad=1
+      return
+    }
+    if ! git cat-file -p "$blob" >"$content_file" 2>/dev/null; then
+      rm -f "$content_file"
+      echo "check-private: git cat-file failed for $path" >&2
+      bad=1
+      return
+    fi
+    if head -n 2 "$content_file" | grep -qF "$MARK"; then
+      echo "file marked private: $path"; bad=1
+    fi
+    rm -f "$content_file"
   fi
 }
 
@@ -36,16 +52,30 @@ if [ "${1:-}" = "--pre-push" ]; then
   while read -r _local_ref local_sha _remote_ref remote_sha; do
     [ "$local_sha" = "$ZERO" ] && continue # deleting a remote branch
     if [ "$remote_sha" = "$ZERO" ]; then range=("$local_sha" --not --remotes); else range=("$remote_sha..$local_sha"); fi
+    commits=$(git rev-list "${range[@]}") || {
+      echo "check-private: git rev-list failed" >&2
+      bad=1
+      continue
+    }
     while read -r commit; do
+      [ -z "$commit" ] && continue
+      changes=$(git diff-tree -r --root --no-commit-id --diff-filter=AM "$commit") || {
+        echo "check-private: git diff-tree failed for $commit" >&2
+        bad=1
+        continue
+      }
       while IFS=$'\t' read -r meta path; do
+        [ -z "$meta" ] && continue
         check "$path" "$(cut -d' ' -f4 <<<"$meta")"
-      done < <(git diff-tree -r --root --no-commit-id --diff-filter=AM "$commit")
-    done < <(git rev-list "${range[@]}")
+      done <<< "$changes"
+    done <<< "$commits"
   done
 else
+  files=$(git ls-files -s) || { echo "check-private: git ls-files failed" >&2; exit 2; }
   while IFS=$'\t' read -r meta path; do
+    [ -z "$meta" ] && continue
     check "$path" "$(cut -d' ' -f2 <<<"$meta")"
-  done < <(git ls-files -s)
+  done <<< "$files"
 fi
 
 [ "$bad" = 0 ] && echo "check-private: clean"
