@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <RestoreSources>$(UserProfile)/.nuget/packages</RestoreSources>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+</Project>

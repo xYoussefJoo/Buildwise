@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Buildwise — Frame 06: Placement Workspace (/placement/[attemptId])</title>
+  <style>
+    :root {
+      --bw-ink-950: #111317;
+      --bw-ink-900: #181B21;
+      --bw-ink-800: #232832;
+      --bw-ink-700: #343A46;
+      --bw-ink-600: #4B5260;
+      --bw-ink-500: #5B6270;
+      --bw-surface-canvas: #F7F7F4;
+      --bw-surface-card: #FFFFFF;
+      --bw-surface-subtle: #EFEEE9;
+      --bw-border-subtle: #DCDCD6;
+      --bw-electric: #22E58B;
+      --bw-electric-hover: #1AD17C;
+      --bw-electric-ink: #0A1610;
+      --bw-electric-tint: #E6FAF0;
+      --bw-electric-text: #085C35;
+      --bw-electric-border: #9CE8C3;
+      --bw-lavender-tint: #F0EEFA;
+      --bw-lavender-text: #473A9E;
+      --bw-lavender-border: #D3CBF3;
+      --bw-danger-tint: #FEF2F2;
+      --bw-danger-text: #A61B1B;
+      --bw-danger-border: #FACAC6;
+      --bw-warn-tint: #FFF7ED;
+      --bw-warn-text: #8F4207;
+      --bw-warn-border: #FAD4A6;
+      --bw-font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --bw-font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Consolas, monospace;
+      --bw-radius-sm: 6px;
+      --bw-radius-md: 10px;
+      --bw-radius-lg: 14px;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    body {
+      margin: 0; background: var(--bw-surface-canvas); color: var(--bw-ink-950);
+      font-family: var(--bw-font-sans); font-size: 14.5px; line-height: 1.5;
+    }
+    :focus-visible { outline: 2px solid var(--bw-electric); outline-offset: 2px; }
+    .skip-link {
+      position: absolute; left: -9999px; top: 8px; background: var(--bw-electric); color: var(--bw-electric-ink);
+      padding: 8px 14px; border-radius: var(--bw-radius-sm); font-weight: 600; z-index: 100;
+    }
+    .skip-link:focus { left: 16px; }
+    .gate-bar {
+      background: #0B0D10; color: #D1D5DB; border-bottom: 1px solid #252A34;
+      padding: 8px 24px; display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; flex-wrap: wrap; font-size: 12px;
+    }
+    .gate-nav, .gate-states { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .gate-link {
+      color: #E5E7EB; text-decoration: none; padding: 4px 8px; border-radius: 4px;
+      border: 1px solid #343A46; font-family: var(--bw-font-mono); font-size: 11px;
+    }
+    .gate-link:hover { border-color: var(--bw-electric); color: #FFFFFF; }
+    .state-btn {
+      background: #181B21; color: #D1D5DB; border: 1px solid #343A46; border-radius: 5px;
+      padding: 5px 10px; font-size: 12px; font-weight: 500; cursor: pointer; min-height: 30px;
+      transition-property: background-color, border-color, color; transition-duration: 140ms;
+    }
+    .state-btn[aria-pressed="true"] {
+      background: var(--bw-electric); color: var(--bw-electric-ink); border-color: var(--bw-electric); font-weight: 700;
+    }
+    /* Header */
+    .app-header {
+      background: var(--bw-ink-950); color: #FFFFFF; border-bottom: 1px solid var(--bw-ink-800);
+      padding: 0 24px; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .nav-left { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #FFFFFF; }
+    .brand-name { font-weight: 700; letter-spacing: 0.05em; font-size: 14px; }
+    .main-nav { display: flex; align-items: center; gap: 4px; }
+    .nav-link {
+      color: #C4C9D4; text-decoration: none; font-size: 13.5px; font-weight: 500;
+      padding: 16px 12px; border-bottom: 2px solid transparent;
+    }
+    .nav-link[aria-current="page"] { color: #FFFFFF; font-weight: 600; border-bottom-color: var(--bw-electric); }
+    .member-meta { display: flex; align-items: center; gap: 10px; font-size: 12.5px; }
+    .member-chip {
+      background: var(--bw-ink-900); border: 1px solid var(--bw-ink-700); color: #E5E7EB;
+      padding: 5px 10px; border-radius: 999px; font-family: var(--bw-font-mono); font-size: 12px;
+    }
+    /* Subbar */
+    .workspace-bar {
+      background: var(--bw-surface-card); border-bottom: 1px solid var(--bw-border-subtle);
+      padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .wb-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    h1 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.015em; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600;
+      padding: 3px 9px; border-radius: 999px; border: 1px solid transparent; font-variant-numeric: tabular-nums;
+    }
+    .pill-lavender { background: var(--bw-lavender-tint); border-color: var(--bw-lavender-border); color: var(--bw-lavender-text); }
+    .pill-ok { background: var(--bw-electric-tint); border-color: var(--bw-electric-border); color: var(--bw-electric-text); }
+    .pill-neutral { background: var(--bw-surface-subtle); border-color: var(--bw-border-subtle); color: var(--bw-ink-600); }
+    .wb-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .save-status { font-size: 12.5px; color: var(--bw-ink-600); font-variant-numeric: tabular-nums; }
+    .btn-primary {
+      min-height: 40px; padding: 0 18px; border-radius: var(--bw-radius-sm);
+      background: var(--bw-electric); color: var(--bw-electric-ink); border: 1px solid #16B86C;
+      font-family: var(--bw-font-sans); font-size: 13.5px; font-weight: 700; cursor: pointer;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--bw-electric-hover); }
+    .btn-primary:disabled { background: #D6F5E5; border-color: #B4E6CD; color: #2D5A43; cursor: not-allowed; }
+    .btn-secondary {
+      min-height: 40px; padding: 0 14px; border-radius: var(--bw-radius-sm);
+      background: var(--bw-surface-subtle); color: var(--bw-ink-950); border: 1px solid var(--bw-border-subtle);
+      font-family: var(--bw-font-sans); font-size: 13.5px; font-weight: 600; cursor: pointer;
+    }
+    /* Split Workspace */
+    .workspace-wrap { max-width: 1440px; margin: 0 auto; padding: 20px 24px 48px; }
+    .alert {
+      display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: var(--bw-radius-md);
+      border: 1px solid transparent; font-size: 13.5px; margin-bottom: 16px;
+    }
+    .alert-lavender { background: var(--bw-lavender-tint); border-color: var(--bw-lavender-border); color: var(--bw-lavender-text); }
+    .alert-danger { background: var(--bw-danger-tint); border-color: var(--bw-danger-border); color: var(--bw-danger-text); }
+    .alert-ok { background: var(--bw-electric-tint); border-color: var(--bw-electric-border); color: var(--bw-electric-text); }
+    .split-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 20px; align-items: start; }
+    .pane {
+      background: var(--bw-surface-card); border: 1px solid var(--bw-border-subtle);
+      border-radius: var(--bw-radius-lg); overflow: hidden;
+    }
+    .pane-head {
+      background: var(--bw-ink-950); color: #F3F4F6; padding: 11px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px;
+    }
+    .pane-body { padding: 18px; }
+    .brief-box {
+      background: var(--bw-surface-canvas); border-bottom: 1px solid var(--bw-border-subtle);
+      padding: 14px 16px; font-size: 13.5px; color: var(--bw-ink-600);
+    }
+    .diff-table {
+      width: 100%; border-collapse: collapse; font-family: var(--bw-font-mono); font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
+    }
+    .diff-table td { padding: 3px 10px; vertical-align: top; border-bottom: 1px solid #F1F1EC; }
+    .ln { width: 44px; text-align: right; color: var(--bw-ink-500); user-select: none; background: #FAFAF7; border-right: 1px solid #E5E5DF; }
+    .sig { width: 24px; text-align: center; font-weight: 700; user-select: none; }
+    .code { white-space: pre-wrap; word-break: break-word; color: var(--bw-ink-950); }
+    .row-add { background: #EBFBF2; }
+    .row-add .sig { color: var(--bw-electric-text); }
+    .row-del { background: #FEF2F2; }
+    .row-del .sig { color: var(--bw-danger-text); }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0;
+    }
+    /* Right Pane: Findings + Design Prompt */
+    .section-label { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--bw-ink-600); margin: 0 0 10px; }
+    .finding-card {
+      background: var(--bw-surface-canvas); border: 1px solid var(--bw-border-subtle);
+      border-radius: var(--bw-radius-md); padding: 12px 14px; margin-bottom: 10px;
+    }
+    .finding-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+    .mono { font-family: var(--bw-font-mono); font-variant-numeric: tabular-nums; }
+    .field { margin-bottom: 14px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: var(--bw-ink-950); }
+    input, select, textarea {
+      width: 100%; padding: 9px 11px; font-family: var(--bw-font-sans); font-size: 13.5px;
+      border: 1px solid #BDBDB5; border-radius: var(--bw-radius-sm); background: #FFFFFF; color: var(--bw-ink-950);
+    }
+    textarea { min-height: 120px; resize: vertical; line-height: 1.5; }
+    input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--bw-danger-text); background: #FFFBFB; }
+    .row-3 { display: grid; grid-template-columns: 1.4fr 0.8fr 0.8fr; gap: 8px; }
+    .char-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--bw-ink-500); margin-top: 5px; font-variant-numeric: tabular-nums; }
+    .field-error { color: var(--bw-danger-text); font-size: 12.5px; font-weight: 600; margin-top: 5px; }
+    .empty-state {
+      border: 1px dashed #BDBDB5; border-radius: var(--bw-radius-md); padding: 18px; text-align: center;
+      color: var(--bw-ink-600); font-size: 13.5px; margin-bottom: 14px; background: var(--bw-surface-canvas);
+    }
+    .skeleton-box {
+      background: var(--bw-surface-card); border: 1px solid var(--bw-border-subtle); border-radius: var(--bw-radius-lg); padding: 24px;
+    }
+    .skel { height: 14px; border-radius: 5px; background: #EAE9E3; margin-bottom: 12px; }
+    @media (max-width: 960px) {
+      .split-grid { grid-template-columns: 1fr; }
+      .row-3 { grid-template-columns: 1fr; }
+      .workspace-wrap { padding: 16px; }
+      .workspace-bar, .app-header, .gate-bar { padding-left: 16px; padding-right: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to placement workspace</a>
+
+  <div class="gate-bar" role="region" aria-label="Design gate state inspector">
+    <div class="gate-nav">
+      <a class="gate-link" href="./05-placement-brief.html">&larr; 05 Brief</a>
+      <span class="mono">Frame 06 · /placement/[attemptId]</span>
+      <a class="gate-link" href="./07-placement-report.html">Next: 07 Report &rarr;</a>
+    </div>
+    <div class="gate-states" role="group" aria-label="View states">
+      <span>State:</span>
+      <button type="button" class="state-btn" data-state="active" aria-pressed="true">Active Draft</button>
+      <button type="button" class="state-btn" data-state="loading" aria-pressed="false">Loading</button>
+      <button type="button" class="state-btn" data-state="autosave" aria-pressed="false">Autosave</button>
+      <button type="button" class="state-btn" data-state="empty" aria-pressed="false">Empty Draft</button>
+      <button type="button" class="state-btn" data-state="validation" aria-pressed="false">Validation</button>
+      <button type="button" class="state-btn" data-state="submit-error" aria-pressed="false">Submit Error</button>
+      <button type="button" class="state-btn" data-state="submitted" aria-pressed="false">Submitted / Pending</button>
+    </div>
+  </div>
+
+  <header class="app-header">
+    <div class="nav-left">
+      <a class="brand" href="./index.html" aria-label="Buildwise home">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect width="28" height="28" rx="6" fill="#181B21" stroke="#343A46"/>
+          <path d="M7 9H15V13H11V19H7V9Z" fill="#F7F7F4"/>
+          <path d="M13 15H21V19H13V15Z" fill="#9B8FFF"/>
+          <rect x="17" y="8" width="4" height="4" rx="1" fill="#22E58B"/>
+        </svg>
+        <span class="brand-name">BUILDWISE</span>
+      </a>
+      <nav class="main-nav" aria-label="Member navigation">
+        <a class="nav-link" href="./05-placement-brief.html" aria-current="page">Placement</a>
+        <a class="nav-link" href="./13-daily-diff-workspace.html">Daily Diff</a>
+        <a class="nav-link" href="./15-results.html">Results</a>
+      </nav>
+    </div>
+    <div class="member-meta">
+      <span class="member-chip">mem_7f3a · TS / Node</span>
+    </div>
+  </header>
+
+  <div class="workspace-bar">
+    <div class="wb-title">
+      <h1>Unseen Placement Form <span class="mono">APP-PL-A-TS</span></h1>
+      <span class="pill pill-lavender">v1 · Human-Reviewed</span>
+      <span id="attempt-status-pill" class="pill pill-neutral mono">status: draft</span>
+    </div>
+    <div class="wb-actions">
+      <span id="save-status" class="save-status" role="status" aria-live="polite">Draft synced · 14:22 UTC</span>
+      <button id="save-btn" type="button" class="btn-secondary">Save draft</button>
+      <button id="submit-btn" type="button" class="btn-primary">Submit placement</button>
+    </div>
+  </div>
+
+  <main id="main-content" class="workspace-wrap">
+    <div id="top-alert" role="status" aria-live="polite"></div>
+
+    <div id="workspace-grid" class="split-grid">
+      <!-- Left: Sanitized Placement Diff & Design Prompt -->
+      <section class="pane" aria-labelledby="diff-pane-title">
+        <div class="pane-head">
+          <span id="diff-pane-title" class="mono">src/orders/discount.ts (sanitized learner projection)</span>
+          <span class="mono" style="color:#A7B0C0;">No answer key in client DTO</span>
+        </div>
+        <div class="brief-box">
+          <strong>Synthetic PR context:</strong> Adds tiered promo code calculation to checkout summary. Review the changed lines for defects, then answer the design prompt below.
+        </div>
+        <table class="diff-table" aria-label="Sanitized placement code diff">
+          <tbody>
+            <tr><td class="ln">12</td><td class="sig">&nbsp;</td><td class="code">export async function applyPromo(orderId: string, code: string) {</td></tr>
+            <tr class="row-del"><td class="ln">13</td><td class="sig"><span class="sr-only">Removed </span>-</td><td class="code">  const order = await db.orders.findById(orderId);</td></tr>
+            <tr class="row-add"><td class="ln">13</td><td class="sig"><span class="sr-only">Added </span>+</td><td class="code">  const order = await db.orders.findFirst({ id: orderId });</td></tr>
+            <tr class="row-add"><td class="ln">14</td><td class="sig"><span class="sr-only">Added </span>+</td><td class="code">  const promo = await db.promos.findByCode(code);</td></tr>
+            <tr class="row-add"><td class="ln">15</td><td class="sig"><span class="sr-only">Added </span>+</td><td class="code">  const discount = order.subtotalCents * promo.percentOff;</td></tr>
+            <tr class="row-add"><td class="ln">16</td><td class="sig"><span class="sr-only">Added </span>+</td><td class="code">  await db.orders.updateTotal(order.id, order.subtotalCents - discount);</td></tr>
+            <tr><td class="ln">17</td><td class="sig">&nbsp;</td><td class="code">  return { totalCents: order.subtotalCents - discount };</td></tr>
+            <tr><td class="ln">18</td><td class="sig">&nbsp;</td><td class="code">}</td></tr>
+          </tbody>
+        </table>
+        <div class="brief-box" style="border-top:1px solid var(--bw-border-subtle);border-bottom:0;">
+          <strong>Part B · Short Design Prompt (scored 0–10 by human reviewer):</strong>
+          <div style="margin-top:4px;">How would you make promo redemption idempotent across concurrent checkout retries while preserving auditability? State data constraints, failure cases, and one verification test.</div>
+        </div>
+      </section>
+
+      <!-- Right: Findings Draft + Design Response -->
+      <section class="pane" aria-labelledby="response-pane-title">
+        <div class="pane-head">
+          <span id="response-pane-title">Your Placement Submission</span>
+          <span class="mono" style="color:#A7B0C0;" id="finding-count-badge">1 / 200 findings</span>
+        </div>
+        <div class="pane-body">
+          <h2 class="section-label">Part A · Code Review Findings</h2>
+          <div id="findings-list">
+            <article class="finding-card">
+              <div class="finding-top">
+                <span class="mono" style="font-size:12.5px;font-weight:700;">src/orders/discount.ts · L13–L16</span>
+                <span class="pill pill-neutral">security</span>
+              </div>
+              <div style="font-size:13.5px;color:var(--bw-ink-600);">Lookup does not scope by authenticated member ownership, and promo null-check is missing before computing percentage discount.</div>
+            </article>
+          </div>
+          <div id="empty-findings" class="empty-state" hidden>
+            No findings drafted yet. Add at least one file, line range, category, and explanation before submitting.
+          </div>
+
+          <div class="field">
+            <div class="row-3">
+              <div>
+                <label for="f-file">File</label>
+                <input id="f-file" type="text" value="src/orders/discount.ts">
+              </div>
+              <div>
+                <label for="f-from">From line</label>
+                <input id="f-from" type="number" min="1" value="15">
+              </div>
+              <div>
+                <label for="f-to">To line</label>
+                <input id="f-to" type="number" min="1" value="16">
+              </div>
+            </div>
+            <div id="range-error" class="field-error" role="alert" hidden></div>
+          </div>
+
+          <div class="field">
+            <label for="f-cat">Category (8 fixed categories)</label>
+            <select id="f-cat">
+              <option value="security">security</option>
+              <option value="data" selected>data</option>
+              <option value="design">design</option>
+              <option value="testing">testing</option>
+              <option value="debugging">debugging</option>
+              <option value="performance">performance</option>
+              <option value="tooling">tooling</option>
+              <option value="communication">communication</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="f-exp">Finding explanation (max 4,000 chars)</label>
+            <textarea id="f-exp" style="min-height:76px;">Missing null guard when promo code is unknown and integer rounding for fractional cents.</textarea>
+          </div>
+
+          <h2 class="section-label" style="margin-top:18px;">Part B · Design Prompt Response</h2>
+          <div class="field" style="margin-bottom:0;">
+            <label for="design-resp">Architecture &amp; idempotency response (human-scored 0–10)</label>
+            <textarea id="design-resp">Store a unique redemption key (orderId, promoId) with a conditional state transition inside a single database transaction so concurrent retries cannot apply a discount twice.</textarea>
+            <div class="char-meta">
+              <span>Sent via <code class="mono">PUT /api/v1/attempts/{id}/draft</code></span>
+              <span id="design-char-count">184 / 20,000 chars</span>
+            </div>
+            <div id="design-error" class="field-error" role="alert" hidden></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section id="loading-skeleton" class="skeleton-box" hidden aria-label="Loading placement workspace">
+      <div class="skel" style="width:45%;height:20px;"></div>
+      <div class="skel" style="width:100%;height:220px;"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const alertEl = document.getElementById('top-alert');
+      const gridEl = document.getElementById('workspace-grid');
+      const skelEl = document.getElementById('loading-skeleton');
+      const statusPill = document.getElementById('attempt-status-pill');
+      const saveStatus = document.getElementById('save-status');
+      const findingsList = document.getElementById('findings-list');
+      const emptyFindings = document.getElementById('empty-findings');
+      const countBadge = document.getElementById('finding-count-badge');
+      const fFrom = document.getElementById('f-from');
+      const fTo = document.getElementById('f-to');
+      const rangeErr = document.getElementById('range-error');
+      const designResp = document.getElementById('design-resp');
+      const designErr = document.getElementById('design-error');
+      const submitBtn = document.getElementById('submit-btn');
+      const saveBtn = document.getElementById('save-btn');
+      const buttons = document.querySelectorAll('.state-btn');
+
+      function setEditable(enabled) {
+        document.querySelectorAll('#workspace-grid input, #workspace-grid select, #workspace-grid textarea').forEach(el => {
+          el.disabled = !enabled;
+        });
+        saveBtn.disabled = !enabled;
+        submitBtn.disabled = !enabled;
+      }
+
+      function setState(state) {
+        buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.state === state)));
+        alertEl.innerHTML = '';
+        gridEl.hidden = false;
+        skelEl.hidden = true;
+        findingsList.hidden = false;
+        emptyFindings.hidden = true;
+        countBadge.textContent = '1 / 200 findings';
+        statusPill.textContent = 'status: draft';
+        statusPill.className = 'pill pill-neutral mono';
+        saveStatus.textContent = 'Draft synced · 14:22 UTC';
+        fFrom.value = 15; fTo.value = 16;
+        fFrom.setAttribute('aria-invalid', 'false');
+        fTo.setAttribute('aria-invalid', 'false');
+        rangeErr.hidden = true;
+        designResp.setAttribute('aria-invalid', 'false');
+        designErr.hidden = true;
+        setEditable(true);
+
+        if (state === 'loading') {
+          gridEl.hidden = true;
+          skelEl.hidden = false;
+          setEditable(false);
+          alertEl.innerHTML = '<div class="alert alert-lavender">Loading pinned placement attempt <code class="mono">APP-PL-A-TS v1</code>&hellip;</div>';
+        } else if (state === 'autosave') {
+          saveStatus.textContent = 'Saving draft (Idempotency-Key: idem_48b1)...';
+          alertEl.innerHTML = '<div class="alert alert-ok"><strong>Autosave active:</strong> Draft synced to <code class="mono">PUT /api/v1/attempts/att_91c2/draft</code>.</div>';
+        } else if (state === 'empty') {
+          findingsList.hidden = true;
+          emptyFindings.hidden = false;
+          countBadge.textContent = '0 / 200 findings';
+          designResp.value = '';
+          document.getElementById('design-char-count').textContent = '0 / 20,000 chars';
+        } else if (state === 'validation') {
+          fFrom.value = 18; fTo.value = 12;
+          fFrom.setAttribute('aria-invalid', 'true');
+          fTo.setAttribute('aria-invalid', 'true');
+          rangeErr.hidden = false;
+          rangeErr.textContent = 'Line range must be positive and ordered (fromLine <= toLine).';
+          designResp.setAttribute('aria-invalid', 'true');
+          designErr.hidden = false;
+          designErr.textContent = 'Provide a short design response before final placement submission (max 20,000 chars).';
+        } else if (state === 'submit-error') {
+          alertEl.innerHTML = '<div class="alert alert-danger" role="alert"><strong>Submission failed (<span class="mono">409 idempotency_conflict</span>):</strong> Request payload changed while reusing an existing <code class="mono">Idempotency-Key</code>. Your draft remains intact; retry with a fresh submission nonce. <span class="mono">traceId: tr_61e0aa19</span></div>';
+        } else if (state === 'submitted') {
+          setEditable(false);
+          statusPill.textContent = 'status: review_pending';
+          statusPill.className = 'pill pill-lavender mono';
+          saveStatus.textContent = 'Submitted · immutable';
+          alertEl.innerHTML = '<div class="alert alert-lavender"><strong>Placement submitted (<span class="mono">review_pending</span>):</strong> Deterministic catch scoring completed; human design rubric (<span class="mono">0–10</span>) is pending reviewer sign-off. Answer details stay sealed. <a href="./07-placement-report.html" style="font-weight:700;margin-left:6px;">View Placement Report &rarr;</a></div>';
+        }
+      }
+
+      buttons.forEach(btn => btn.addEventListener('click', () => setState(btn.dataset.state)));
+      designResp.addEventListener('input', () => {
+        document.getElementById('design-char-count').textContent = designResp.value.length + ' / 20,000 chars';
+      });
+      saveBtn.addEventListener('click', () => setState('autosave'));
+      submitBtn.addEventListener('click', () => setState('submitted'));
+    })();
+  </script>
+</body>
+</html>

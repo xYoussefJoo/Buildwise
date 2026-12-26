@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Buildwise — Frame 03: Invite &amp; Magic-Link Sign-In (/sign-in)</title>
+  <style>
+    :root {
+      --bw-ink-950: #111317;
+      --bw-ink-900: #181B21;
+      --bw-ink-800: #232832;
+      --bw-ink-700: #343A46;
+      --bw-ink-600: #4B5260;
+      --bw-ink-500: #5B6270;
+      --bw-surface-canvas: #F7F7F4;
+      --bw-surface-card: #FFFFFF;
+      --bw-surface-subtle: #EFEEE9;
+      --bw-border-subtle: #DCDCD6;
+      --bw-electric: #22E58B;
+      --bw-electric-hover: #1AD17C;
+      --bw-electric-ink: #0A1610;
+      --bw-electric-tint: #E6FAF0;
+      --bw-electric-text: #085C35;
+      --bw-electric-border: #9CE8C3;
+      --bw-lavender-tint: #F0EEFA;
+      --bw-lavender-text: #473A9E;
+      --bw-lavender-border: #D3CBF3;
+      --bw-danger-tint: #FEF2F2;
+      --bw-danger-text: #A61B1B;
+      --bw-danger-border: #FACAC6;
+      --bw-warn-tint: #FFF7ED;
+      --bw-warn-text: #8F4207;
+      --bw-warn-border: #FAD4A6;
+      --bw-font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --bw-font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Consolas, monospace;
+      --bw-radius-sm: 6px;
+      --bw-radius-md: 10px;
+      --bw-radius-lg: 14px;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    body {
+      margin: 0;
+      background: var(--bw-surface-canvas);
+      color: var(--bw-ink-950);
+      font-family: var(--bw-font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    :focus-visible {
+      outline: 2px solid var(--bw-electric);
+      outline-offset: 2px;
+    }
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 8px;
+      background: var(--bw-electric);
+      color: var(--bw-electric-ink);
+      padding: 8px 14px;
+      border-radius: var(--bw-radius-sm);
+      font-weight: 600;
+      z-index: 100;
+    }
+    .skip-link:focus { left: 16px; }
+    /* Design Gate State Inspector */
+    .gate-bar {
+      background: #0B0D10;
+      color: #D1D5DB;
+      border-bottom: 1px solid #252A34;
+      padding: 8px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+    .gate-nav {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .gate-link {
+      color: #E5E7EB;
+      text-decoration: none;
+      padding: 4px 8px;
+      border-radius: 4px;
+      border: 1px solid #343A46;
+      font-family: var(--bw-font-mono);
+      font-size: 11px;
+    }
+    .gate-link:hover { border-color: var(--bw-electric); color: #FFFFFF; }
+    .gate-states {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .state-btn {
+      background: #181B21;
+      color: #D1D5DB;
+      border: 1px solid #343A46;
+      border-radius: 5px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      min-height: 30px;
+      transition-property: background-color, border-color, color;
+      transition-duration: 140ms;
+    }
+    .state-btn:hover { border-color: #6B7280; color: #FFFFFF; }
+    .state-btn[aria-pressed="true"] {
+      background: var(--bw-electric);
+      color: var(--bw-electric-ink);
+      border-color: var(--bw-electric);
+      font-weight: 700;
+    }
+    /* App Header */
+    .app-header {
+      background: var(--bw-ink-950);
+      color: #FFFFFF;
+      border-bottom: 1px solid var(--bw-ink-800);
+      height: 56px;
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #FFFFFF;
+    }
+    .brand-name { font-weight: 700; letter-spacing: 0.05em; font-size: 14px; }
+    .header-tag {
+      font-size: 12px;
+      color: #D1D5DB;
+      background: var(--bw-ink-900);
+      border: 1px solid var(--bw-ink-700);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    /* Main Auth Layout */
+    .auth-shell {
+      flex: 1;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 48px 32px;
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 40px;
+      align-items: start;
+    }
+    .context-pane { padding-top: 12px; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--bw-lavender-text);
+      background: var(--bw-lavender-tint);
+      border: 1px solid var(--bw-lavender-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0 0 14px;
+      font-size: 32px;
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      text-wrap: balance;
+    }
+    .lead {
+      font-size: 16px;
+      color: var(--bw-ink-600);
+      margin: 0 0 24px;
+      text-wrap: pretty;
+    }
+    .rule-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 12px;
+    }
+    .rule-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 14px 16px;
+      background: var(--bw-surface-card);
+      border: 1px solid var(--bw-border-subtle);
+      border-radius: var(--bw-radius-md);
+    }
+    .rule-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--bw-surface-subtle);
+      color: var(--bw-ink-950);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .rule-title { font-size: 14px; font-weight: 600; color: var(--bw-ink-950); }
+    .rule-desc { font-size: 13px; color: var(--bw-ink-600); margin-top: 2px; }
+    /* Card */
+    .auth-card {
+      background: var(--bw-surface-card);
+      border: 1px solid var(--bw-border-subtle);
+      border-radius: var(--bw-radius-lg);
+      padding: 28px;
+      box-shadow: 0 8px 24px rgba(17, 19, 23, 0.04);
+    }
+    .card-title { margin: 0 0 6px; font-size: 20px; font-weight: 700; }
+    .card-sub { margin: 0 0 20px; font-size: 14px; color: var(--bw-ink-600); }
+    .alert {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 12px 14px;
+      border-radius: var(--bw-radius-md);
+      border: 1px solid transparent;
+      font-size: 13.5px;
+      margin-bottom: 18px;
+    }
+    .alert svg { flex-shrink: 0; margin-top: 2px; }
+    .alert-danger {
+      background: var(--bw-danger-tint);
+      border-color: var(--bw-danger-border);
+      color: var(--bw-danger-text);
+    }
+    .alert-warn {
+      background: var(--bw-warn-tint);
+      border-color: var(--bw-warn-border);
+      color: var(--bw-warn-text);
+    }
+    .alert-ok {
+      background: var(--bw-electric-tint);
+      border-color: var(--bw-electric-border);
+      color: var(--bw-electric-text);
+    }
+    .alert-info {
+      background: var(--bw-lavender-tint);
+      border-color: var(--bw-lavender-border);
+      color: var(--bw-lavender-text);
+    }
+    .field { margin-bottom: 16px; }
+    label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--bw-ink-950);
+    }
+    .req { color: var(--bw-danger-text); }
+    input[type="email"], input[type="text"] {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      font-family: var(--bw-font-sans);
+      font-size: 14.5px;
+      color: var(--bw-ink-950);
+      background: #FFFFFF;
+      border: 1px solid #BDBDB5;
+      border-radius: var(--bw-radius-sm);
+      transition-property: border-color, box-shadow;
+      transition-duration: 140ms;
+    }
+    input[aria-invalid="true"] {
+      border-color: var(--bw-danger-text);
+      background: #FFFBFB;
+    }
+    .field-hint {
+      margin-top: 6px;
+      font-size: 12.5px;
+      color: var(--bw-ink-500);
+    }
+    .field-error {
+      margin-top: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--bw-danger-text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-primary {
+      width: 100%;
+      min-height: 44px;
+      border-radius: var(--bw-radius-sm);
+      background: var(--bw-electric);
+      color: var(--bw-electric-ink);
+      border: 1px solid #16B86C;
+      font-family: var(--bw-font-sans);
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition-property: background-color, transform;
+      transition-duration: 140ms;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--bw-electric-hover); }
+    .btn-primary:active:not(:disabled) { transform: scale(0.99); }
+    .btn-primary:disabled {
+      background: #D6F5E5;
+      border-color: #B4E6CD;
+      color: #2D5A43;
+      cursor: not-allowed;
+    }
+    .btn-secondary {
+      width: 100%;
+      min-height: 40px;
+      margin-top: 10px;
+      border-radius: var(--bw-radius-sm);
+      background: var(--bw-surface-subtle);
+      color: var(--bw-ink-950);
+      border: 1px solid var(--bw-border-subtle);
+      font-family: var(--bw-font-sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { background: #E5E4DE; }
+    .contract-foot {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--bw-border-subtle);
+      font-size: 12px;
+      color: var(--bw-ink-500);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .mono { font-family: var(--bw-font-mono); font-variant-numeric: tabular-nums; }
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(10, 22, 16, 0.25);
+      border-top-color: #0A1610;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) {
+      .spinner { animation: none; }
+      * { transition-duration: 0ms !important; }
+    }
+    @media (max-width: 900px) {
+      .auth-shell { grid-template-columns: 1fr; padding: 24px 16px; gap: 24px; }
+      .app-header { padding: 0 16px; }
+      .gate-bar { padding: 8px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to sign-in form</a>
+
+  <div class="gate-bar" role="region" aria-label="Design gate state inspector">
+    <div class="gate-nav">
+      <a class="gate-link" href="./index.html">&larr; 18-View Index</a>
+      <span class="mono">Frame 03 · /sign-in</span>
+      <a class="gate-link" href="./05-placement-brief.html">Next: 05 Placement &rarr;</a>
+    </div>
+    <div class="gate-states" role="group" aria-label="View states">
+      <span>State:</span>
+      <button type="button" class="state-btn" data-state="initial" aria-pressed="true">Initial</button>
+      <button type="button" class="state-btn" data-state="sending" aria-pressed="false">Sending</button>
+      <button type="button" class="state-btn" data-state="sent" aria-pressed="false">Link Accepted</button>
+      <button type="button" class="state-btn" data-state="expired" aria-pressed="false">Expired Link</button>
+      <button type="button" class="state-btn" data-state="invalid" aria-pressed="false">Invalid Link</button>
+      <button type="button" class="state-btn" data-state="rate-limit" aria-pressed="false">Rate-Limit / Error</button>
+      <button type="button" class="state-btn" data-state="validation" aria-pressed="false">Validation</button>
+    </div>
+  </div>
+
+  <header class="app-header">
+    <a class="brand" href="./index.html" aria-label="Buildwise design gate home">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <rect width="28" height="28" rx="6" fill="#181B21" stroke="#343A46"/>
+        <path d="M7 9H15V13H11V19H7V9Z" fill="#F7F7F4"/>
+        <path d="M13 15H21V19H13V15Z" fill="#9B8FFF"/>
+        <rect x="17" y="8" width="4" height="4" rx="1" fill="#22E58B"/>
+      </svg>
+      <span class="brand-name">BUILDWISE</span>
+    </a>
+    <span class="header-tag">Private Invite-Only Pilot</span>
+  </header>
+
+  <main id="main-content" class="auth-shell">
+    <section class="context-pane" aria-labelledby="auth-heading">
+      <div class="eyebrow">Invite-Only Access</div>
+      <h1 id="auth-heading">Sign in to your Buildwise engineering workbench</h1>
+      <p class="lead">Enter the email address registered to your pilot invite. We issue a single-use expiring magic link—no passwords, no public registration, and no account enumeration.</p>
+      <ul class="rule-list">
+        <li class="rule-item">
+          <span class="rule-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M4.5 7V5a3.5 3.5 0 1 1 7 0v2M3.5 7h9v6.5h-9V7Z" stroke="currentColor" stroke-width="1.5"/></svg>
+          </span>
+          <div>
+            <div class="rule-title">Single-use link &amp; 8-hour HttpOnly session</div>
+            <div class="rule-desc">Consuming the link sets an <code class="mono">HttpOnly; SameSite=Strict</code> <code class="mono">bw_session</code> cookie scoped to <code class="mono">/api/v1</code>.</div>
+          </div>
+        </li>
+        <li class="rule-item">
+          <span class="rule-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2.5 4.5h11v7h-11v-7Zm0 0 5.5 4 5.5-4" stroke="currentColor" stroke-width="1.5"/></svg>
+          </span>
+          <div>
+            <div class="rule-title">Privacy-preserving response</div>
+            <div class="rule-desc">Requests return the same safe acknowledgement regardless of invite status to prevent email enumeration.</div>
+          </div>
+        </li>
+        <li class="rule-item">
+          <span class="rule-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M3 8.5 6.2 11.5 13 4.5" stroke="currentColor" stroke-width="1.6"/></svg>
+          </span>
+          <div>
+            <div class="rule-title">Active pilot scope</div>
+            <div class="rule-desc">TypeScript / Node and C# / .NET tracks (Junior &amp; Mid). Fresh app placement forms only.</div>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="auth-card" aria-labelledby="form-title">
+      <h2 id="form-title" class="card-title">Request sign-in link</h2>
+      <p class="card-sub">Invited members receive a time-limited sign-in link.</p>
+
+      <div id="status-banner" role="status" aria-live="polite"></div>
+
+      <form id="signin-form" novalidate>
+        <div class="field">
+          <label for="invite-email">Invited email address <span class="req" aria-hidden="true">*</span></label>
+          <input id="invite-email" name="email" type="email" autocomplete="email" required aria-required="true" placeholder="engineer@example-pilot.test" value="nour.pilot@example.test">
+          <div id="email-hint" class="field-hint">Use the email address your pilot invite was issued to.</div>
+          <div id="email-error" class="field-error" role="alert" hidden></div>
+        </div>
+
+        <div class="field">
+          <label for="invite-code">Invite code (optional if opening email link)</label>
+          <input id="invite-code" name="inviteCode" type="text" autocomplete="one-time-code" placeholder="e.g. BW-PILOT-84A2">
+          <div class="field-hint">Required only if you are activating a first-time invite code manually.</div>
+        </div>
+
+        <button id="submit-btn" type="submit" class="btn-primary">Send magic sign-in link</button>
+        <button id="resend-btn" type="button" class="btn-secondary" hidden>Request a fresh sign-in link</button>
+      </form>
+
+      <div class="contract-foot">
+        <span>Endpoint: <code class="mono">POST /api/v1/auth/request-link</code></span>
+        <span class="mono">Session: 8h opaque · SHA-256</span>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const banner = document.getElementById('status-banner');
+      const emailInput = document.getElementById('invite-email');
+      const emailError = document.getElementById('email-error');
+      const submitBtn = document.getElementById('submit-btn');
+      const resendBtn = document.getElementById('resend-btn');
+      const buttons = document.querySelectorAll('.state-btn');
+
+      const icons = {
+        danger: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.5v4M8 11v.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+        warn: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.2 14.2 13H1.8L8 2.2Z" stroke="currentColor" stroke-width="1.4"/><path d="M8 6.2v3.2M8 11.2v.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+        ok: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.5"/><path d="M5 8.2 7.1 10.3 11.2 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+        info: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.5"/><path d="M8 7v4.2M8 4.8v.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'
+      };
+
+      function setState(state) {
+        buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.state === state)));
+        banner.innerHTML = '';
+        emailInput.setAttribute('aria-invalid', 'false');
+        emailInput.removeAttribute('aria-describedby');
+        emailError.hidden = true;
+        emailError.textContent = '';
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = 'Send magic sign-in link';
+        resendBtn.hidden = true;
+
+        if (state === 'initial') {
+          emailInput.value = 'nour.pilot@example.test';
+          emailInput.setAttribute('aria-describedby', 'email-hint');
+        } else if (state === 'sending') {
+          emailInput.value = 'nour.pilot@example.test';
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>Requesting single-use link&hellip;</span>';
+          banner.innerHTML = '<div class="alert alert-info">' + icons.info + '<div><strong>Sending request:</strong> Issuing single-use token via <code class="mono">POST /api/v1/auth/request-link</code>.</div></div>';
+        } else if (state === 'sent') {
+          emailInput.value = 'nour.pilot@example.test';
+          banner.innerHTML = '<div class="alert alert-ok">' + icons.ok + '<div><strong>Request accepted (<span class="mono">accepted: true</span>):</strong> If this email is registered for the pilot, a single-use link has been dispatched. Next request available in <span class="mono">60s</span>.</div></div>';
+          resendBtn.hidden = false;
+        } else if (state === 'expired') {
+          banner.innerHTML = '<div class="alert alert-warn">' + icons.warn + '<div><strong>Sign-in link expired (<span class="mono">401 auth_link_expired</span>):</strong> Magic links expire quickly and work only once. Request a new link below.</div></div>';
+          resendBtn.hidden = false;
+        } else if (state === 'invalid') {
+          banner.innerHTML = '<div class="alert alert-danger">' + icons.danger + '<div><strong>Sign-in link invalid or already consumed (<span class="mono">401 auth_link_invalid</span>):</strong> Single-use tokens cannot be replayed. Request a new link to continue.</div></div>';
+          resendBtn.hidden = false;
+        } else if (state === 'rate-limit') {
+          submitBtn.disabled = true;
+          banner.innerHTML = '<div class="alert alert-danger" role="alert">' + icons.danger + '<div><strong>Too many link requests (<span class="mono">429 rate_limited</span>):</strong> Retry after <span class="mono">45 seconds</span>. <div class="mono" style="margin-top:4px;font-size:11.5px;">traceId: tr_9f4b2c1a88d1</div></div></div>';
+        } else if (state === 'validation') {
+          emailInput.value = 'not-an-email';
+          emailInput.setAttribute('aria-invalid', 'true');
+          emailInput.setAttribute('aria-describedby', 'email-error');
+          emailError.hidden = false;
+          emailError.innerHTML = icons.danger + '<span>Enter a valid email address (for example, name@domain.com).</span>';
+        }
+      }
+
+      buttons.forEach(btn => btn.addEventListener('click', () => setState(btn.dataset.state)));
+      document.getElementById('signin-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const val = emailInput.value.trim();
+        if (!val || !val.includes('@') || !val.includes('.')) {
+          setState('validation');
+          emailInput.focus();
+          return;
+        }
+        setState('sent');
+      });
+      resendBtn.addEventListener('click', () => setState('sending'));
+    })();
+  </script>
+</body>
+</html>

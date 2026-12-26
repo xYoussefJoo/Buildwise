@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Buildwise — Frame 13 Mobile: Daily Diff Workspace (390px Responsive)</title>
+  <style>
+    :root {
+      --bw-ink-950: #111317;
+      --bw-ink-900: #181B21;
+      --bw-ink-800: #232832;
+      --bw-ink-700: #343A46;
+      --bw-ink-600: #4B5260;
+      --bw-ink-500: #5B6270;
+      --bw-surface-canvas: #F7F7F4;
+      --bw-surface-card: #FFFFFF;
+      --bw-surface-subtle: #EFEEE9;
+      --bw-border-subtle: #DCDCD6;
+      --bw-electric: #22E58B;
+      --bw-electric-hover: #1AD17C;
+      --bw-electric-ink: #0A1610;
+      --bw-electric-tint: #E6FAF0;
+      --bw-electric-text: #085C35;
+      --bw-electric-border: #9CE8C3;
+      --bw-lavender-tint: #F0EEFA;
+      --bw-lavender-text: #473A9E;
+      --bw-lavender-border: #D3CBF3;
+      --bw-danger-tint: #FEF2F2;
+      --bw-danger-text: #A61B1B;
+      --bw-danger-border: #FACAC6;
+      --bw-font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --bw-font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Consolas, monospace;
+      --bw-radius-sm: 6px;
+      --bw-radius-md: 10px;
+      --bw-radius-lg: 14px;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    body {
+      margin: 0; background: #E9E8E2; color: var(--bw-ink-950);
+      font-family: var(--bw-font-sans); font-size: 14px; line-height: 1.5;
+    }
+    :focus-visible { outline: 2px solid var(--bw-electric); outline-offset: 2px; }
+    .gate-bar {
+      background: #0B0D10; color: #D1D5DB; border-bottom: 1px solid #252A34;
+      padding: 8px 16px; display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap; font-size: 12px;
+    }
+    .gate-nav, .gate-states { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .gate-link {
+      color: #E5E7EB; text-decoration: none; padding: 4px 8px; border-radius: 4px;
+      border: 1px solid #343A46; font-family: var(--bw-font-mono); font-size: 11px;
+    }
+    .state-btn {
+      background: #181B21; color: #D1D5DB; border: 1px solid #343A46; border-radius: 5px;
+      padding: 5px 9px; font-size: 11.5px; font-weight: 500; cursor: pointer; min-height: 30px;
+    }
+    .state-btn[aria-pressed="true"] {
+      background: var(--bw-electric); color: var(--bw-electric-ink); border-color: var(--bw-electric); font-weight: 700;
+    }
+    .phone-frame {
+      max-width: 390px; margin: 20px auto 32px; background: var(--bw-surface-canvas);
+      border: 1px solid #C9C8C0; border-radius: 18px; overflow: hidden;
+      box-shadow: 0 14px 36px rgba(17, 19, 23, 0.12);
+    }
+    .app-header {
+      background: var(--bw-ink-950); color: #FFFFFF; padding: 10px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; color: #FFFFFF; text-decoration: none; font-weight: 700; font-size: 13px; }
+    .mono { font-family: var(--bw-font-mono); font-variant-numeric: tabular-nums; }
+    .pill {
+      display: inline-flex; align-items: center; font-size: 11px; font-weight: 600;
+      padding: 3px 8px; border-radius: 999px; border: 1px solid transparent;
+    }
+    .pill-lavender { background: var(--bw-lavender-tint); border-color: var(--bw-lavender-border); color: var(--bw-lavender-text); }
+    .pill-neutral { background: var(--bw-surface-subtle); border-color: var(--bw-border-subtle); color: var(--bw-ink-600); }
+    .subhead {
+      background: var(--bw-surface-card); border-bottom: 1px solid var(--bw-border-subtle);
+      padding: 12px 14px;
+    }
+    h1 { margin: 0 0 4px; font-size: 16px; }
+    .tab-bar {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 10px 14px;
+      background: var(--bw-surface-card); border-bottom: 1px solid var(--bw-border-subtle);
+    }
+    .tab-btn {
+      min-height: 40px; border-radius: var(--bw-radius-sm); border: 1px solid var(--bw-border-subtle);
+      background: var(--bw-surface-canvas); color: var(--bw-ink-950); font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn[aria-selected="true"] {
+      background: var(--bw-ink-950); color: #FFFFFF; border-color: var(--bw-ink-950);
+    }
+    .body-pad { padding: 12px 14px 18px; }
+    .alert {
+      padding: 10px 12px; border-radius: var(--bw-radius-md); font-size: 12.5px; margin-bottom: 12px;
+      border: 1px solid transparent;
+    }
+    .alert-ok { background: var(--bw-electric-tint); border-color: var(--bw-electric-border); color: var(--bw-electric-text); }
+    .alert-lavender { background: var(--bw-lavender-tint); border-color: var(--bw-lavender-border); color: var(--bw-lavender-text); }
+    .alert-danger { background: var(--bw-danger-tint); border-color: var(--bw-danger-border); color: var(--bw-danger-text); }
+    .pane {
+      background: var(--bw-surface-card); border: 1px solid var(--bw-border-subtle);
+      border-radius: var(--bw-radius-md); overflow: hidden;
+    }
+    .diff-table { width: 100%; border-collapse: collapse; font-family: var(--bw-font-mono); font-size: 11.5px; table-layout: fixed; }
+    .diff-table td { padding: 4px 6px; border-bottom: 1px solid #F1F1EC; vertical-align: top; }
+    .ln-btn {
+      background: transparent; border: 0; font-family: var(--bw-font-mono); font-size: 11px; color: var(--bw-ink-500);
+      width: 100%; text-align: right; padding: 4px 2px; cursor: pointer; min-height: 28px;
+    }
+    .row-add { background: #EBFBF2; }
+    .row-del { background: #FEF2F2; }
+    .row-selected { outline: 2px solid var(--bw-lavender-text); outline-offset: -2px; background: var(--bw-lavender-tint) !important; }
+    .code { white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere; }
+    .file-btn {
+      width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--bw-border-subtle);
+      border-radius: var(--bw-radius-sm); background: var(--bw-surface-canvas); font-family: var(--bw-font-mono);
+      font-size: 12.5px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; cursor: pointer;
+    }
+    .file-btn[aria-current="true"] { background: var(--bw-electric-tint); border-color: var(--bw-electric-border); color: var(--bw-electric-text); font-weight: 700; }
+    .field { margin-bottom: 10px; }
+    label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%; min-height: 40px; padding: 8px 10px; font-family: var(--bw-font-sans); font-size: 13.5px;
+      border: 1px solid #BDBDB5; border-radius: var(--bw-radius-sm); background: #FFFFFF; color: var(--bw-ink-950);
+    }
+    input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--bw-danger-text); background: #FFFBFB; }
+    .field-error { color: var(--bw-danger-text); font-size: 12px; font-weight: 600; margin-top: 4px; }
+    .sticky-bar {
+      background: var(--bw-surface-card); border-top: 1px solid var(--bw-border-subtle);
+      padding: 10px 14px; display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px;
+    }
+    .btn-primary {
+      min-height: 44px; border-radius: var(--bw-radius-sm); background: var(--bw-electric); color: var(--bw-electric-ink);
+      border: 1px solid #16B86C; font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    .btn-primary:disabled { background: #D6F5E5; color: #2D5A43; cursor: not-allowed; }
+    .btn-secondary {
+      min-height: 44px; border-radius: var(--bw-radius-sm); background: var(--bw-surface-subtle); color: var(--bw-ink-950);
+      border: 1px solid var(--bw-border-subtle); font-weight: 600; font-size: 13px; cursor: pointer;
+    }
+    .skel { height: 14px; border-radius: 5px; background: #EAE9E3; margin-bottom: 10px; }
+    @media (max-width: 440px) {
+      body { background: var(--bw-surface-canvas); }
+      .phone-frame { margin: 0; border-radius: 0; border: 0; box-shadow: none; max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="gate-bar" role="region" aria-label="Design gate state inspector">
+    <div class="gate-nav">
+      <a class="gate-link" href="./13-daily-diff-workspace.html">&larr; 13 Desktop</a>
+      <span class="mono">Frame 13m · 390px Responsive</span>
+      <a class="gate-link" href="./index.html">Index &rarr;</a>
+    </div>
+    <div class="gate-states" role="group" aria-label="View states">
+      <span>State:</span>
+      <button type="button" class="state-btn" data-state="active" aria-pressed="true">Active</button>
+      <button type="button" class="state-btn" data-state="loading" aria-pressed="false">Loading</button>
+      <button type="button" class="state-btn" data-state="autosave" aria-pressed="false">Autosave</button>
+      <button type="button" class="state-btn" data-state="no-files" aria-pressed="false">No Files</button>
+      <button type="button" class="state-btn" data-state="validation" aria-pressed="false">Validation</button>
+      <button type="button" class="state-btn" data-state="submit-error" aria-pressed="false">Submit Error</button>
+      <button type="button" class="state-btn" data-state="pending" aria-pressed="false">Pending</button>
+    </div>
+  </div>
+
+  <div class="phone-frame">
+    <header class="app-header">
+      <a class="brand" href="./index.html">
+        <svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect width="28" height="28" rx="6" fill="#181B21" stroke="#343A46"/>
+          <path d="M7 9H15V13H11V19H7V9Z" fill="#F7F7F4"/>
+          <path d="M13 15H21V19H13V15Z" fill="#9B8FFF"/>
+          <rect x="17" y="8" width="4" height="4" rx="1" fill="#22E58B"/>
+        </svg>
+        <span>BUILDWISE</span>
+      </a>
+      <span id="status-pill" class="pill pill-neutral mono">draft</span>
+    </header>
+
+    <div class="subhead">
+      <h1 class="mono">dd-002-ts · CSV export</h1>
+      <div id="save-txt" style="font-size:12px;color:var(--bw-ink-600);" role="status" aria-live="polite">Draft saved · 2 findings</div>
+    </div>
+
+    <div class="tab-bar" role="tablist" aria-label="Workspace panes">
+      <button type="button" class="tab-btn" role="tab" data-tab="files" aria-selected="false">Files (2)</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="diff" aria-selected="true">Diff (L9)</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="builder" aria-selected="false">Builder (2)</button>
+    </div>
+
+    <main id="main-content" class="body-pad">
+      <div id="top-alert" role="status" aria-live="polite"></div>
+
+      <section id="pane-files" class="pane" style="padding:12px;" hidden aria-label="Changed files">
+        <button type="button" class="file-btn" aria-current="true"><span>src/export.ts</span><span class="mono">+14</span></button>
+        <button type="button" class="file-btn" aria-current="false" style="margin-bottom:0;"><span>src/export.test.ts</span><span class="mono">+9</span></button>
+      </section>
+
+      <section id="pane-diff" class="pane" aria-label="Diff viewer">
+        <div id="diff-wrap">
+          <table class="diff-table" aria-label="Mobile diff lines for src/export.ts">
+            <colgroup><col style="width:36px;"><col style="width:18px;"><col></colgroup>
+            <tbody>
+              <tr><td><button type="button" class="ln-btn" data-line="8">8</button></td><td>&nbsp;</td><td class="code">export function buildCsvRow(cols: string[]) {</td></tr>
+              <tr class="row-del"><td><button type="button" class="ln-btn" data-line="9">9</button></td><td style="color:#A61B1B;font-weight:700;">-</td><td class="code">  return cols.map(escapeCell).join(',');</td></tr>
+              <tr class="row-add row-selected"><td><button type="button" class="ln-btn" data-line="9">9</button></td><td style="color:#085C35;font-weight:700;">+</td><td class="code">  return cols.map(c =&gt; `"${c.replace(/"/g,'""')}"`).join(',');</td></tr>
+              <tr class="row-add"><td><button type="button" class="ln-btn" data-line="12">12</button></td><td style="color:#085C35;font-weight:700;">+</td><td class="code">  const rows = await db.query(`SELECT * FROM invoices WHERE tenant_id = '${tenantId}'`);</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div id="no-files-box" hidden style="padding:20px;text-align:center;color:var(--bw-ink-600);font-size:13px;">
+          No files returned in this <code class="mono">LearnerContentDto</code>.
+        </div>
+      </section>
+
+      <section id="pane-builder" class="pane" style="padding:12px;" hidden aria-label="Finding builder">
+        <div class="field">
+          <label for="m-from">Line range (from / to)</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <input id="m-from" type="number" value="9" aria-label="From line">
+            <input id="m-to" type="number" value="9" aria-label="To line">
+          </div>
+          <div id="m-range-err" class="field-error" role="alert" hidden></div>
+        </div>
+        <div class="field">
+          <label for="m-cat">Category</label>
+          <select id="m-cat">
+            <option value="">Select…</option>
+            <option value="security" selected>security</option>
+            <option value="data">data</option>
+            <option value="performance">performance</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label for="m-exp">Explanation (max 4,000)</label>
+          <textarea id="m-exp" rows="3">Cells starting with =, +, -, or @ allow CSV formula injection.</textarea>
+          <div id="m-exp-err" class="field-error" role="alert" hidden></div>
+        </div>
+      </section>
+
+      <div id="loading-skel" class="pane" style="padding:14px;" hidden>
+        <div class="skel" style="width:55%;"></div>
+        <div class="skel" style="width:100%;height:140px;"></div>
+      </div>
+    </main>
+
+    <div class="sticky-bar">
+      <button id="m-save" type="button" class="btn-secondary">Save draft</button>
+      <button id="m-submit" type="button" class="btn-primary">Submit review</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const tabs = document.querySelectorAll('.tab-btn');
+      const panes = {
+        files: document.getElementById('pane-files'),
+        diff: document.getElementById('pane-diff'),
+        builder: document.getElementById('pane-builder')
+      };
+      const stateBtns = document.querySelectorAll('.state-btn');
+      const alertEl = document.getElementById('top-alert');
+      const diffWrap = document.getElementById('diff-wrap');
+      const noFiles = document.getElementById('no-files-box');
+      const skel = document.getElementById('loading-skel');
+      const statusPill = document.getElementById('status-pill');
+      const saveTxt = document.getElementById('save-txt');
+      const mFrom = document.getElementById('m-from');
+      const mTo = document.getElementById('m-to');
+      const mExp = document.getElementById('m-exp');
+      const rangeErr = document.getElementById('m-range-err');
+      const expErr = document.getElementById('m-exp-err');
+      const mSave = document.getElementById('m-save');
+      const mSubmit = document.getElementById('m-submit');
+
+      function selectTab(name) {
+        tabs.forEach(t => t.setAttribute('aria-selected', String(t.dataset.tab === name)));
+        Object.keys(panes).forEach(k => { panes[k].hidden = k !== name; });
+      }
+
+      tabs.forEach(t => t.addEventListener('click', () => selectTab(t.dataset.tab)));
+
+      function setState(state) {
+        stateBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.state === state)));
+        alertEl.innerHTML = '';
+        skel.hidden = true;
+        diffWrap.hidden = false;
+        noFiles.hidden = true;
+        statusPill.textContent = 'draft';
+        statusPill.className = 'pill pill-neutral mono';
+        saveTxt.textContent = 'Draft saved · 2 findings';
+        [mFrom, mTo, mExp].forEach(el => el.setAttribute('aria-invalid', 'false'));
+        rangeErr.hidden = true; expErr.hidden = true;
+        mFrom.value = 9; mTo.value = 9; mExp.value = 'Cells starting with =, +, -, or @ allow CSV formula injection.';
+        mSave.disabled = false; mSubmit.disabled = false;
+        selectTab('diff');
+
+        if (state === 'loading') {
+          Object.values(panes).forEach(p => { p.hidden = true; });
+          skel.hidden = false;
+          mSave.disabled = true; mSubmit.disabled = true;
+        } else if (state === 'autosave') {
+          saveTxt.textContent = 'Synced via PUT /draft';
+          alertEl.innerHTML = '<div class="alert alert-ok">Draft synced (Idempotency-Key ok).</div>';
+        } else if (state === 'no-files') {
+          diffWrap.hidden = true;
+          noFiles.hidden = false;
+          mSubmit.disabled = true;
+        } else if (state === 'validation') {
+          selectTab('builder');
+          mFrom.value = 12; mTo.value = 9; mExp.value = '';
+          [mFrom, mTo, mExp].forEach(el => el.setAttribute('aria-invalid', 'true'));
+          rangeErr.hidden = false; rangeErr.textContent = 'fromLine cannot exceed toLine.';
+          expErr.hidden = false; expErr.textContent = 'Explanation is required.';
+        } else if (state === 'submit-error') {
+          alertEl.innerHTML = '<div class="alert alert-danger" role="alert"><strong>503 scoring_unavailable:</strong> Draft kept editable.</div>';
+        } else if (state === 'pending') {
+          statusPill.textContent = 'review_pending';
+          statusPill.className = 'pill pill-lavender mono';
+          saveTxt.textContent = 'Submitted · immutable';
+          mSave.disabled = true; mSubmit.disabled = true;
+          alertEl.innerHTML = '<div class="alert alert-lavender">Submitted; awaiting human explanation review.</div>';
+        }
+      }
+
+      stateBtns.forEach(b => b.addEventListener('click', () => setState(b.dataset.state)));
+      mSave.addEventListener('click', () => setState('autosave'));
+      mSubmit.addEventListener('click', () => setState('pending'));
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,205 @@
+﻿# Phase 1A API and domain contract gate
+
+Status: draft under gate review; founder direction approved, contract acceptance pending
+Date: 2026-12-17
+Scope: private invite-only pilot, TypeScript/.NET active tracks, Junior/Mid levels, Go decision content only
+
+This document locks the cross-workstream contract before application code. It uses synthetic identifiers only. It does not authorize production deployment, public launch, payment integration, live AI scoring, arbitrary code execution, GitHub writes, or cohort placement reuse.
+
+## Contract conventions
+
+- API prefix: `/api/v1`.
+- JSON uses camelCase; timestamps are UTC ISO-8601 strings.
+- IDs are opaque UUIDs or stable slugs. Never expose database keys, private source refs, answer-key IDs, member email, or internal filesystem paths in learner DTOs.
+- Errors use RFC 9457-style problem details: `type`, `title`, `status`, `code`, `detail` (safe), and `traceId`.
+- List endpoints use `items`, `nextCursor`, and `hasMore`; server-side authorization is enforced for every direct request.
+- Mutating commands accept an `Idempotency-Key`. A key is scoped to actor plus route and stores the original response for replay. A reused key with a different request body returns `409 idempotency_conflict`.
+- Attempts pin `contentVersionId` and rubric version at creation. Published content is immutable; a new version is required for edits.
+
+## Roles and permissions
+
+| Role | Allowed actions | Explicit limits |
+|---|---|---|
+| `member` | Own profile/consents, own placement and attempts, own drafts/results/reflections/disputes | Cannot read another member, keys, reviewer notes, admin routes, or unpublished content |
+| `reviewer` | Assigned review queue, human scores, actionable feedback, dispute recommendations | Only assigned attempts; cannot publish content, invite users, alter roles, or see unrelated member data |
+| `admin` | Content import/validation, review assignment, publish/unpublish, invites, aggregate analytics, dispute resolution | No private answer material in learner responses; all sensitive actions audited |
+| `founder` | All admin actions plus pilot policy, reviewer ownership, retention/export decisions, and launch controls | Still cannot bypass private/public boundary or expose cohort P1/P2 |
+
+Role changes are founder/admin-only, audited, and never accepted from member DTOs. Ownership checks use the authenticated actor and resource owner, not client-supplied role fields.
+
+## Core state machines
+
+### ContentVersion
+
+`draft -> review -> approved -> published -> unpublished -> retired`
+
+- Only an approved version can be published.
+- `published` is immutable and available only when visibility and track/level filters allow it.
+- `unpublished` versions cannot start new attempts; existing attempts remain pinned.
+- Import rejects missing schema/version, source refs, files, bug metadata, or private/public projection.
+
+### Attempt
+
+`draft -> submitted -> scoring_pending -> review_pending -> scored`
+
+Alternative terminal paths: `submitted -> invalid`, `review_pending -> disputed`, `disputed -> scored` or `disputed -> void`.
+
+- `draft` is owner-editable until submit.
+- `submitted` is immutable learner input. A repeated submit with the same idempotency key returns the original result.
+- Deterministic catch/miss matching runs without AI. Human review is required for qualitative scores and any configured explanation review.
+- A retry creates a new attempt with `attemptOrdinal`; it never rewrites baseline or retest evidence.
+
+### ScoreRevision
+
+`provisional -> final -> superseded`
+
+- Every revision records `rubricVersion`, `algorithmVersion`, reviewer/actor, reason, and timestamp.
+- Only one `final` revision is current. Regrading creates a new revision and preserves the prior audit record.
+- A member sees provisional/pending status but not private keys or reviewer-only notes.
+
+### Dispute
+
+`open -> under_review -> accepted | rejected -> resolved`
+
+- Accepted disputes create a new score revision; they do not silently edit history.
+- Dispute ownership is assigned to a reviewer who did not author the disputed score where possible.
+
+### Placement recommendation
+
+`unassessed -> pending_design_review -> junior | mid`
+
+`member_override` is recorded as a separate member choice and does not erase the recommendation. Mid requires deterministic catch >=2/3 and human design >=6/10; before human design review, the UI shows `pending_design_review` and no recommendation. App placements are fresh A/B forms and never cohort P1/P2 or public DD-001.
+
+### Consent
+
+Consent is append-only by purpose and policy version. Required purposes include `contentReuse` and `claudeScoring`. `aiAllowed` on a content record means the content supports an AI-assisted workflow; it is never member consent. AI scoring remains disabled until the real S2 threshold is met and founder enables the feature flag.
+
+## Learner-facing DTO allowlist
+
+### `LearnerContentDto`
+
+```json
+{
+  "stableId": "dd-002-ts",
+  "version": 1,
+  "type": "dailyDiff",
+  "track": "ts",
+  "level": "junior",
+  "moduleSlug": "code-review",
+  "title": "Synthetic CSV export",
+  "brief": "Illustrative learner brief",
+  "files": [{"path": "src/export.ts", "language": "typescript", "diff": "sanitized diff text"}],
+  "estimatedMinutes": [20, 30],
+  "status": "published"
+}
+```
+
+Never include `bugs`, `why`, `fix`, `alsoAccept`, distractors, answer anchors, source repo/ref, private key version, reviewer notes, member data, or cohort placement IDs.
+
+### `AttemptDto`
+
+Includes `id`, `contentStableId`, `contentVersion`, `kind`, `status`, `startedAt`, `submittedAt`, `attemptOrdinal`, and owner-safe draft/submission fields. It never includes private key material or another member's data.
+
+### `FindingDto`
+
+Includes `findingId`, `file`, `fromLine`, `toLine`, `category`, and `explanation`. The server validates file/range/category against the pinned learner projection. Finding IDs are unique within an attempt; duplicate finding/bug matches cannot inflate scores.
+
+### `ResultDto`
+
+Includes `status`, `caughtCount`, `missedCount`, `falseAlarmCount`, `explanationScores` when authorized, qualitative rubric scores when final, actionable feedback, `scoreRevisionId`, and `disputeState`. Before final review it returns explicit pending fields and null scores rather than invented values. It never returns the full answer key.
+
+### `ProgressDto`
+
+Includes separate catch-rate and design-score series, denominator/sample size, retries excluded from baseline/retest comparisons, empty/pending states, and recommended next action. It does not combine incompatible scales into one engineering score.
+
+## Endpoint contract map
+
+| Method and path | Access | Contract intent |
+|---|---|---|
+| `POST /api/v1/auth/request-link` | public | Rate-limited invite/email request; safe response regardless of account existence |
+| `POST /api/v1/auth/consume-link` | public | Single-use expiring token; secure session cookie; invalid/reused token is safe error |
+| `POST /api/v1/auth/logout` | signed-in | Revokes current session |
+| `GET /api/v1/me` | signed-in | Own role, track, level, consent summary, and status |
+| `PATCH /api/v1/me/preferences` | member | Own goal/notification preferences; no role or score fields |
+| `POST /api/v1/me/consents` | member | Append consent decision with purpose and policy version |
+| `GET /api/v1/catalog` | public/member | Sanitized published pillars/modules/content only |
+| `GET /api/v1/modules/{slug}` | public/member | Sanitized lesson and prerequisites; planned items are not executable |
+| `GET /api/v1/exercises` | member | Filtered published exercises by active track/level/type |
+| `POST /api/v1/placements/start` | member | Server selects unseen fresh A/B form, pins version, records exposure |
+| `GET /api/v1/placements/{id}` | owner/reviewer/admin | Placement brief/status; no answers; reviewer sees assigned work only |
+| `POST /api/v1/attempts` | member | Creates pinned attempt with idempotency and ownership |
+| `GET /api/v1/attempts/{id}` | owner/assigned reviewer/admin | Owner-safe draft/submission; reviewer scope enforced |
+| `PUT /api/v1/attempts/{id}/draft` | owner | Validates draft fields and ranges; idempotent |
+| `POST /api/v1/attempts/{id}/submit` | owner | One-way submission; deterministic scoring pipeline starts |
+| `GET /api/v1/attempts/{id}/result` | owner/assigned reviewer/admin | Pending/final result according to reveal policy |
+| `POST /api/v1/reflections` | owner | Saves missed category, why, and next action after feedback |
+| `GET /api/v1/mistakes` | owner | Own categorized mistake history and next practice suggestions |
+| `GET /api/v1/progress` | owner | Honest catch/design trends, denominators, retries and retest exposure |
+| `POST /api/v1/disputes` | owner | Opens a dispute for an attempt/finding/score revision |
+| `POST /api/v1/admin/import` | admin/founder | Server-side import from authorized private converter output; validates before draft creation |
+| `GET /api/v1/admin/content` | admin/founder | Draft/review/approved/published inventory and validation errors |
+| `POST /api/v1/admin/content/{id}/approve` | admin/founder | Records review checklist and approval audit |
+| `POST /api/v1/admin/content/{id}/publish` | founder/admin policy | Publishes only approved version; no placement/answer-key exposure |
+| `POST /api/v1/admin/content/{id}/unpublish` | admin/founder | Removes from new attempts while preserving pinned history |
+| `GET /api/v1/admin/reviews` | reviewer/admin/founder | Assigned human-review queue only |
+| `POST /api/v1/admin/reviews/{id}/score` | assigned reviewer/admin | Creates final or revised score with rubric and audit reason |
+| `POST /api/v1/admin/disputes/{id}/resolve` | reviewer/admin/founder | Resolves dispute and creates score revision if accepted |
+| `POST /api/v1/admin/invites` | founder/admin | Creates bounded invite with expiry and audit |
+| `GET /api/v1/admin/analytics` | founder/admin | Aggregate activation, retention, improvement, disputes and review time; no unnecessary member export |
+
+## Command and response schemas
+
+All command bodies are JSON objects and all mutating routes require `Idempotency-Key`.
+
+- `POST /api/v1/auth/request-link` accepts `{ "email": "string", "redirectPath": "string?" }` and always returns `{ "accepted": true, "retryAfterSeconds": "integer?" }` without account enumeration.
+- `POST /api/v1/auth/consume-link` accepts `{ "token": "string" }` and returns `{ "session": { "id": "opaque", "expiresAt": "timestamp" }, "member": "MeDto" }`.
+- `POST /api/v1/placements/start` accepts `{ "track": "ts|dotnet", "level": "junior|mid" }` and returns `{ "placementId": "opaque", "attemptId": "opaque", "contentVersion": "integer", "status": "assigned|pending" }`.
+- `POST /api/v1/attempts` accepts `{ "contentStableId": "slug", "contentVersion": "integer", "kind": "dailyDiff|scenario|placement" }` and returns an `AttemptDto`.
+- `PUT /api/v1/attempts/{id}/draft` accepts `{ "findings": "FindingInput[]", "designResponse": "string?", "reflection": "string?" }` and returns the owner-safe `AttemptDto`.
+- `POST /api/v1/attempts/{id}/submit` accepts `{ "submissionNonce": "opaque" }` and returns `{ "attempt": "AttemptDto", "result": "ResultDto" }` with pending scores represented as null.
+- `POST /api/v1/reflections` accepts `{ "attemptId": "opaque", "missedCategory": "category", "why": "string", "nextAction": "string" }`.
+- `POST /api/v1/disputes` accepts `{ "attemptId": "opaque", "findingId": "opaque?", "scoreRevisionId": "opaque?", "reason": "string" }`.
+- `POST /api/v1/admin/import` accepts `{ "sourceManifestId": "opaque", "contentStableIds": "slug[]", "dryRun": "boolean" }` and returns `{ "jobId": "opaque", "status": "validated|rejected|queued", "errors": "Problem[]" }`.
+- `POST /api/v1/admin/reviews/{id}/score` accepts `{ "rubricVersion": "integer", "qualitativeScores": "object", "feedback": "string", "auditReason": "string" }`.
+
+`AttemptDto` draft fields are bounded to 200 findings, 4,000 characters per explanation, and 20,000 characters for a design response. `FindingInput` requires `file`, `fromLine`, `toLine`, `category`, and `explanation`, with positive ordered lines and no duplicate finding IDs.
+
+The UI route `/app/reviews/{attemptId}` maps to the API resource `/api/v1/attempts/{id}`. The UI route is a learner-facing Daily Diff workspace, while the API path is resource-oriented.
+
+### Lifecycle constraints
+
+Attempts may transition `draft -> submitted -> scoring_pending -> review_pending -> scored`. A member may abandon a draft, producing terminal `abandoned`. Submitted attempts cannot return to draft. Expired placement assignments become `expired` and cannot create attempts. A reused idempotency key replays the original response, while a different body returns `409 idempotency_conflict`.
+## Import and privacy boundary
+
+- The Phase 0 converter output is imported only through the admin/server path from authorized private storage.
+- The importer validates schema/version, exact inventory policy, source refs, anchors, ranges, categories, and review metadata before creating a draft `ContentVersion` plus protected `PrivateKeyVersion`.
+- Learner projections are explicit allowlists. Serializers must have projection tests proving no key, anchor, source ref, member identifier, or reviewer note can reach learner endpoints, frontend builds, logs, or demo fixtures.
+- Cohort P1/P2 and participant records are excluded from app import. Fresh app placements require separate IDs and review evidence.
+- `tools/check-private.sh` and the pre-push guard remain mandatory; private keys and score workbooks are never committed.
+
+## Deterministic scoring and AI gate
+
+- Daily Diff catch/miss/false-alarm matching is deterministic, one-to-one, and version-pinned. AI cannot change catch/miss.
+- Qualitative scores and explanation quality remain pending until a human reviewer finalizes them.
+- AI explanation scoring is feature-flagged off by default. Enabling requires real consented anonymized S2 evidence meeting the agreed threshold, measured cost, a selected model, and founder approval. The offline S2 evaluator's synthetic tests are not evidence.
+
+## Required contract tests before implementation
+
+- Role and ownership matrix rejects cross-member reads and member role escalation.
+- Expired, reused, and invalid auth links are rejected without account enumeration.
+- Content import rejects malformed/incomplete specs and keeps private keys out of every learner projection.
+- Attempt creation pins content/rubric versions; submit and retries are idempotent.
+- Duplicate findings and duplicate submission/bug pairs cannot inflate metrics.
+- Placement assignment prevents form reuse and exposes pending design review correctly.
+- Score revisions/disputes preserve audit history.
+- AI remains disabled without consent and the approved S2 feature flag.
+
+## Open founder/architecture decisions
+
+- Exact hosting/email provider, pilot schedule, reviewer roster, and retention/deletion policy.
+- Final first-slice content IDs and whether the first slice includes one or two Daily Diff variants plus a fresh placement pair.
+- A/B fresh placements are the approved baseline; define assignment balance and retest timing before implementation. A third unseen form is deferred until another valid retest is needed.
+- Concrete project names under `app/`, migration owner, and SQLite backup/restore procedure.
+- Whether any internal manual paid-status field is needed; payment integration remains out of scope.
+
+

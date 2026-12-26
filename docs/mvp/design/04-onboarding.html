@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Buildwise — Frame 04: Onboarding &amp; Consent (/onboarding)</title>
+  <style>
+    :root {
+      --bw-ink-950: #111317;
+      --bw-ink-900: #181B21;
+      --bw-ink-800: #232832;
+      --bw-ink-700: #343A46;
+      --bw-ink-600: #4B5260;
+      --bw-ink-500: #5B6270;
+      --bw-surface-canvas: #F7F7F4;
+      --bw-surface-card: #FFFFFF;
+      --bw-surface-subtle: #EFEEE9;
+      --bw-border-subtle: #DCDCD6;
+      --bw-electric: #22E58B;
+      --bw-electric-hover: #1AD17C;
+      --bw-electric-ink: #0A1610;
+      --bw-electric-tint: #E6FAF0;
+      --bw-electric-text: #085C35;
+      --bw-electric-border: #9CE8C3;
+      --bw-lavender-tint: #F0EEFA;
+      --bw-lavender-text: #473A9E;
+      --bw-lavender-border: #D3CBF3;
+      --bw-danger-tint: #FEF2F2;
+      --bw-danger-text: #A61B1B;
+      --bw-danger-border: #FACAC6;
+      --bw-warn-tint: #FFF7ED;
+      --bw-warn-text: #8F4207;
+      --bw-warn-border: #FAD4A6;
+      --bw-font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --bw-font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Consolas, monospace;
+      --bw-radius-sm: 6px;
+      --bw-radius-md: 10px;
+      --bw-radius-lg: 14px;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    body {
+      margin: 0; background: var(--bw-surface-canvas); color: var(--bw-ink-950);
+      font-family: var(--bw-font-sans); font-size: 15px; line-height: 1.55;
+    }
+    :focus-visible { outline: 2px solid var(--bw-electric); outline-offset: 2px; }
+    .skip-link {
+      position: absolute; left: -9999px; top: 8px; background: var(--bw-electric); color: var(--bw-electric-ink);
+      padding: 8px 14px; border-radius: var(--bw-radius-sm); font-weight: 600; z-index: 100;
+    }
+    .skip-link:focus { left: 16px; }
+    .gate-bar {
+      background: #0B0D10; color: #D1D5DB; border-bottom: 1px solid #252A34;
+      padding: 8px 24px; display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; flex-wrap: wrap; font-size: 12px;
+    }
+    .gate-nav, .gate-states { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .gate-link {
+      color: #E5E7EB; text-decoration: none; padding: 4px 8px; border-radius: 4px;
+      border: 1px solid #343A46; font-family: var(--bw-font-mono); font-size: 11px;
+    }
+    .gate-link:hover { border-color: var(--bw-electric); color: #FFFFFF; }
+    .state-btn {
+      background: #181B21; color: #D1D5DB; border: 1px solid #343A46; border-radius: 5px;
+      padding: 5px 10px; font-size: 12px; font-weight: 500; cursor: pointer; min-height: 30px;
+    }
+    .state-btn[aria-pressed="true"] {
+      background: var(--bw-electric); color: var(--bw-electric-ink); border-color: var(--bw-electric); font-weight: 700;
+    }
+    .app-header {
+      background: var(--bw-ink-950); color: #FFFFFF; border-bottom: 1px solid var(--bw-ink-800);
+      padding: 0 32px; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #FFFFFF; }
+    .brand-name { font-weight: 700; letter-spacing: 0.05em; font-size: 14px; }
+    .member-chip {
+      background: var(--bw-ink-900); border: 1px solid var(--bw-ink-700); color: #E5E7EB;
+      padding: 5px 10px; border-radius: 999px; font-family: var(--bw-font-mono); font-size: 12px;
+    }
+    .container { max-width: 980px; margin: 0 auto; padding: 32px 32px 64px; }
+    .mono { font-family: var(--bw-font-mono); font-variant-numeric: tabular-nums; }
+    h1 { margin: 0 0 8px; font-size: 28px; letter-spacing: -0.02em; text-wrap: balance; }
+    h2 { margin: 0 0 12px; font-size: 17px; }
+    .card {
+      background: var(--bw-surface-card); border: 1px solid var(--bw-border-subtle);
+      border-radius: var(--bw-radius-lg); padding: 24px; margin-bottom: 18px;
+    }
+    .alert {
+      display: flex; gap: 10px; align-items: flex-start; padding: 12px 16px; border-radius: var(--bw-radius-md);
+      border: 1px solid transparent; font-size: 13.5px; margin-bottom: 18px;
+    }
+    .alert-ok { background: var(--bw-electric-tint); border-color: var(--bw-electric-border); color: var(--bw-electric-text); }
+    .alert-lavender { background: var(--bw-lavender-tint); border-color: var(--bw-lavender-border); color: var(--bw-lavender-text); }
+    .alert-danger { background: var(--bw-danger-tint); border-color: var(--bw-danger-border); color: var(--bw-danger-text); }
+    .track-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+    .radio-card {
+      border: 1px solid var(--bw-border-subtle); border-radius: var(--bw-radius-md); padding: 14px;
+      background: var(--bw-surface-canvas); cursor: pointer; display: flex; flex-direction: column; gap: 6px;
+    }
+    .radio-card[data-selected="true"] {
+      border-color: var(--bw-electric-text); background: var(--bw-electric-tint);
+    }
+    .radio-card[data-disabled="true"] {
+      opacity: 0.68; cursor: not-allowed; background: var(--bw-surface-subtle);
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    label.field-label { display: block; font-size: 13.5px; font-weight: 600; margin-bottom: 6px; }
+    select, input[type="text"] {
+      width: 100%; min-height: 42px; padding: 8px 10px; font-family: var(--bw-font-sans); font-size: 14px;
+      border: 1px solid #BDBDB5; border-radius: var(--bw-radius-sm); background: #FFFFFF; color: var(--bw-ink-950);
+    }
+    select[aria-invalid="true"], input[aria-invalid="true"] { border-color: var(--bw-danger-text); background: #FFFBFB; }
+    .consent-row {
+      display: flex; gap: 12px; align-items: flex-start; padding: 14px; border: 1px solid var(--bw-border-subtle);
+      border-radius: var(--bw-radius-md); background: var(--bw-surface-canvas); margin-bottom: 10px;
+    }
+    .consent-row input[type="checkbox"] {
+      width: 20px; height: 20px; margin-top: 2px; accent-color: var(--bw-ink-950); flex-shrink: 0; cursor: pointer;
+    }
+    .consent-row[data-invalid="true"] { border-color: var(--bw-danger-text); background: var(--bw-danger-tint); }
+    .field-error { color: var(--bw-danger-text); font-size: 12.5px; font-weight: 600; margin-top: 4px; }
+    .pill {
+      display: inline-flex; align-items: center; font-size: 11.5px; font-weight: 600;
+      padding: 2px 8px; border-radius: 999px; border: 1px solid transparent; width: fit-content;
+    }
+    .pill-ok { background: var(--bw-electric-tint); border-color: var(--bw-electric-border); color: var(--bw-electric-text); }
+    .pill-lavender { background: var(--bw-lavender-tint); border-color: var(--bw-lavender-border); color: var(--bw-lavender-text); }
+    .pill-neutral { background: var(--bw-surface-subtle); border-color: var(--bw-border-subtle); color: var(--bw-ink-600); }
+    .actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+    .btn-primary {
+      min-height: 44px; padding: 0 22px; border-radius: var(--bw-radius-sm); background: var(--bw-electric);
+      color: var(--bw-electric-ink); border: 1px solid #16B86C; font-weight: 700; font-size: 14px; cursor: pointer;
+      text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--bw-electric-hover); }
+    .btn-secondary {
+      min-height: 44px; padding: 0 16px; border-radius: var(--bw-radius-sm); background: var(--bw-surface-subtle);
+      color: var(--bw-ink-950); border: 1px solid var(--bw-border-subtle); font-weight: 600; font-size: 14px; cursor: pointer;
+    }
+    .skel { height: 14px; border-radius: 5px; background: #EAE9E3; margin-bottom: 12px; }
+    @media (max-width: 760px) {
+      .track-grid, .row-2 { grid-template-columns: 1fr; }
+      .container { padding: 20px 16px 48px; }
+      .app-header, .gate-bar { padding-left: 16px; padding-right: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to onboarding form</a>
+
+  <div class="gate-bar" role="region" aria-label="Design gate state inspector">
+    <div class="gate-nav">
+      <a class="gate-link" href="./03-sign-in.html">&larr; 03 Sign-In</a>
+      <span class="mono">Frame 04 · /onboarding</span>
+      <a class="gate-link" href="./05-placement-brief.html">Next: 05 Placement &rarr;</a>
+    </div>
+    <div class="gate-states" role="group" aria-label="View states">
+      <span>State:</span>
+      <button type="button" class="state-btn" data-state="ready" aria-pressed="true">Initial Invite</button>
+      <button type="button" class="state-btn" data-state="loading" aria-pressed="false">Loading Invite</button>
+      <button type="button" class="state-btn" data-state="consent-info" aria-pressed="false">Consent Explanation</button>
+      <button type="button" class="state-btn" data-state="validation" aria-pressed="false">Validation</button>
+      <button type="button" class="state-btn" data-state="saved" aria-pressed="false">Saved</button>
+      <button type="button" class="state-btn" data-state="error" aria-pressed="false">Error</button>
+    </div>
+  </div>
+
+  <header class="app-header">
+    <a class="brand" href="./index.html" aria-label="Buildwise home">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <rect width="28" height="28" rx="6" fill="#181B21" stroke="#343A46"/>
+        <path d="M7 9H15V13H11V19H7V9Z" fill="#F7F7F4"/>
+        <path d="M13 15H21V19H13V15Z" fill="#9B8FFF"/>
+        <rect x="17" y="8" width="4" height="4" rx="1" fill="#22E58B"/>
+      </svg>
+      <span class="brand-name">BUILDWISE</span>
+    </a>
+    <span class="member-chip">mem_7f3a · Invite Onboarding</span>
+  </header>
+
+  <main id="main-content" class="container">
+    <h1>Pilot Setup &amp; Informed Consent</h1>
+    <p style="margin:0 0 20px;color:var(--bw-ink-600);">Configure your executable track, target level, and append-only consent choices before starting your unseen placement.</p>
+
+    <div id="top-alert" role="status" aria-live="polite"></div>
+
+    <form id="onboard-form" novalidate>
+      <section class="card" aria-labelledby="track-heading">
+        <h2 id="track-heading">1. Choose Active Executable Track</h2>
+        <div class="track-grid" role="radiogroup" aria-labelledby="track-heading">
+          <label class="radio-card" data-selected="true" for="tr-ts">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <input id="tr-ts" type="radio" name="track" value="ts" checked>
+              <span class="pill pill-ok">Active Pilot</span>
+            </div>
+            <strong>TypeScript / Node</strong>
+            <span style="font-size:12.5px;color:var(--bw-ink-600);">Express/Next handlers, typed schemas, async tests.</span>
+          </label>
+          <label class="radio-card" data-selected="false" for="tr-dotnet">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <input id="tr-dotnet" type="radio" name="track" value="dotnet">
+              <span class="pill pill-ok">Active Pilot</span>
+            </div>
+            <strong>C# / .NET</strong>
+            <span style="font-size:12.5px;color:var(--bw-ink-600);">ASP.NET Core APIs, EF Core boundaries, xUnit/BCL tests.</span>
+          </label>
+          <div class="radio-card" data-disabled="true" aria-disabled="true">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <input type="radio" name="track" value="go" disabled aria-label="Go track unavailable for executable labs">
+              <span class="pill pill-neutral">Decision-Only</span>
+            </div>
+            <strong>Go (Deferred)</strong>
+            <span style="font-size:12.5px;color:var(--bw-ink-600);">Comparative ADR reading only; executable coding labs excluded from pilot.</span>
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div>
+            <label class="field-label" for="goal-select">Primary practice goal</label>
+            <select id="goal-select">
+              <option value="">Select a goal…</option>
+              <option value="code-review" selected>Catch subtle defects in AI-written pull requests</option>
+              <option value="architecture">Justify data &amp; service design trade-offs</option>
+              <option value="debugging">Investigate concurrency and production incidents</option>
+            </select>
+            <div id="goal-err" class="field-error" role="alert" hidden></div>
+          </div>
+          <div>
+            <label class="field-label" for="level-select">Self-declared level preference (non-binding)</label>
+            <select id="level-select">
+              <option value="junior" selected>Junior (bounded issues &amp; local fixes)</option>
+              <option value="mid">Mid (cross-component trade-offs &amp; races)</option>
+              <option value="senior" disabled>Senior (deferred — unavailable in pilot)</option>
+            </select>
+            <div style="font-size:12px;color:var(--bw-ink-600);margin-top:4px;">Your placement recommendation is verified separately via unseen assessment.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="consent-heading">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+          <h2 id="consent-heading" style="margin:0;">2. Append-Only Consent Decisions (<span class="mono">policy v1.0</span>)</h2>
+          <span class="pill pill-lavender">POST /api/v1/me/consents</span>
+        </div>
+
+        <div id="consent-explanation" class="alert alert-lavender" hidden>
+          <div>
+            <strong>How consent works:</strong> Decisions are append-only by purpose and policy version. Even if you opt in to <code class="mono">claudeScoring</code>, live AI explanation scoring remains disabled globally until anonymized S2 evaluation meets quality thresholds and founder enables the feature flag.
+          </div>
+        </div>
+
+        <div id="c1-row" class="consent-row">
+          <input id="c-reuse" type="checkbox" checked>
+          <label for="c-reuse">
+            <strong>Required · <span class="mono">contentReuse</span> (anonymized pilot research):</strong> Allow anonymized review patterns (excluding email/identity) to improve rubric clarity.
+          </label>
+        </div>
+        <div id="c1-err" class="field-error" role="alert" hidden style="margin-bottom:10px;"></div>
+
+        <div class="consent-row">
+          <input id="c-claude" type="checkbox">
+          <label for="c-claude">
+            <strong>Optional · <span class="mono">claudeScoring</span> (feature-flagged off):</strong> Opt in to future anonymized AI explanation draft feedback once S2 evidence gate passes.
+          </label>
+        </div>
+
+        <div class="actions">
+          <button id="explain-btn" type="button" class="btn-secondary">Read full consent rules</button>
+          <button id="save-btn" type="submit" class="btn-primary">Save preferences &amp; continue</button>
+        </div>
+      </section>
+    </form>
+
+    <section id="loading-skel" class="card" hidden aria-label="Loading invite profile">
+      <div class="skel" style="width:38%;"></div>
+      <div class="skel" style="width:100%;height:120px;"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const stateBtns = document.querySelectorAll('.state-btn');
+      const alertEl = document.getElementById('top-alert');
+      const formEl = document.getElementById('onboard-form');
+      const skelEl = document.getElementById('loading-skel');
+      const consentExplain = document.getElementById('consent-explanation');
+      const goalSel = document.getElementById('goal-select');
+      const goalErr = document.getElementById('goal-err');
+      const cReuse = document.getElementById('c-reuse');
+      const c1Row = document.getElementById('c1-row');
+      const c1Err = document.getElementById('c1-err');
+
+      document.querySelectorAll('input[name="track"]').forEach(r => {
+        r.addEventListener('change', () => {
+          document.querySelectorAll('.radio-card[data-selected]').forEach(card => {
+            card.dataset.selected = String(card.querySelector('input').checked);
+          });
+        });
+      });
+
+      function setState(state) {
+        stateBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.state === state)));
+        alertEl.innerHTML = '';
+        formEl.hidden = false;
+        skelEl.hidden = true;
+        consentExplain.hidden = true;
+        goalSel.setAttribute('aria-invalid', 'false');
+        goalErr.hidden = true;
+        c1Row.dataset.invalid = 'false';
+        c1Err.hidden = true;
+
+        if (state === 'loading') {
+          formEl.hidden = true;
+          skelEl.hidden = false;
+          alertEl.innerHTML = '<div class="alert alert-lavender">Loading invite &amp; preferences via <code class="mono">GET /api/v1/me</code>&hellip;</div>';
+        } else if (state === 'consent-info') {
+          consentExplain.hidden = false;
+        } else if (state === 'validation') {
+          goalSel.value = '';
+          goalSel.setAttribute('aria-invalid', 'true');
+          goalErr.hidden = false;
+          goalErr.textContent = 'Select a practice goal before continuing.';
+          cReuse.checked = false;
+          c1Row.dataset.invalid = 'true';
+          c1Err.hidden = false;
+          c1Err.textContent = 'Required pilot research consent (contentReuse) must be acknowledged.';
+        } else if (state === 'saved') {
+          goalSel.value = 'code-review';
+          cReuse.checked = true;
+          alertEl.innerHTML = '<div class="alert alert-ok"><strong>Saved (<span class="mono">PATCH /me/preferences</span> + <span class="mono">POST /me/consents</span>):</strong> Track <code class="mono">ts</code> &amp; preference <code class="mono">junior</code> recorded. <a href="./05-placement-brief.html" style="font-weight:700;margin-left:8px;">Proceed to Placement Brief &rarr;</a></div>';
+        } else if (state === 'error') {
+          alertEl.innerHTML = '<div class="alert alert-danger" role="alert"><strong>Save failed (<span class="mono">409 idempotency_conflict</span>):</strong> Request body differed for an existing Idempotency-Key. <span class="mono">traceId: tr_991bc41</span></div>';
+        }
+      }
+
+      stateBtns.forEach(b => b.addEventListener('click', () => setState(b.dataset.state)));
+      document.getElementById('explain-btn').addEventListener('click', () => setState('consent-info'));
+      formEl.addEventListener('submit', e => {
+        e.preventDefault();
+        if (!goalSel.value || !cReuse.checked) {
+          setState('validation');
+          return;
+        }
+        setState('saved');
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Buildwise — Frame 09: Seven-Pillar Roadmap (/app/roadmap)</title>
+  <style>
+    :root {
+      --bw-ink-950: #111317;
+      --bw-ink-900: #181B21;
+      --bw-ink-800: #232832;
+      --bw-ink-700: #343A46;
+      --bw-ink-600: #4B5260;
+      --bw-ink-500: #5B6270;
+      --bw-surface-canvas: #F7F7F4;
+      --bw-surface-card: #FFFFFF;
+      --bw-surface-subtle: #EFEEE9;
+      --bw-border-subtle: #DCDCD6;
+      --bw-electric: #22E58B;
+      --bw-electric-hover: #1AD17C;
+      --bw-electric-ink: #0A1610;
+      --bw-electric-tint: #E6FAF0;
+      --bw-electric-text: #085C35;
+      --bw-electric-border: #9CE8C3;
+      --bw-lavender-tint: #F0EEFA;
+      --bw-lavender-text: #473A9E;
+      --bw-lavender-border: #D3CBF3;
+      --bw-danger-tint: #FEF2F2;
+      --bw-danger-text: #A61B1B;
+      --bw-danger-border: #FACAC6;
+      --bw-warn-tint: #FFF7ED;
+      --bw-warn-text: #8F4207;
+      --bw-warn-border: #FAD4A6;
+      --bw-font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --bw-font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Consolas, monospace;
+      --bw-radius-sm: 6px;
+      --bw-radius-md: 10px;
+      --bw-radius-lg: 14px;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    body {
+      margin: 0; background: var(--bw-surface-canvas); color: var(--bw-ink-950);
+      font-family: var(--bw-font-sans); font-size: 15px; line-height: 1.55;
+    }
+    :focus-visible { outline: 2px solid var(--bw-electric); outline-offset: 2px; }
+    .skip-link {
+      position: absolute; left: -9999px; top: 8px; background: var(--bw-electric); color: var(--bw-electric-ink);
+      padding: 8px 14px; border-radius: var(--bw-radius-sm); font-weight: 600; z-index: 100;
+    }
+    .skip-link:focus { left: 16px; }
+    .gate-bar {
+      background: #0B0D10; color: #D1D5DB; border-bottom: 1px solid #252A34;
+      padding: 8px 24px; display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; flex-wrap: wrap; font-size: 12px;
+    }
+    .gate-nav, .gate-states { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .gate-link {
+      color: #E5E7EB; text-decoration: none; padding: 4px 8px; border-radius: 4px;
+      border: 1px solid #343A46; font-family: var(--bw-font-mono); font-size: 11px;
+    }
+    .gate-link:hover { border-color: var(--bw-electric); color: #FFFFFF; }
+    .state-btn {
+      background: #181B21; color: #D1D5DB; border: 1px solid #343A46; border-radius: 5px;
+      padding: 5px 10px; font-size: 12px; font-weight: 500; cursor: pointer; min-height: 30px;
+    }
+    .state-btn[aria-pressed="true"] {
+      background: var(--bw-electric); color: var(--bw-electric-ink); border-color: var(--bw-electric); font-weight: 700;
+    }
+    .app-header {
+      background: var(--bw-ink-950); color: #FFFFFF; border-bottom: 1px solid var(--bw-ink-800);
+      padding: 0 24px; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .nav-left { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #FFFFFF; }
+    .brand-name { font-weight: 700; letter-spacing: 0.05em; font-size: 14px; }
+    .main-nav { display: flex; align-items: center; gap: 2px; flex-wrap: wrap; }
+    .nav-link {
+      color: #C4C9D4; text-decoration: none; font-size: 13px; font-weight: 500;
+      padding: 16px 10px; border-bottom: 2px solid transparent; white-space: nowrap;
+    }
+    .nav-link[aria-current="page"] { color: #FFFFFF; font-weight: 600; border-bottom-color: var(--bw-electric); }
+    .member-chip {
+      background: var(--bw-ink-900); border: 1px solid var(--bw-ink-700); color: #E5E7EB;
+      padding: 5px 10px; border-radius: 999px; font-family: var(--bw-font-mono); font-size: 12px;
+    }
+    .container { max-width: 1240px; margin: 0 auto; padding: 28px 24px 64px; }
+    .mono { font-family: var(--bw-font-mono); font-variant-numeric: tabular-nums; }
+    h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: -0.02em; }
+    h2 { margin: 0 0 12px; font-size: 17px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600;
+      padding: 3px 9px; border-radius: 999px; border: 1px solid transparent; font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .pill-ok { background: var(--bw-electric-tint); border-color: var(--bw-electric-border); color: var(--bw-electric-text); }
+    .pill-lavender { background: var(--bw-lavender-tint); border-color: var(--bw-lavender-border); color: var(--bw-lavender-text); }
+    .pill-warn { background: var(--bw-warn-tint); border-color: var(--bw-warn-border); color: var(--bw-warn-text); }
+    .pill-neutral { background: var(--bw-surface-subtle); border-color: var(--bw-border-subtle); color: var(--bw-ink-600); }
+    .alert {
+      display: flex; gap: 10px; align-items: flex-start; padding: 12px 16px; border-radius: var(--bw-radius-md);
+      border: 1px solid transparent; font-size: 13.5px; margin-bottom: 18px;
+    }
+    .alert-lavender { background: var(--bw-lavender-tint); border-color: var(--bw-lavender-border); color: var(--bw-lavender-text); }
+    .alert-warn { background: var(--bw-warn-tint); border-color: var(--bw-warn-border); color: var(--bw-warn-text); }
+    .alert-danger { background: var(--bw-danger-tint); border-color: var(--bw-danger-border); color: var(--bw-danger-text); }
+    .diagram-card {
+      background: var(--bw-surface-card); border: 1px solid var(--bw-border-subtle);
+      border-radius: var(--bw-radius-lg); padding: 20px; margin-bottom: 20px; overflow-x: auto;
+    }
+    .roadmap-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .pillar-card {
+      background: var(--bw-surface-card); border: 1px solid var(--bw-border-subtle);
+      border-radius: var(--bw-radius-lg); padding: 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+    }
+    .pillar-card[data-locked="true"] { background: var(--bw-surface-subtle); }
+    .progress-track { height: 8px; border-radius: 999px; background: var(--bw-surface-subtle); overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--bw-electric-text); border-radius: 999px; }
+    .btn-primary {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 14px;
+      border-radius: var(--bw-radius-sm); background: var(--bw-electric); color: var(--bw-electric-ink);
+      border: 1px solid #16B86C; font-weight: 700; font-size: 13px; text-decoration: none;
+    }
+    .btn-disabled {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 14px;
+      border-radius: var(--bw-radius-sm); background: #E4E4DF; color: var(--bw-ink-600);
+      border: 1px solid #CFCFC8; font-weight: 600; font-size: 13px; cursor: not-allowed;
+    }
+    .skel { height: 14px; border-radius: 5px; background: #EAE9E3; margin-bottom: 12px; }
+    @media (max-width: 900px) {
+      .roadmap-grid { grid-template-columns: 1fr; }
+      .container, .app-header, .gate-bar { padding-left: 16px; padding-right: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to roadmap</a>
+
+  <div class="gate-bar" role="region" aria-label="Design gate state inspector">
+    <div class="gate-nav">
+      <a class="gate-link" href="./08-dashboard.html">&larr; 08 Dashboard</a>
+      <span class="mono">Frame 09 · /app/roadmap</span>
+      <a class="gate-link" href="./10-pillar-module-library.html">Next: 10 Module Library &rarr;</a>
+    </div>
+    <div class="gate-states" role="group" aria-label="View states">
+      <span>State:</span>
+      <button type="button" class="state-btn" data-state="ready" aria-pressed="true">Active Roadmap</button>
+      <button type="button" class="state-btn" data-state="loading" aria-pressed="false">Loading</button>
+      <button type="button" class="state-btn" data-state="empty" aria-pressed="false">Empty Progress</button>
+      <button type="button" class="state-btn" data-state="locked" aria-pressed="false">Locked / Planned Focus</button>
+      <button type="button" class="state-btn" data-state="error" aria-pressed="false">Error</button>
+    </div>
+  </div>
+
+  <header class="app-header">
+    <div class="nav-left">
+      <a class="brand" href="./index.html" aria-label="Buildwise home">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect width="28" height="28" rx="6" fill="#181B21" stroke="#343A46"/>
+          <path d="M7 9H15V13H11V19H7V9Z" fill="#F7F7F4"/>
+          <path d="M13 15H21V19H13V15Z" fill="#9B8FFF"/>
+          <rect x="17" y="8" width="4" height="4" rx="1" fill="#22E58B"/>
+        </svg>
+        <span class="brand-name">BUILDWISE</span>
+      </a>
+      <nav class="main-nav" aria-label="Member navigation">
+        <a class="nav-link" href="./08-dashboard.html">Dashboard</a>
+        <a class="nav-link" href="./09-seven-pillar-roadmap.html" aria-current="page">Roadmap</a>
+        <a class="nav-link" href="./12-exercise-library.html">Exercises</a>
+        <a class="nav-link" href="./13-daily-diff-workspace.html">Daily Diff</a>
+        <a class="nav-link" href="./14-structured-scenario-workspace.html">Scenarios</a>
+        <a class="nav-link" href="./16-mistake-map.html">Mistakes</a>
+        <a class="nav-link" href="./17-progress.html">Progress</a>
+      </nav>
+    </div>
+    <span class="member-chip">mem_7f3a · TS / Junior</span>
+  </header>
+
+  <main id="main-content" class="container">
+    <h1>Seven-Pillar Guided Roadmap</h1>
+    <p style="margin:0 0 20px;color:var(--bw-ink-600);">Guided skill map across the seven pillars. Cleared Wave A/B modules are open; planned or sign-off-pending items stay visibly non-executable.</p>
+
+    <div id="top-alert" role="status" aria-live="polite"></div>
+
+    <div id="roadmap-content">
+      <section class="diagram-card" aria-labelledby="map-heading">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+          <h2 id="map-heading" style="margin:0;">Pillar Progression &amp; Dependencies</h2>
+          <span class="pill pill-neutral">SVG Diagram + Accessible Summary</span>
+        </div>
+        <svg viewBox="0 0 980 120" width="100%" height="120" role="img" aria-labelledby="svg-map-title svg-map-desc">
+          <title id="svg-map-title">Seven-pillar dependency map</title>
+          <desc id="svg-map-desc">CR Code Review connects to DE Data Engineering, TD Technology Decisions, SD System Design, TR Troubleshooting, AE Agentic Engineering, and EP Engineering Practice Capstone.</desc>
+          <line x1="120" y1="60" x2="860" y2="60" stroke="#DCDCD6" stroke-width="3"/>
+          <g>
+            <rect x="20" y="28" width="120" height="64" rx="10" fill="#E6FAF0" stroke="#085C35" stroke-width="1.5"/>
+            <text x="80" y="54" text-anchor="middle" font-size="13" font-weight="700" fill="#085C35">CR · Active</text>
+            <text x="80" y="74" text-anchor="middle" font-size="11" fill="#111317">Code Review</text>
+          </g>
+          <g>
+            <rect x="160" y="28" width="120" height="64" rx="10" fill="#E6FAF0" stroke="#085C35" stroke-width="1.5"/>
+            <text x="220" y="54" text-anchor="middle" font-size="13" font-weight="700" fill="#085C35">DE · Active</text>
+            <text x="220" y="74" text-anchor="middle" font-size="11" fill="#111317">Data Eng.</text>
+          </g>
+          <g>
+            <rect x="300" y="28" width="120" height="64" rx="10" fill="#F0EEFA" stroke="#473A9E" stroke-width="1.5"/>
+            <text x="360" y="54" text-anchor="middle" font-size="13" font-weight="700" fill="#473A9E">TD · Planned</text>
+            <text x="360" y="74" text-anchor="middle" font-size="11" fill="#111317">Tech Decisions</text>
+          </g>
+          <g>
+            <rect x="440" y="28" width="120" height="64" rx="10" fill="#F0EEFA" stroke="#473A9E" stroke-width="1.5"/>
+            <text x="500" y="54" text-anchor="middle" font-size="13" font-weight="700" fill="#473A9E">SD · Planned</text>
+            <text x="500" y="74" text-anchor="middle" font-size="11" fill="#111317">System Design</text>
+          </g>
+          <g>
+            <rect x="580" y="28" width="120" height="64" rx="10" fill="#FFF7ED" stroke="#8F4207" stroke-width="1.5"/>
+            <text x="640" y="54" text-anchor="middle" font-size="13" font-weight="700" fill="#8F4207">TR · Sign-off</text>
+            <text x="640" y="74" text-anchor="middle" font-size="11" fill="#111317">Troubleshoot</text>
+          </g>
+          <g>
+            <rect x="720" y="28" width="120" height="64" rx="10" fill="#E6FAF0" stroke="#085C35" stroke-width="1.5"/>
+            <text x="780" y="54" text-anchor="middle" font-size="13" font-weight="700" fill="#085C35">AE · Active</text>
+            <text x="780" y="74" text-anchor="middle" font-size="11" fill="#111317">Agentic Eng.</text>
+          </g>
+          <g>
+            <rect x="860" y="28" width="105" height="64" rx="10" fill="#EFEEE9" stroke="#5B6270" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <text x="912" y="54" text-anchor="middle" font-size="13" font-weight="700" fill="#4B5260">EP · Locked</text>
+            <text x="912" y="74" text-anchor="middle" font-size="11" fill="#4B5260">Capstone</text>
+          </g>
+        </svg>
+      </section>
+
+      <section class="roadmap-grid" aria-label="Pillar cards">
+        <article class="pillar-card">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+              <span class="mono" style="font-weight:700;">CR · Code Review &amp; Craftsmanship</span>
+              <span class="pill pill-ok">Active · Primary</span>
+            </div>
+            <p style="margin:0 0 12px;font-size:13.5px;color:var(--bw-ink-600);">Daily Diffs (<span class="mono">dd-002-ts</span>, <span class="mono">dd-003-dotnet</span>) and craft checklists.</p>
+            <div class="progress-track"><div class="progress-fill" data-prog="50" style="width:50%;"></div></div>
+            <div style="font-size:12px;color:var(--bw-ink-600);margin-top:6px;" class="prog-txt">2 / 4 cleared modules reviewed</div>
+          </div>
+          <a class="btn-primary" href="./10-pillar-module-library.html">Open CR Modules</a>
+        </article>
+
+        <article class="pillar-card">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+              <span class="mono" style="font-weight:700;">DE · Data Engineering</span>
+              <span class="pill pill-ok">Active · Starter</span>
+            </div>
+            <p style="margin:0 0 12px;font-size:13.5px;color:var(--bw-ink-600);">Keys, transaction boundaries, isolation, and order storage scenario (<span class="mono">DE-01</span>).</p>
+            <div class="progress-track"><div class="progress-fill" data-prog="33" style="width:33%;"></div></div>
+            <div style="font-size:12px;color:var(--bw-ink-600);margin-top:6px;" class="prog-txt">1 / 3 cleared modules reviewed</div>
+          </div>
+          <a class="btn-primary" href="./11-visual-lesson.html">Open Visual Lesson</a>
+        </article>
+
+        <article class="pillar-card">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+              <span class="mono" style="font-weight:700;">AE · AI &amp; Agentic Engineering</span>
+              <span class="pill pill-ok">Active · Starter</span>
+            </div>
+            <p style="margin:0 0 12px;font-size:13.5px;color:var(--bw-ink-600);">Spec-driven handoffs, file ownership, and catching misleading agent reports (<span class="mono">AE-01</span>).</p>
+            <div class="progress-track"><div class="progress-fill" data-prog="0" style="width:0%;"></div></div>
+            <div style="font-size:12px;color:var(--bw-ink-600);margin-top:6px;" class="prog-txt">0 / 2 cleared modules reviewed</div>
+          </div>
+          <a class="btn-primary" href="./14-structured-scenario-workspace.html">Open AE Scenario</a>
+        </article>
+
+        <article class="pillar-card" data-locked="true">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+              <span class="mono" style="font-weight:700;">TD · Technology Decisions</span>
+              <span class="pill pill-lavender">Planned Wave B</span>
+            </div>
+            <p style="margin:0 0 12px;font-size:13.5px;color:var(--bw-ink-600);">Comparative TS vs. .NET vs. Go ADR exercise (<span class="mono">TD-01</span>). Go remains comparative reading only.</p>
+          </div>
+          <button type="button" class="btn-disabled" disabled>Planned · Not Yet Published</button>
+        </article>
+
+        <article class="pillar-card" data-locked="true">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+              <span class="mono" style="font-weight:700;">SD · System Design</span>
+              <span class="pill pill-lavender">Planned Wave B</span>
+            </div>
+            <p style="margin:0 0 12px;font-size:13.5px;color:var(--bw-ink-600);">Small-service boundaries, retries, and backpressure (<span class="mono">SD-01</span>).</p>
+          </div>
+          <button type="button" class="btn-disabled" disabled>Planned · Not Yet Published</button>
+        </article>
+
+        <article class="pillar-card" data-locked="true">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+              <span class="mono" style="font-weight:700;">TR · Troubleshooting</span>
+              <span class="pill pill-warn">Unavailable · Sign-off Pending</span>
+            </div>
+            <p style="margin:0 0 12px;font-size:13.5px;color:var(--bw-ink-600);">Double-booking incident (<span class="mono">INC-06</span>) awaiting founder Junior/Mid level reconciliation before publish.</p>
+          </div>
+          <button type="button" class="btn-disabled" disabled>Blocked · Level Reconciliation Open</button>
+        </article>
+
+        <article class="pillar-card" data-locked="true">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+              <span class="mono" style="font-weight:700;">EP · Engineering Practice &amp; Capstone</span>
+              <span class="pill pill-neutral">Locked Prerequisite</span>
+            </div>
+            <p style="margin:0 0 12px;font-size:13.5px;color:var(--bw-ink-600);">CI release review &amp; mini-capstone (<span class="mono">CAP-01</span>). Requires CR, DE, and AE starter milestones.</p>
+          </div>
+          <button type="button" class="btn-disabled" disabled>Locked · Complete Prerequisites</button>
+        </article>
+      </section>
+    </div>
+
+    <section id="loading-skel" class="diagram-card" hidden aria-label="Loading roadmap">
+      <div class="skel" style="width:36%;"></div>
+      <div class="skel" style="width:100%;height:160px;"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const buttons = document.querySelectorAll('.state-btn');
+      const alertEl = document.getElementById('top-alert');
+      const content = document.getElementById('roadmap-content');
+      const skel = document.getElementById('loading-skel');
+      const fills = document.querySelectorAll('.progress-fill');
+      const progTxts = document.querySelectorAll('.prog-txt');
+      const lockedCards = document.querySelectorAll('.pillar-card[data-locked="true"]');
+
+      function setState(state) {
+        buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.state === state)));
+        alertEl.innerHTML = '';
+        content.hidden = false;
+        skel.hidden = true;
+        fills.forEach(f => { f.style.width = f.dataset.prog + '%'; });
+        if (progTxts[0]) progTxts[0].textContent = '2 / 4 cleared modules reviewed';
+        if (progTxts[1]) progTxts[1].textContent = '1 / 3 cleared modules reviewed';
+        if (progTxts[2]) progTxts[2].textContent = '0 / 2 cleared modules reviewed';
+        lockedCards.forEach(c => { c.style.outline = 'none'; });
+
+        if (state === 'loading') {
+          content.hidden = true;
+          skel.hidden = false;
+          alertEl.innerHTML = '<div class="alert alert-lavender">Loading seven-pillar roadmap via <code class="mono">GET /api/v1/catalog</code>&hellip;</div>';
+        } else if (state === 'empty') {
+          fills.forEach(f => { f.style.width = '0%'; });
+          progTxts.forEach(t => { t.textContent = '0 completed · No progress recorded yet'; });
+          alertEl.innerHTML = '<div class="alert alert-lavender"><strong>No module completions yet:</strong> Start with CR or DE starter modules once your placement is submitted.</div>';
+        } else if (state === 'locked') {
+          lockedCards.forEach(c => { c.style.outline = '2px solid #473A9E'; });
+          alertEl.innerHTML = '<div class="alert alert-warn"><strong>Locked &amp; Planned Pillars Highlighted:</strong> TD, SD, TR (<span class="mono">INC-06</span> pending level decision), and EP Capstone cannot start attempts until published and prerequisites are satisfied.</div>';
+        } else if (state === 'error') {
+          content.hidden = true;
+          alertEl.innerHTML = '<div class="alert alert-danger" role="alert"><strong>Roadmap error (<span class="mono">503 catalog_unavailable</span>):</strong> Unable to load pillar progress. <span class="mono">traceId: tr_719c03</span></div>';
+        }
+      }
+
+      buttons.forEach(b => b.addEventListener('click', () => setState(b.dataset.state)));
+    })();
+  </script>
+</body>
+</html>

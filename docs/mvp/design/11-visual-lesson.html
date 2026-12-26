@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Buildwise — Frame 11: Visual Lesson (/app/modules/[moduleSlug])</title>
+  <style>
+    :root {
+      --bw-ink-950: #111317;
+      --bw-ink-900: #181B21;
+      --bw-ink-800: #232832;
+      --bw-ink-700: #343A46;
+      --bw-ink-600: #4B5260;
+      --bw-ink-500: #5B6270;
+      --bw-surface-canvas: #F7F7F4;
+      --bw-surface-card: #FFFFFF;
+      --bw-surface-subtle: #EFEEE9;
+      --bw-border-subtle: #DCDCD6;
+      --bw-electric: #22E58B;
+      --bw-electric-hover: #1AD17C;
+      --bw-electric-ink: #0A1610;
+      --bw-electric-tint: #E6FAF0;
+      --bw-electric-text: #085C35;
+      --bw-electric-border: #9CE8C3;
+      --bw-lavender-tint: #F0EEFA;
+      --bw-lavender-text: #473A9E;
+      --bw-lavender-border: #D3CBF3;
+      --bw-danger-tint: #FEF2F2;
+      --bw-danger-text: #A61B1B;
+      --bw-danger-border: #FACAC6;
+      --bw-warn-tint: #FFF7ED;
+      --bw-warn-text: #8F4207;
+      --bw-warn-border: #FAD4A6;
+      --bw-font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --bw-font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Consolas, monospace;
+      --bw-radius-sm: 6px;
+      --bw-radius-md: 10px;
+      --bw-radius-lg: 14px;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    body {
+      margin: 0; background: var(--bw-surface-canvas); color: var(--bw-ink-950);
+      font-family: var(--bw-font-sans); font-size: 15px; line-height: 1.55;
+    }
+    :focus-visible { outline: 2px solid var(--bw-electric); outline-offset: 2px; }
+    .skip-link {
+      position: absolute; left: -9999px; top: 8px; background: var(--bw-electric); color: var(--bw-electric-ink);
+      padding: 8px 14px; border-radius: var(--bw-radius-sm); font-weight: 600; z-index: 100;
+    }
+    .skip-link:focus { left: 16px; }
+    .gate-bar {
+      background: #0B0D10; color: #D1D5DB; border-bottom: 1px solid #252A34;
+      padding: 8px 24px; display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; flex-wrap: wrap; font-size: 12px;
+    }
+    .gate-nav, .gate-states { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .gate-link {
+      color: #E5E7EB; text-decoration: none; padding: 4px 8px; border-radius: 4px;
+      border: 1px solid #343A46; font-family: var(--bw-font-mono); font-size: 11px;
+    }
+    .gate-link:hover { border-color: var(--bw-electric); color: #FFFFFF; }
+    .state-btn {
+      background: #181B21; color: #D1D5DB; border: 1px solid #343A46; border-radius: 5px;
+      padding: 5px 10px; font-size: 12px; font-weight: 500; cursor: pointer; min-height: 30px;
+    }
+    .state-btn[aria-pressed="true"] {
+      background: var(--bw-electric); color: var(--bw-electric-ink); border-color: var(--bw-electric); font-weight: 700;
+    }
+    .app-header {
+      background: var(--bw-ink-950); color: #FFFFFF; border-bottom: 1px solid var(--bw-ink-800);
+      padding: 0 24px; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .nav-left { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #FFFFFF; }
+    .brand-name { font-weight: 700; letter-spacing: 0.05em; font-size: 14px; }
+    .main-nav { display: flex; align-items: center; gap: 2px; flex-wrap: wrap; }
+    .nav-link {
+      color: #C4C9D4; text-decoration: none; font-size: 13px; font-weight: 500;
+      padding: 16px 10px; border-bottom: 2px solid transparent; white-space: nowrap;
+    }
+    .nav-link[aria-current="page"] { color: #FFFFFF; font-weight: 600; border-bottom-color: var(--bw-electric); }
+    .member-chip {
+      background: var(--bw-ink-900); border: 1px solid var(--bw-ink-700); color: #E5E7EB;
+      padding: 5px 10px; border-radius: 999px; font-family: var(--bw-font-mono); font-size: 12px;
+    }
+    .container { max-width: 1180px; margin: 0 auto; padding: 28px 24px 64px; }
+    .mono { font-family: var(--bw-font-mono); font-variant-numeric: tabular-nums; }
+    h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: -0.02em; }
+    h2 { margin: 0 0 12px; font-size: 17px; }
+    .pill {
+      display: inline-flex; align-items: center; font-size: 12px; font-weight: 600;
+      padding: 3px 9px; border-radius: 999px; border: 1px solid transparent; white-space: nowrap;
+    }
+    .pill-ok { background: var(--bw-electric-tint); border-color: var(--bw-electric-border); color: var(--bw-electric-text); }
+    .pill-lavender { background: var(--bw-lavender-tint); border-color: var(--bw-lavender-border); color: var(--bw-lavender-text); }
+    .alert {
+      display: flex; gap: 10px; align-items: flex-start; padding: 12px 16px; border-radius: var(--bw-radius-md);
+      border: 1px solid transparent; font-size: 13.5px; margin-bottom: 18px;
+    }
+    .alert-ok { background: var(--bw-electric-tint); border-color: var(--bw-electric-border); color: var(--bw-electric-text); }
+    .alert-lavender { background: var(--bw-lavender-tint); border-color: var(--bw-lavender-border); color: var(--bw-lavender-text); }
+    .alert-warn { background: var(--bw-warn-tint); border-color: var(--bw-warn-border); color: var(--bw-warn-text); }
+    .alert-danger { background: var(--bw-danger-tint); border-color: var(--bw-danger-border); color: var(--bw-danger-text); }
+    .lesson-grid { display: grid; grid-template-columns: 1.4fr 0.9fr; gap: 20px; align-items: start; }
+    .card {
+      background: var(--bw-surface-card); border: 1px solid var(--bw-border-subtle);
+      border-radius: var(--bw-radius-lg); padding: 22px; margin-bottom: 18px;
+    }
+    .diagram-wrap {
+      background: var(--bw-surface-canvas); border: 1px solid var(--bw-border-subtle);
+      border-radius: var(--bw-radius-md); padding: 14px; overflow-x: auto; margin-bottom: 14px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--bw-border-subtle); }
+    th { background: var(--bw-surface-subtle); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--bw-ink-600); }
+    .check-row {
+      display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--bw-border-subtle);
+      border-radius: var(--bw-radius-md); background: var(--bw-surface-canvas); margin-bottom: 8px;
+    }
+    .check-row input[type="checkbox"] { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--bw-ink-950); flex-shrink: 0; }
+    .check-row[data-invalid="true"] { border-color: var(--bw-danger-text); background: var(--bw-danger-tint); }
+    .field-error { color: var(--bw-danger-text); font-size: 12.5px; font-weight: 600; margin: 6px 0 12px; }
+    .btn-primary {
+      width: 100%; min-height: 44px; border-radius: var(--bw-radius-sm); background: var(--bw-electric);
+      color: var(--bw-electric-ink); border: 1px solid #16B86C; font-weight: 700; font-size: 14px; cursor: pointer;
+    }
+    .empty-box {
+      background: var(--bw-surface-card); border: 1px dashed #BDBDB5; border-radius: var(--bw-radius-lg);
+      padding: 36px 24px; text-align: center;
+    }
+    .skel { height: 14px; border-radius: 5px; background: #EAE9E3; margin-bottom: 12px; }
+    @media (max-width: 960px) {
+      .lesson-grid { grid-template-columns: 1fr; }
+      .container, .app-header, .gate-bar { padding-left: 16px; padding-right: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to visual lesson</a>
+
+  <div class="gate-bar" role="region" aria-label="Design gate state inspector">
+    <div class="gate-nav">
+      <a class="gate-link" href="./10-pillar-module-library.html">&larr; 10 Module Library</a>
+      <span class="mono">Frame 11 · /app/modules/[moduleSlug]</span>
+      <a class="gate-link" href="./12-exercise-library.html">Next: 12 Exercises &rarr;</a>
+    </div>
+    <div class="gate-states" role="group" aria-label="View states">
+      <span>State:</span>
+      <button type="button" class="state-btn" data-state="ready" aria-pressed="true">Lesson Ready</button>
+      <button type="button" class="state-btn" data-state="loading" aria-pressed="false">Loading</button>
+      <button type="button" class="state-btn" data-state="missing" aria-pressed="false">Missing Lesson (404)</button>
+      <button type="button" class="state-btn" data-state="unavailable" aria-pressed="false">Unavailable / Planned</button>
+      <button type="button" class="state-btn" data-state="validation" aria-pressed="false">Completion Validation</button>
+      <button type="button" class="state-btn" data-state="error" aria-pressed="false">Error</button>
+    </div>
+  </div>
+
+  <header class="app-header">
+    <div class="nav-left">
+      <a class="brand" href="./index.html" aria-label="Buildwise home">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect width="28" height="28" rx="6" fill="#181B21" stroke="#343A46"/>
+          <path d="M7 9H15V13H11V19H7V9Z" fill="#F7F7F4"/>
+          <path d="M13 15H21V19H13V15Z" fill="#9B8FFF"/>
+          <rect x="17" y="8" width="4" height="4" rx="1" fill="#22E58B"/>
+        </svg>
+        <span class="brand-name">BUILDWISE</span>
+      </a>
+      <nav class="main-nav" aria-label="Member navigation">
+        <a class="nav-link" href="./08-dashboard.html">Dashboard</a>
+        <a class="nav-link" href="./09-seven-pillar-roadmap.html" aria-current="page">Roadmap</a>
+        <a class="nav-link" href="./12-exercise-library.html">Exercises</a>
+        <a class="nav-link" href="./13-daily-diff-workspace.html">Daily Diff</a>
+        <a class="nav-link" href="./14-structured-scenario-workspace.html">Scenarios</a>
+        <a class="nav-link" href="./16-mistake-map.html">Mistakes</a>
+        <a class="nav-link" href="./17-progress.html">Progress</a>
+      </nav>
+    </div>
+    <span class="member-chip">mem_7f3a · TS / Junior</span>
+  </header>
+
+  <main id="main-content" class="container">
+    <div id="top-alert" role="status" aria-live="polite"></div>
+
+    <div id="lesson-body">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:18px;">
+        <div>
+          <div style="font-size:13px;color:var(--bw-ink-600);margin-bottom:4px;"><a href="./09-seven-pillar-roadmap.html" style="color:var(--bw-ink-700);">Roadmap</a> / <span class="mono">mod_de_tx_boundaries</span></div>
+          <h1>Visual Lesson: Transaction Boundaries &amp; Idempotent Writes</h1>
+        </div>
+        <span class="pill pill-ok">DE · Junior/Mid · 25 min</span>
+      </div>
+
+      <div class="lesson-grid">
+        <div>
+          <section class="card" aria-labelledby="diag-heading">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+              <h2 id="diag-heading" style="margin:0;">Architecture &amp; Data Flow Diagram</h2>
+              <span class="pill pill-lavender">Original SVG + Text Alternative</span>
+            </div>
+
+            <div class="diagram-wrap">
+              <svg viewBox="0 0 700 220" width="100%" height="220" role="img" aria-labelledby="flow-title flow-desc">
+                <title id="flow-title">Idempotent command execution and transaction boundary flow</title>
+                <desc id="flow-desc">Step 1: Client sends POST with Idempotency-Key and payload hash. Step 2: Handler opens one database transaction checking idempotency_records. Step 3a: Matching payload replays stored 200 response without duplicate write. Step 3b: Different payload with same key returns 409 conflict. Step 3c: New key commits state change and idempotency record atomically.</desc>
+
+                <rect x="14" y="66" width="128" height="72" rx="8" fill="#111317"/>
+                <text x="78" y="96" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">1. Caller</text>
+                <text x="78" y="116" text-anchor="middle" font-size="11" fill="#22E58B">Idempotency-Key</text>
+
+                <line x1="142" y1="102" x2="184" y2="102" stroke="#343A46" stroke-width="2"/>
+                <polygon points="184,97 194,102 184,107" fill="#343A46"/>
+
+                <rect x="194" y="40" width="174" height="124" rx="10" fill="#FFFFFF" stroke="#111317" stroke-width="1.5"/>
+                <text x="281" y="66" text-anchor="middle" font-size="12.5" font-weight="700" fill="#111317">2. Single DB Transaction</text>
+                <rect x="210" y="80" width="142" height="32" rx="6" fill="#F0EEFA" stroke="#473A9E"/>
+                <text x="281" y="100" text-anchor="middle" font-size="11" font-weight="600" fill="#473A9E">Lookup (actor, route, key)</text>
+                <rect x="210" y="122" width="142" height="30" rx="6" fill="#E6FAF0" stroke="#085C35"/>
+                <text x="281" y="141" text-anchor="middle" font-size="11" font-weight="600" fill="#085C35">Write domain + key row</text>
+
+                <line x1="368" y1="74" x2="430" y2="42" stroke="#085C35" stroke-width="2"/>
+                <rect x="430" y="16" width="252" height="48" rx="8" fill="#E6FAF0" stroke="#085C35"/>
+                <text x="556" y="37" text-anchor="middle" font-size="12" font-weight="700" fill="#085C35">Same key + same payload hash</text>
+                <text x="556" y="53" text-anchor="middle" font-size="11" fill="#111317">Replay original response (no re-run)</text>
+
+                <line x1="368" y1="102" x2="430" y2="102" stroke="#A61B1B" stroke-width="2"/>
+                <rect x="430" y="78" width="252" height="48" rx="8" fill="#FEF2F2" stroke="#A61B1B"/>
+                <text x="556" y="99" text-anchor="middle" font-size="12" font-weight="700" fill="#A61B1B">Same key + different payload</text>
+                <text x="556" y="115" text-anchor="middle" font-size="11" fill="#111317">Reject 409 idempotency_conflict</text>
+
+                <line x1="368" y1="136" x2="430" y2="168" stroke="#473A9E" stroke-width="2"/>
+                <rect x="430" y="144" width="252" height="52" rx="8" fill="#F0EEFA" stroke="#473A9E"/>
+                <text x="556" y="166" text-anchor="middle" font-size="12" font-weight="700" fill="#473A9E">New key &rarr; Atomic Commit</text>
+                <text x="556" y="182" text-anchor="middle" font-size="11" fill="#111317">Unique constraint prevents race doubles</text>
+              </svg>
+            </div>
+
+            <details open>
+              <summary style="font-weight:700;cursor:pointer;font-size:13.5px;">Text alternative &amp; decision matrix (accessible breakdown)</summary>
+              <ol style="font-size:13.5px;color:var(--bw-ink-600);padding-left:20px;margin:10px 0;">
+                <li><strong>Scope the key:</strong> Bind <code class="mono">Idempotency-Key</code> to <code class="mono">(actorId, route, key)</code> so one member cannot collide with another.</li>
+                <li><strong>Commit together:</strong> Persist the domain mutation and idempotency record in the same transaction so a crash never leaves an orphaned write.</li>
+                <li><strong>Detect payload drift:</strong> Store a SHA-256 request digest and return <code class="mono">409 idempotency_conflict</code> if the key is reused with altered fields.</li>
+              </ol>
+              <table aria-label="Concurrency control decision matrix">
+                <thead>
+                  <tr><th>Mechanism</th><th>Best Used When</th><th>Failure Mode if Misapplied</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Unique Index + <span class="mono">Idempotency-Key</span></td><td>Network retries on POST submit/create</td><td>Check-then-insert without unique constraint allows duplicates</td></tr>
+                  <tr><td>Optimistic Row Version</td><td>Concurrent edits to same draft/review</td><td>Silent last-write-wins overwrites reviewer edits</td></tr>
+                  <tr><td>Single DB Transaction</td><td>Ledger debit + outbox event</td><td>Partial commit leaves state and audit out of sync</td></tr>
+                </tbody>
+              </table>
+            </details>
+          </section>
+        </div>
+
+        <aside class="card" aria-labelledby="chk-heading">
+          <h2 id="chk-heading">Completion Verification Checklist</h2>
+          <p style="font-size:13.5px;color:var(--bw-ink-600);margin:0 0 12px;">Confirm all three checks before marking <span class="mono">mod_de_tx_boundaries</span> reviewed.</p>
+          <form id="lesson-form" novalidate>
+            <div class="check-row" id="chk-wrap-1">
+              <input id="chk-1" type="checkbox" checked>
+              <label for="chk-1">I can explain why checking idempotency outside a transaction still allows duplicate writes under concurrent requests.</label>
+            </div>
+            <div class="check-row" id="chk-wrap-2">
+              <input id="chk-2" type="checkbox" checked>
+              <label for="chk-2">I know when a <code class="mono">409 idempotency_conflict</code> must be returned instead of replaying the original response.</label>
+            </div>
+            <div class="check-row" id="chk-wrap-3">
+              <input id="chk-3" type="checkbox">
+              <label for="chk-3">I reviewed the text decision matrix comparing unique constraints, optimistic concurrency, and atomic transactions.</label>
+            </div>
+            <div id="chk-err" class="field-error" role="alert" hidden></div>
+            <button type="submit" class="btn-primary">Mark lesson complete &amp; open DE-01</button>
+          </form>
+        </aside>
+      </div>
+    </div>
+
+    <div id="missing-box" class="empty-box" hidden>
+      <h2 style="margin-bottom:8px;">Lesson Not Found (<span class="mono">404 module_not_found</span>)</h2>
+      <p style="margin:0 0 14px;color:var(--bw-ink-600);">No published visual lesson exists for the requested <code class="mono">moduleSlug</code>.</p>
+      <a href="./10-pillar-module-library.html" style="font-weight:700;color:var(--bw-electric-text);">Return to Pillar Module Library &rarr;</a>
+    </div>
+
+    <div id="unavail-box" class="empty-box" hidden>
+      <h2 style="margin-bottom:8px;">Lesson Planned — Not Yet Published</h2>
+      <p style="margin:0 0 14px;color:var(--bw-ink-600);">This Wave B/C visual lesson is still in author review and cannot be marked complete yet.</p>
+      <a href="./09-seven-pillar-roadmap.html" style="font-weight:700;color:var(--bw-lavender-text);">Back to Roadmap &rarr;</a>
+    </div>
+
+    <section id="loading-skel" class="card" hidden aria-label="Loading visual lesson">
+      <div class="skel" style="width:45%;"></div>
+      <div class="skel" style="width:100%;height:220px;"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const buttons = document.querySelectorAll('.state-btn');
+      const alertEl = document.getElementById('top-alert');
+      const bodyEl = document.getElementById('lesson-body');
+      const missingEl = document.getElementById('missing-box');
+      const unavailEl = document.getElementById('unavail-box');
+      const skelEl = document.getElementById('loading-skel');
+      const chk3 = document.getElementById('chk-3');
+      const wrap3 = document.getElementById('chk-wrap-3');
+      const errEl = document.getElementById('chk-err');
+
+      function setState(state) {
+        buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.state === state)));
+        alertEl.innerHTML = '';
+        bodyEl.hidden = false;
+        missingEl.hidden = true;
+        unavailEl.hidden = true;
+        skelEl.hidden = true;
+        wrap3.dataset.invalid = 'false';
+        errEl.hidden = true;
+
+        if (state === 'loading') {
+          bodyEl.hidden = true;
+          skelEl.hidden = false;
+          alertEl.innerHTML = '<div class="alert alert-lavender">Loading sanitized lesson via <code class="mono">GET /api/v1/modules/mod_de_tx_boundaries</code>&hellip;</div>';
+        } else if (state === 'missing') {
+          bodyEl.hidden = true;
+          missingEl.hidden = false;
+        } else if (state === 'unavailable') {
+          bodyEl.hidden = true;
+          unavailEl.hidden = false;
+          alertEl.innerHTML = '<div class="alert alert-warn"><strong>Lesson unavailable:</strong> Module status is <code class="mono">review</code> and has not been published.</div>';
+        } else if (state === 'validation') {
+          chk3.checked = false;
+          wrap3.dataset.invalid = 'true';
+          errEl.hidden = false;
+          errEl.textContent = 'Check all 3 verification boxes before marking this visual lesson complete.';
+        } else if (state === 'error') {
+          bodyEl.hidden = true;
+          alertEl.innerHTML = '<div class="alert alert-danger" role="alert"><strong>Error (<span class="mono">503 module_unavailable</span>):</strong> Unable to load lesson diagram. <span class="mono">traceId: tr_91a0e2</span></div>';
+        }
+      }
+
+      buttons.forEach(b => b.addEventListener('click', () => setState(b.dataset.state)));
+      document.getElementById('lesson-form').addEventListener('submit', e => {
+        e.preventDefault();
+        if (!document.getElementById('chk-1').checked || !document.getElementById('chk-2').checked || !chk3.checked) {
+          setState('validation');
+          return;
+        }
+        setState('ready');
+        alertEl.innerHTML = '<div class="alert alert-ok"><strong>Checklist verified:</strong> Lesson marked reviewed. <a href="./14-structured-scenario-workspace.html" style="font-weight:700;margin-left:6px;">Open Scenario DE-01 &rarr;</a></div>';
+      });
+    })();
+  </script>
+</body>
+</html>

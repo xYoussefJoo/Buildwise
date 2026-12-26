@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Buildwise — Frame 14: Structured Scenario Workspace (/app/scenarios/[attemptId])</title>
+  <style>
+    :root {
+      --bw-ink-950: #111317;
+      --bw-ink-900: #181B21;
+      --bw-ink-800: #232832;
+      --bw-ink-700: #343A46;
+      --bw-ink-600: #4B5260;
+      --bw-ink-500: #5B6270;
+      --bw-surface-canvas: #F7F7F4;
+      --bw-surface-card: #FFFFFF;
+      --bw-surface-subtle: #EFEEE9;
+      --bw-border-subtle: #DCDCD6;
+      --bw-electric: #22E58B;
+      --bw-electric-hover: #1AD17C;
+      --bw-electric-ink: #0A1610;
+      --bw-electric-tint: #E6FAF0;
+      --bw-electric-text: #085C35;
+      --bw-electric-border: #9CE8C3;
+      --bw-lavender-tint: #F0EEFA;
+      --bw-lavender-text: #473A9E;
+      --bw-lavender-border: #D3CBF3;
+      --bw-danger-tint: #FEF2F2;
+      --bw-danger-text: #A61B1B;
+      --bw-danger-border: #FACAC6;
+      --bw-warn-tint: #FFF7ED;
+      --bw-warn-text: #8F4207;
+      --bw-warn-border: #FAD4A6;
+      --bw-font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --bw-font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Consolas, monospace;
+      --bw-radius-sm: 6px;
+      --bw-radius-md: 10px;
+      --bw-radius-lg: 14px;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    body {
+      margin: 0; background: var(--bw-surface-canvas); color: var(--bw-ink-950);
+      font-family: var(--bw-font-sans); font-size: 14.5px; line-height: 1.5;
+    }
+    :focus-visible { outline: 2px solid var(--bw-electric); outline-offset: 2px; }
+    .skip-link {
+      position: absolute; left: -9999px; top: 8px; background: var(--bw-electric); color: var(--bw-electric-ink);
+      padding: 8px 14px; border-radius: var(--bw-radius-sm); font-weight: 600; z-index: 100;
+    }
+    .skip-link:focus { left: 16px; }
+    .gate-bar {
+      background: #0B0D10; color: #D1D5DB; border-bottom: 1px solid #252A34;
+      padding: 8px 24px; display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; flex-wrap: wrap; font-size: 12px;
+    }
+    .gate-nav, .gate-states { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .gate-link {
+      color: #E5E7EB; text-decoration: none; padding: 4px 8px; border-radius: 4px;
+      border: 1px solid #343A46; font-family: var(--bw-font-mono); font-size: 11px;
+    }
+    .gate-link:hover { border-color: var(--bw-electric); color: #FFFFFF; }
+    .state-btn {
+      background: #181B21; color: #D1D5DB; border: 1px solid #343A46; border-radius: 5px;
+      padding: 5px 10px; font-size: 12px; font-weight: 500; cursor: pointer; min-height: 30px;
+    }
+    .state-btn[aria-pressed="true"] {
+      background: var(--bw-electric); color: var(--bw-electric-ink); border-color: var(--bw-electric); font-weight: 700;
+    }
+    .app-header {
+      background: var(--bw-ink-950); color: #FFFFFF; border-bottom: 1px solid var(--bw-ink-800);
+      padding: 0 24px; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .nav-left { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #FFFFFF; }
+    .brand-name { font-weight: 700; letter-spacing: 0.05em; font-size: 14px; }
+    .main-nav { display: flex; align-items: center; gap: 2px; flex-wrap: wrap; }
+    .nav-link {
+      color: #C4C9D4; text-decoration: none; font-size: 13px; font-weight: 500;
+      padding: 16px 10px; border-bottom: 2px solid transparent; white-space: nowrap;
+    }
+    .nav-link[aria-current="page"] { color: #FFFFFF; font-weight: 600; border-bottom-color: var(--bw-electric); }
+    .member-chip {
+      background: var(--bw-ink-900); border: 1px solid var(--bw-ink-700); color: #E5E7EB;
+      padding: 5px 10px; border-radius: 999px; font-family: var(--bw-font-mono); font-size: 12px;
+    }
+    .workspace-bar {
+      background: var(--bw-surface-card); border-bottom: 1px solid var(--bw-border-subtle);
+      padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    h1 { margin: 0; font-size: 19px; font-weight: 700; }
+    .mono { font-family: var(--bw-font-mono); font-variant-numeric: tabular-nums; }
+    .pill {
+      display: inline-flex; align-items: center; font-size: 12px; font-weight: 600;
+      padding: 3px 9px; border-radius: 999px; border: 1px solid transparent; white-space: nowrap;
+    }
+    .pill-ok { background: var(--bw-electric-tint); border-color: var(--bw-electric-border); color: var(--bw-electric-text); }
+    .pill-lavender { background: var(--bw-lavender-tint); border-color: var(--bw-lavender-border); color: var(--bw-lavender-text); }
+    .pill-neutral { background: var(--bw-surface-subtle); border-color: var(--bw-border-subtle); color: var(--bw-ink-600); }
+    .btn-primary {
+      min-height: 40px; padding: 0 18px; border-radius: var(--bw-radius-sm);
+      background: var(--bw-electric); color: var(--bw-electric-ink); border: 1px solid #16B86C;
+      font-weight: 700; font-size: 13.5px; cursor: pointer;
+    }
+    .btn-primary:disabled { background: #D6F5E5; border-color: #B4E6CD; color: #2D5A43; cursor: not-allowed; }
+    .btn-secondary {
+      min-height: 40px; padding: 0 14px; border-radius: var(--bw-radius-sm);
+      background: var(--bw-surface-subtle); color: var(--bw-ink-950); border: 1px solid var(--bw-border-subtle);
+      font-weight: 600; font-size: 13.5px; cursor: pointer;
+    }
+    .wrap { max-width: 1380px; margin: 0 auto; padding: 18px 24px 48px; }
+    .alert {
+      display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: var(--bw-radius-md);
+      border: 1px solid transparent; font-size: 13.5px; margin-bottom: 16px;
+    }
+    .alert-lavender { background: var(--bw-lavender-tint); border-color: var(--bw-lavender-border); color: var(--bw-lavender-text); }
+    .alert-ok { background: var(--bw-electric-tint); border-color: var(--bw-electric-border); color: var(--bw-electric-text); }
+    .alert-danger { background: var(--bw-danger-tint); border-color: var(--bw-danger-border); color: var(--bw-danger-text); }
+    .domain-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .domain-btn {
+      min-height: 36px; padding: 0 12px; border-radius: var(--bw-radius-sm);
+      border: 1px solid var(--bw-border-subtle); background: var(--bw-surface-card);
+      color: var(--bw-ink-950); font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .domain-btn[aria-pressed="true"] { background: var(--bw-ink-950); color: #FFFFFF; border-color: var(--bw-ink-950); }
+    .scen-grid { display: grid; grid-template-columns: 0.95fr 1.15fr; gap: 18px; align-items: start; }
+    .pane {
+      background: var(--bw-surface-card); border: 1px solid var(--bw-border-subtle);
+      border-radius: var(--bw-radius-lg); overflow: hidden;
+    }
+    .pane-head {
+      background: var(--bw-ink-950); color: #F3F4F6; padding: 10px 16px;
+      display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; font-weight: 600;
+    }
+    .pane-body { padding: 18px; }
+    .spec-box {
+      background: var(--bw-surface-canvas); border: 1px solid var(--bw-border-subtle);
+      border-radius: var(--bw-radius-md); padding: 12px 14px; font-size: 13px; margin-bottom: 12px;
+    }
+    .field { margin-bottom: 14px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+    select, textarea {
+      width: 100%; padding: 9px 10px; font-family: var(--bw-font-sans); font-size: 13.5px;
+      border: 1px solid #BDBDB5; border-radius: var(--bw-radius-sm); background: #FFFFFF; color: var(--bw-ink-950);
+    }
+    select[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--bw-danger-text); background: #FFFBFB; }
+    .field-error { color: var(--bw-danger-text); font-size: 12.5px; font-weight: 600; margin-top: 4px; }
+    .skel { height: 14px; border-radius: 5px; background: #EAE9E3; margin-bottom: 12px; }
+    @media (max-width: 980px) {
+      .scen-grid { grid-template-columns: 1fr; }
+      .wrap, .workspace-bar, .app-header, .gate-bar { padding-left: 16px; padding-right: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to scenario workspace</a>
+
+  <div class="gate-bar" role="region" aria-label="Design gate state inspector">
+    <div class="gate-nav">
+      <a class="gate-link" href="./13-daily-diff-workspace.html">&larr; 13 Daily Diff</a>
+      <span class="mono">Frame 14 · /app/scenarios/[attemptId]</span>
+      <a class="gate-link" href="./15-results.html">Next: 15 Results &rarr;</a>
+    </div>
+    <div class="gate-states" role="group" aria-label="View states">
+      <span>State:</span>
+      <button type="button" class="state-btn" data-state="active" aria-pressed="true">Active Draft</button>
+      <button type="button" class="state-btn" data-state="loading" aria-pressed="false">Loading</button>
+      <button type="button" class="state-btn" data-state="empty" aria-pressed="false">Empty Draft</button>
+      <button type="button" class="state-btn" data-state="validation" aria-pressed="false">Field Validation</button>
+      <button type="button" class="state-btn" data-state="save-error" aria-pressed="false">Save Error</button>
+      <button type="button" class="state-btn" data-state="pending" aria-pressed="false">Submitted / Pending Review</button>
+    </div>
+  </div>
+
+  <header class="app-header">
+    <div class="nav-left">
+      <a class="brand" href="./index.html" aria-label="Buildwise home">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect width="28" height="28" rx="6" fill="#181B21" stroke="#343A46"/>
+          <path d="M7 9H15V13H11V19H7V9Z" fill="#F7F7F4"/>
+          <path d="M13 15H21V19H13V15Z" fill="#9B8FFF"/>
+          <rect x="17" y="8" width="4" height="4" rx="1" fill="#22E58B"/>
+        </svg>
+        <span class="brand-name">BUILDWISE</span>
+      </a>
+      <nav class="main-nav" aria-label="Member navigation">
+        <a class="nav-link" href="./08-dashboard.html">Dashboard</a>
+        <a class="nav-link" href="./09-seven-pillar-roadmap.html">Roadmap</a>
+        <a class="nav-link" href="./12-exercise-library.html">Exercises</a>
+        <a class="nav-link" href="./13-daily-diff-workspace.html">Daily Diff</a>
+        <a class="nav-link" href="./14-structured-scenario-workspace.html" aria-current="page">Scenarios</a>
+        <a class="nav-link" href="./16-mistake-map.html">Mistakes</a>
+        <a class="nav-link" href="./17-progress.html">Progress</a>
+      </nav>
+    </div>
+    <span class="member-chip">mem_7f3a · TS / Junior</span>
+  </header>
+
+  <div class="workspace-bar">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <h1 id="scen-title"><span class="mono">de-01</span> · Order Ledger Storage &amp; Constraint Design</h1>
+      <span class="pill pill-ok">Human Rubric Review</span>
+      <span id="status-pill" class="pill pill-neutral mono">status: draft</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <span id="save-txt" style="font-size:12.5px;color:var(--bw-ink-600);" role="status" aria-live="polite">Draft synced · 0 / 20,000 chars</span>
+      <button id="save-btn" type="button" class="btn-secondary">Save draft</button>
+      <button id="submit-btn" type="button" class="btn-primary">Submit scenario</button>
+    </div>
+  </div>
+
+  <main id="main-content" class="wrap">
+    <div id="top-alert" role="status" aria-live="polite"></div>
+
+    <div class="domain-tabs" role="group" aria-label="Scenario domain modes">
+      <button type="button" class="domain-btn" data-domain="de" aria-pressed="true">DE-01 · Data Engineering</button>
+      <button type="button" class="domain-btn" data-domain="td" aria-pressed="false">TD-01 · Tech ADR (TS/.NET/Go)</button>
+      <button type="button" class="domain-btn" data-domain="sd" aria-pressed="false">SD-01 · System Design</button>
+      <button type="button" class="domain-btn" data-domain="inc" aria-pressed="false">INC-06 · Incident Evidence</button>
+      <button type="button" class="domain-btn" data-domain="ae" aria-pressed="false">AE-01 · Agent Orchestration</button>
+      <button type="button" class="domain-btn" data-domain="cap" aria-pressed="false">CAP-01 · Mini-Capstone</button>
+    </div>
+
+    <div id="scen-grid" class="scen-grid">
+      <section class="pane" aria-labelledby="brief-head">
+        <div class="pane-head">
+          <span id="brief-head">Scenario Constraints &amp; Evidence</span>
+          <span class="mono">Attempt att_902b</span>
+        </div>
+        <div class="pane-body">
+          <div id="domain-brief" class="spec-box">
+            <strong>Context (DE-01 · Order Ledger):</strong> A small commerce team processes 40 orders/minute with spikes during flash drops. Duplicate checkout clicks and inventory oversell have occurred under concurrent requests.
+          </div>
+          <div class="spec-box">
+            <strong>Required deliverables:</strong>
+            <ul style="margin:6px 0 0;padding-left:18px;color:var(--bw-ink-600);">
+              <li>Storage choice &amp; justification (relational ACID vs. document model)</li>
+              <li>Schema/constraints sketch (<code class="mono">UNIQUE</code>, foreign keys, transaction scope)</li>
+              <li>Failure &amp; concurrency trade-off analysis</li>
+              <li>Concrete verification / test cases</li>
+            </ul>
+          </div>
+          <div class="spec-box" style="margin-bottom:0;background:var(--bw-lavender-tint);border-color:var(--bw-lavender-border);color:var(--bw-lavender-text);">
+            <strong>Rubric boundary:</strong> Scored strictly by an assigned human reviewer against the pinned rubric version. No arbitrary code execution or live AI grading is run.
+          </div>
+        </div>
+      </section>
+
+      <section class="pane" aria-labelledby="resp-head">
+        <div class="pane-head">
+          <span id="resp-head">Structured Evidence Response</span>
+          <span class="mono">cap: 20,000 chars</span>
+        </div>
+        <div class="pane-body">
+          <form id="scen-form" novalidate>
+            <div class="field">
+              <label for="s-choice">Primary decision / storage stance</label>
+              <select id="s-choice">
+                <option value="">Select primary decision…</option>
+                <option value="relational-acid" selected>Relational DB (PostgreSQL/SQLite) with unique idempotency constraint</option>
+                <option value="document-eventual">Document store with application-level check</option>
+                <option value="hybrid">Modular monolith relational core + outbox</option>
+              </select>
+              <div id="s-choice-err" class="field-error" role="alert" hidden></div>
+            </div>
+
+            <div class="field">
+              <label for="s-schema">Schema, constraints &amp; boundary sketch</label>
+              <textarea id="s-schema" rows="4">CREATE TABLE orders (id UUID PRIMARY KEY, idempotency_key TEXT UNIQUE NOT NULL, total_cents INTEGER NOT NULL CHECK (total_cents &gt; 0)); Wrap inventory decrement + order insert in one SERIALIZABLE or row-locked transaction.</textarea>
+              <div id="s-schema-err" class="field-error" role="alert" hidden></div>
+            </div>
+
+            <div class="field">
+              <label for="s-tradeoff">Trade-offs, failure modes &amp; test plan</label>
+              <textarea id="s-tradeoff" rows="4">Trade-off: Row locking adds minor write contention under hot SKUs, mitigated by short transactions. Test: send 2 parallel POST /orders with identical Idempotency-Key and assert 1 row inserted and 1 replay.</textarea>
+              <div id="s-tradeoff-err" class="field-error" role="alert" hidden></div>
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
+
+    <section id="loading-skel" class="pane" style="padding:24px;" hidden aria-label="Loading scenario workspace">
+      <div class="skel" style="width:36%;"></div>
+      <div class="skel" style="width:100%;height:240px;"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const stateBtns = document.querySelectorAll('.state-btn');
+      const domainBtns = document.querySelectorAll('.domain-btn');
+      const alertEl = document.getElementById('top-alert');
+      const scenGrid = document.getElementById('scen-grid');
+      const skel = document.getElementById('loading-skel');
+      const statusPill = document.getElementById('status-pill');
+      const saveTxt = document.getElementById('save-txt');
+      const sChoice = document.getElementById('s-choice');
+      const sSchema = document.getElementById('s-schema');
+      const sTrade = document.getElementById('s-tradeoff');
+      const choiceErr = document.getElementById('s-choice-err');
+      const schemaErr = document.getElementById('s-schema-err');
+      const tradeErr = document.getElementById('s-tradeoff-err');
+      const saveBtn = document.getElementById('save-btn');
+      const submitBtn = document.getElementById('submit-btn');
+      const domainBrief = document.getElementById('domain-brief');
+      const scenTitle = document.getElementById('scen-title');
+
+      const domains = {
+        de: { title: '<span class="mono">de-01</span> · Order Ledger Storage &amp; Constraint Design', brief: '<strong>Context (DE-01 · Order Ledger):</strong> A small commerce team processes 40 orders/minute with spikes during flash drops. Duplicate checkout clicks and inventory oversell have occurred under concurrent requests.' },
+        td: { title: '<span class="mono">td-01</span> · Service Runtime ADR (TS vs. .NET vs. Go)', brief: '<strong>Context (TD-01 · Technology Decisions):</strong> Compare TypeScript/Node, C#/.NET, and Go (comparative ADR only; Go coding deferred) for a webhook ingestion service with strict schema validation.' },
+        sd: { title: '<span class="mono">sd-01</span> · Small-Service Boundaries &amp; Backpressure', brief: '<strong>Context (SD-01 · System Design):</strong> Design API limits, modular boundaries, retry/idempotency guarantees, and failure fallbacks for a notification dispatcher.' },
+        inc: { title: '<span class="mono">inc-06</span> · Double-Booking Incident Evidence', brief: '<strong>Context (INC-06 · Troubleshooting):</strong> Inspect synthetic booking logs/traces (read-only), isolate root cause vs. symptom, and define a verification plan without running arbitrary member code.' },
+        ae: { title: '<span class="mono">ae-01</span> · Lead-Agent Plan &amp; Report Audit', brief: '<strong>Context (AE-01 · Agentic Engineering):</strong> Define two non-overlapping subagent file-ownership slices, negative acceptance tests, and audit a fictional misleading agent report without live AI calls.' },
+        cap: { title: '<span class="mono">cap-01</span> · Integrated Engineering Practice Capstone', brief: '<strong>Context (CAP-01 · Capstone):</strong> Review a Git/CI release gate and defend integrated storage, API, test, and agent-verification evidence.' }
+      };
+
+      function setLocked(locked) {
+        [sChoice, sSchema, sTrade, saveBtn, submitBtn].forEach(el => { el.disabled = locked; });
+      }
+
+      function setState(state) {
+        stateBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.state === state)));
+        alertEl.innerHTML = '';
+        scenGrid.hidden = false;
+        skel.hidden = true;
+        statusPill.textContent = 'status: draft';
+        statusPill.className = 'pill pill-neutral mono';
+        saveTxt.textContent = 'Draft synced · 412 / 20,000 chars';
+        [sChoice, sSchema, sTrade].forEach(el => el.setAttribute('aria-invalid', 'false'));
+        choiceErr.hidden = true; schemaErr.hidden = true; tradeErr.hidden = true;
+        sChoice.value = 'relational-acid';
+        sSchema.value = 'CREATE TABLE orders (id UUID PRIMARY KEY, idempotency_key TEXT UNIQUE NOT NULL, total_cents INTEGER NOT NULL CHECK (total_cents > 0)); Wrap inventory decrement + order insert in one SERIALIZABLE or row-locked transaction.';
+        sTrade.value = 'Trade-off: Row locking adds minor write contention under hot SKUs, mitigated by short transactions. Test: send 2 parallel POST /orders with identical Idempotency-Key and assert 1 row inserted and 1 replay.';
+        setLocked(false);
+
+        if (state === 'loading') {
+          scenGrid.hidden = true;
+          skel.hidden = false;
+          setLocked(true);
+          alertEl.innerHTML = '<div class="alert alert-lavender">Loading pinned scenario via <code class="mono">GET /api/v1/attempts/att_902b</code>&hellip;</div>';
+        } else if (state === 'empty') {
+          sChoice.value = '';
+          sSchema.value = '';
+          sTrade.value = '';
+          saveTxt.textContent = 'Empty draft · 0 / 20,000 chars';
+        } else if (state === 'validation') {
+          sChoice.value = '';
+          sSchema.value = '';
+          sTrade.value = '';
+          [sChoice, sSchema, sTrade].forEach(el => el.setAttribute('aria-invalid', 'true'));
+          choiceErr.hidden = false; choiceErr.textContent = 'Choose a primary architectural decision stance.';
+          schemaErr.hidden = false; schemaErr.textContent = 'Provide a schema, constraint, or ownership sketch.';
+          tradeErr.hidden = false; tradeErr.textContent = 'Document at least one failure trade-off and verification test.';
+        } else if (state === 'save-error') {
+          alertEl.innerHTML = '<div class="alert alert-danger" role="alert"><strong>Draft save failed (<span class="mono">503 storage_unavailable</span>):</strong> Local edits remain in form; retry <code class="mono">PUT /api/v1/attempts/att_902b/draft</code>. <span class="mono">traceId: tr_301e4c</span></div>';
+        } else if (state === 'pending') {
+          setLocked(true);
+          statusPill.textContent = 'status: review_pending';
+          statusPill.className = 'pill pill-lavender mono';
+          saveTxt.textContent = 'Submitted · immutable';
+          alertEl.innerHTML = '<div class="alert alert-lavender"><strong>Submitted (<span class="mono">review_pending</span>):</strong> Your scenario response is immutable and queued for assigned human rubric scoring. <a href="./15-results.html" style="font-weight:700;margin-left:6px;">View Result Shell &rarr;</a></div>';
+        }
+      }
+
+      domainBtns.forEach(b => b.addEventListener('click', () => {
+        domainBtns.forEach(d => d.setAttribute('aria-pressed', String(d === b)));
+        const cfg = domains[b.dataset.domain];
+        scenTitle.innerHTML = cfg.title;
+        domainBrief.innerHTML = cfg.brief;
+      }));
+      stateBtns.forEach(b => b.addEventListener('click', () => setState(b.dataset.state)));
+      saveBtn.addEventListener('click', () => {
+        if (!sChoice.value || !sSchema.value.trim() || !sTrade.value.trim()) {
+          setState('validation');
+          return;
+        }
+        setState('active');
+        alertEl.innerHTML = '<div class="alert alert-ok"><strong>Saved:</strong> Scenario draft persisted via <code class="mono">PUT /api/v1/attempts/att_902b/draft</code>.</div>';
+      });
+      submitBtn.addEventListener('click', () => {
+        if (!sChoice.value || !sSchema.value.trim() || !sTrade.value.trim()) {
+          setState('validation');
+          return;
+        }
+        setState('pending');
+      });
+    })();
+  </script>
+</body>
+</html>

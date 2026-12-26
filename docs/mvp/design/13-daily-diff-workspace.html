@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Buildwise — Frame 13: Daily Diff Workspace (/app/reviews/[attemptId])</title>
+  <style>
+    :root {
+      --bw-ink-950: #111317;
+      --bw-ink-900: #181B21;
+      --bw-ink-800: #232832;
+      --bw-ink-700: #343A46;
+      --bw-ink-600: #4B5260;
+      --bw-ink-500: #5B6270;
+      --bw-surface-canvas: #F7F7F4;
+      --bw-surface-card: #FFFFFF;
+      --bw-surface-subtle: #EFEEE9;
+      --bw-border-subtle: #DCDCD6;
+      --bw-electric: #22E58B;
+      --bw-electric-hover: #1AD17C;
+      --bw-electric-ink: #0A1610;
+      --bw-electric-tint: #E6FAF0;
+      --bw-electric-text: #085C35;
+      --bw-electric-border: #9CE8C3;
+      --bw-lavender-tint: #F0EEFA;
+      --bw-lavender-text: #473A9E;
+      --bw-lavender-border: #D3CBF3;
+      --bw-danger-tint: #FEF2F2;
+      --bw-danger-text: #A61B1B;
+      --bw-danger-border: #FACAC6;
+      --bw-warn-tint: #FFF7ED;
+      --bw-warn-text: #8F4207;
+      --bw-warn-border: #FAD4A6;
+      --bw-font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --bw-font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Consolas, monospace;
+      --bw-radius-sm: 6px;
+      --bw-radius-md: 10px;
+      --bw-radius-lg: 14px;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    body {
+      margin: 0; background: var(--bw-surface-canvas); color: var(--bw-ink-950);
+      font-family: var(--bw-font-sans); font-size: 14.5px; line-height: 1.5;
+    }
+    :focus-visible { outline: 2px solid var(--bw-electric); outline-offset: 2px; }
+    .skip-link {
+      position: absolute; left: -9999px; top: 8px; background: var(--bw-electric); color: var(--bw-electric-ink);
+      padding: 8px 14px; border-radius: var(--bw-radius-sm); font-weight: 600; z-index: 100;
+    }
+    .skip-link:focus { left: 16px; }
+    .gate-bar {
+      background: #0B0D10; color: #D1D5DB; border-bottom: 1px solid #252A34;
+      padding: 8px 24px; display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; font-size: 12px;
+    }
+    .gate-nav, .gate-states { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .gate-link {
+      color: #E5E7EB; text-decoration: none; padding: 4px 8px; border-radius: 4px;
+      border: 1px solid #343A46; font-family: var(--bw-font-mono); font-size: 11px;
+    }
+    .gate-link:hover { border-color: var(--bw-electric); color: #FFFFFF; }
+    .state-btn {
+      background: #181B21; color: #D1D5DB; border: 1px solid #343A46; border-radius: 5px;
+      padding: 5px 10px; font-size: 12px; font-weight: 500; cursor: pointer; min-height: 30px;
+    }
+    .state-btn[aria-pressed="true"] {
+      background: var(--bw-electric); color: var(--bw-electric-ink); border-color: var(--bw-electric); font-weight: 700;
+    }
+    .app-header {
+      background: var(--bw-ink-950); color: #FFFFFF; border-bottom: 1px solid var(--bw-ink-800);
+      padding: 0 24px; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .nav-left { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #FFFFFF; }
+    .brand-name { font-weight: 700; letter-spacing: 0.05em; font-size: 14px; }
+    .main-nav { display: flex; align-items: center; gap: 4px; }
+    .nav-link {
+      color: #C4C9D4; text-decoration: none; font-size: 13.5px; font-weight: 500;
+      padding: 16px 12px; border-bottom: 2px solid transparent;
+    }
+    .nav-link[aria-current="page"] { color: #FFFFFF; font-weight: 600; border-bottom-color: var(--bw-electric); }
+    .member-chip {
+      background: var(--bw-ink-900); border: 1px solid var(--bw-ink-700); color: #E5E7EB;
+      padding: 5px 10px; border-radius: 999px; font-family: var(--bw-font-mono); font-size: 12px;
+    }
+    .workspace-bar {
+      background: var(--bw-surface-card); border-bottom: 1px solid var(--bw-border-subtle);
+      padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    h1 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.015em; }
+    .mono { font-family: var(--bw-font-mono); font-variant-numeric: tabular-nums; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600;
+      padding: 3px 9px; border-radius: 999px; border: 1px solid transparent; font-variant-numeric: tabular-nums;
+    }
+    .pill-ok { background: var(--bw-electric-tint); border-color: var(--bw-electric-border); color: var(--bw-electric-text); }
+    .pill-lavender { background: var(--bw-lavender-tint); border-color: var(--bw-lavender-border); color: var(--bw-lavender-text); }
+    .pill-neutral { background: var(--bw-surface-subtle); border-color: var(--bw-border-subtle); color: var(--bw-ink-600); }
+    .btn-primary {
+      min-height: 40px; padding: 0 18px; border-radius: var(--bw-radius-sm);
+      background: var(--bw-electric); color: var(--bw-electric-ink); border: 1px solid #16B86C;
+      font-weight: 700; font-size: 13.5px; cursor: pointer;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--bw-electric-hover); }
+    .btn-primary:disabled { background: #D6F5E5; border-color: #B4E6CD; color: #2D5A43; cursor: not-allowed; }
+    .btn-secondary {
+      min-height: 40px; padding: 0 14px; border-radius: var(--bw-radius-sm);
+      background: var(--bw-surface-subtle); color: var(--bw-ink-950); border: 1px solid var(--bw-border-subtle);
+      font-weight: 600; font-size: 13.5px; cursor: pointer;
+    }
+    .workspace-wrap { max-width: 1440px; margin: 0 auto; padding: 18px 24px 48px; }
+    .alert {
+      display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: var(--bw-radius-md);
+      border: 1px solid transparent; font-size: 13.5px; margin-bottom: 16px;
+    }
+    .alert-lavender { background: var(--bw-lavender-tint); border-color: var(--bw-lavender-border); color: var(--bw-lavender-text); }
+    .alert-ok { background: var(--bw-electric-tint); border-color: var(--bw-electric-border); color: var(--bw-electric-text); }
+    .alert-danger { background: var(--bw-danger-tint); border-color: var(--bw-danger-border); color: var(--bw-danger-text); }
+    .alert-warn { background: var(--bw-warn-tint); border-color: var(--bw-warn-border); color: var(--bw-warn-text); }
+    /* 3-column Daily Diff Layout: File Nav | Diff Viewer | Finding Builder */
+    .diff-layout { display: grid; grid-template-columns: 230px 1.25fr 0.9fr; gap: 16px; align-items: start; }
+    .pane {
+      background: var(--bw-surface-card); border: 1px solid var(--bw-border-subtle);
+      border-radius: var(--bw-radius-lg); overflow: hidden;
+    }
+    .pane-head {
+      background: var(--bw-ink-950); color: #F3F4F6; padding: 10px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; font-weight: 600;
+    }
+    .file-list { list-style: none; padding: 8px; margin: 0; display: grid; gap: 4px; }
+    .file-btn {
+      width: 100%; text-align: left; background: transparent; border: 1px solid transparent;
+      border-radius: var(--bw-radius-sm); padding: 9px 10px; font-family: var(--bw-font-mono);
+      font-size: 12.5px; color: var(--bw-ink-950); cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+      min-height: 40px;
+    }
+    .file-btn:hover { background: var(--bw-surface-canvas); }
+    .file-btn[aria-current="true"] {
+      background: var(--bw-electric-tint); border-color: var(--bw-electric-border); color: var(--bw-electric-text); font-weight: 700;
+    }
+    .brief-strip {
+      background: var(--bw-surface-canvas); border-bottom: 1px solid var(--bw-border-subtle);
+      padding: 12px 14px; font-size: 13px; color: var(--bw-ink-600);
+    }
+    .diff-table { width: 100%; border-collapse: collapse; font-family: var(--bw-font-mono); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+    .diff-table tr { transition: background-color 100ms; }
+    .diff-table td { padding: 3px 8px; vertical-align: top; border-bottom: 1px solid #F1F1EC; }
+    .ln-btn {
+      background: transparent; border: 0; font-family: var(--bw-font-mono); font-size: 12px; color: var(--bw-ink-500);
+      cursor: pointer; width: 42px; text-align: right; padding: 2px 4px; border-radius: 4px;
+    }
+    .ln-btn:hover { background: #E3E2DC; color: var(--bw-ink-950); }
+    .row-selected { outline: 2px solid var(--bw-lavender-text); outline-offset: -2px; background: var(--bw-lavender-tint) !important; }
+    .sig { width: 22px; text-align: center; font-weight: 700; }
+    .code { white-space: pre-wrap; word-break: break-word; }
+    .row-add { background: #EBFBF2; }
+    .row-add .sig { color: var(--bw-electric-text); }
+    .row-del { background: #FEF2F2; }
+    .row-del .sig { color: var(--bw-danger-text); }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+    .pane-body { padding: 16px; }
+    .field { margin-bottom: 12px; }
+    label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%; padding: 8px 10px; font-family: var(--bw-font-sans); font-size: 13.5px;
+      border: 1px solid #BDBDB5; border-radius: var(--bw-radius-sm); background: #FFFFFF; color: var(--bw-ink-950);
+    }
+    input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--bw-danger-text); background: #FFFBFB; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .field-error { color: var(--bw-danger-text); font-size: 12.5px; font-weight: 600; margin-top: 4px; }
+    .finding-item {
+      background: var(--bw-surface-canvas); border: 1px solid var(--bw-border-subtle);
+      border-radius: var(--bw-radius-md); padding: 10px 12px; margin-bottom: 8px;
+    }
+    .empty-box {
+      padding: 28px; text-align: center; color: var(--bw-ink-600);
+      background: var(--bw-surface-canvas); border: 1px dashed #BDBDB5; border-radius: var(--bw-radius-md); margin: 16px;
+    }
+    .skel { height: 14px; border-radius: 5px; background: #EAE9E3; margin-bottom: 12px; }
+    @media (max-width: 1080px) {
+      .diff-layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .workspace-wrap, .workspace-bar, .app-header, .gate-bar { padding-left: 14px; padding-right: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to Daily Diff workspace</a>
+
+  <div class="gate-bar" role="region" aria-label="Design gate state inspector">
+    <div class="gate-nav">
+      <a class="gate-link" href="./07-placement-report.html">&larr; 07 Placement Report</a>
+      <span class="mono">Frame 13 · /app/reviews/[attemptId]</span>
+      <a class="gate-link" href="./15-results.html">Next: 15 Results &rarr;</a>
+    </div>
+    <div class="gate-states" role="group" aria-label="View states">
+      <span>State:</span>
+      <button type="button" class="state-btn" data-state="active" aria-pressed="true">Active Workspace</button>
+      <button type="button" class="state-btn" data-state="loading" aria-pressed="false">Loading</button>
+      <button type="button" class="state-btn" data-state="autosave" aria-pressed="false">Autosave</button>
+      <button type="button" class="state-btn" data-state="no-files" aria-pressed="false">No Files</button>
+      <button type="button" class="state-btn" data-state="validation" aria-pressed="false">Validation</button>
+      <button type="button" class="state-btn" data-state="submit-error" aria-pressed="false">Submit Error</button>
+      <button type="button" class="state-btn" data-state="pending" aria-pressed="false">Pending Review</button>
+    </div>
+  </div>
+
+  <header class="app-header">
+    <div class="nav-left">
+      <a class="brand" href="./index.html" aria-label="Buildwise home">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect width="28" height="28" rx="6" fill="#181B21" stroke="#343A46"/>
+          <path d="M7 9H15V13H11V19H7V9Z" fill="#F7F7F4"/>
+          <path d="M13 15H21V19H13V15Z" fill="#9B8FFF"/>
+          <rect x="17" y="8" width="4" height="4" rx="1" fill="#22E58B"/>
+        </svg>
+        <span class="brand-name">BUILDWISE</span>
+      </a>
+      <nav class="main-nav" aria-label="Member navigation">
+        <a class="nav-link" href="./05-placement-brief.html">Placement</a>
+        <a class="nav-link" href="./13-daily-diff-workspace.html" aria-current="page">Daily Diff</a>
+        <a class="nav-link" href="./15-results.html">Results</a>
+      </nav>
+    </div>
+    <span class="member-chip">mem_7f3a · TS / Junior</span>
+  </header>
+
+  <div class="workspace-bar">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <h1><span class="mono">dd-002-ts</span> · Synthetic CSV export</h1>
+      <span class="pill pill-ok">v1 · Junior · 20–30 min</span>
+      <span id="status-pill" class="pill pill-neutral mono">status: draft</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <span id="autosave-txt" style="font-size:12.5px;color:var(--bw-ink-600);" role="status" aria-live="polite">Draft saved · 2 findings</span>
+      <button id="save-draft-btn" type="button" class="btn-secondary">Save draft</button>
+      <button id="submit-btn" type="button" class="btn-primary">Submit review</button>
+    </div>
+  </div>
+
+  <main id="main-content" class="workspace-wrap">
+    <div id="top-alert" role="status" aria-live="polite"></div>
+
+    <div id="diff-layout" class="diff-layout">
+      <!-- Column 1: File Navigator -->
+      <aside class="pane" aria-label="Changed files">
+        <div class="pane-head">
+          <span>Changed Files</span>
+          <span class="mono" id="file-count">2 files</span>
+        </div>
+        <ul class="file-list" id="file-list">
+          <li><button type="button" class="file-btn" data-file="src/export.ts" aria-current="true"><span>src/export.ts</span><span class="mono">+14</span></button></li>
+          <li><button type="button" class="file-btn" data-file="src/export.test.ts" aria-current="false"><span>src/export.test.ts</span><span class="mono">+9</span></button></li>
+        </ul>
+      </aside>
+
+      <!-- Column 2: Sanitized Diff Viewer -->
+      <section class="pane" aria-labelledby="diff-head">
+        <div class="pane-head">
+          <span id="diff-head" class="mono">src/export.ts · typescript</span>
+          <span style="color:#A7B0C0;font-weight:400;">Select any line # to populate range</span>
+        </div>
+        <div class="brief-strip">
+          <strong>Illustrative learner brief:</strong> Review this synthetic CSV export pull request. Click a line number to anchor a finding; deterministic scoring matches file, inclusive range, and category.
+        </div>
+        <div id="diff-container">
+          <table class="diff-table" aria-label="Diff lines for src/export.ts">
+            <tbody>
+              <tr><td style="width:48px;background:#FAFAF7;"><button type="button" class="ln-btn" data-line="8">8</button></td><td class="sig">&nbsp;</td><td class="code">export function buildCsvRow(cols: string[]): string {</td></tr>
+              <tr class="row-del"><td style="background:#FAFAF7;"><button type="button" class="ln-btn" data-line="9">9</button></td><td class="sig"><span class="sr-only">Removed </span>-</td><td class="code">  return cols.map(escapeCell).join(',');</td></tr>
+              <tr class="row-add row-selected"><td style="background:#FAFAF7;"><button type="button" class="ln-btn" data-line="9">9</button></td><td class="sig"><span class="sr-only">Added </span>+</td><td class="code">  return cols.map(c =&gt; `"${c.replace(/"/g, '""')}"`).join(',');</td></tr>
+              <tr class="row-add"><td style="background:#FAFAF7;"><button type="button" class="ln-btn" data-line="10">10</button></td><td class="sig"><span class="sr-only">Added </span>+</td><td class="code">}</td></tr>
+              <tr class="row-add"><td style="background:#FAFAF7;"><button type="button" class="ln-btn" data-line="11">11</button></td><td class="sig"><span class="sr-only">Added </span>+</td><td class="code">export async function streamExport(tenantId: string, res: Response) {</td></tr>
+              <tr class="row-add"><td style="background:#FAFAF7;"><button type="button" class="ln-btn" data-line="12">12</button></td><td class="sig"><span class="sr-only">Added </span>+</td><td class="code">  const rows = await db.query(`SELECT * FROM invoices WHERE tenant_id = '${tenantId}'`);</td></tr>
+              <tr class="row-add"><td style="background:#FAFAF7;"><button type="button" class="ln-btn" data-line="13">13</button></td><td class="sig"><span class="sr-only">Added </span>+</td><td class="code">  res.setHeader('Content-Type', 'text/csv');</td></tr>
+              <tr class="row-add"><td style="background:#FAFAF7;"><button type="button" class="ln-btn" data-line="14">14</button></td><td class="sig"><span class="sr-only">Added </span>+</td><td class="code">  res.send(rows.map(r =&gt; buildCsvRow(Object.values(r))).join('\n'));</td></tr>
+              <tr><td style="background:#FAFAF7;"><button type="button" class="ln-btn" data-line="15">15</button></td><td class="sig">&nbsp;</td><td class="code">}</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div id="no-files-box" class="empty-box" hidden>
+          No files were returned in this <code class="mono">LearnerContentDto</code> projection. Contact pilot support with trace ID if this persists.
+        </div>
+      </section>
+
+      <!-- Column 3: Finding Builder + Draft List -->
+      <section class="pane" aria-labelledby="builder-head">
+        <div class="pane-head">
+          <span id="builder-head">Finding Builder</span>
+          <span class="mono" style="color:#A7B0C0;" id="count-cap">2 / 200</span>
+        </div>
+        <div class="pane-body">
+          <form id="finding-form" novalidate>
+            <div class="field">
+              <label for="b-file">File path</label>
+              <input id="b-file" type="text" value="src/export.ts" readonly>
+            </div>
+            <div class="row-2 field">
+              <div>
+                <label for="b-from">From line</label>
+                <input id="b-from" type="number" min="1" value="9">
+              </div>
+              <div>
+                <label for="b-to">To line</label>
+                <input id="b-to" type="number" min="1" value="9">
+              </div>
+            </div>
+            <div id="b-range-err" class="field-error" role="alert" hidden></div>
+
+            <div class="field">
+              <label for="b-cat">Mistake category</label>
+              <select id="b-cat">
+                <option value="">Select category…</option>
+                <option value="security" selected>security</option>
+                <option value="data">data</option>
+                <option value="design">design</option>
+                <option value="testing">testing</option>
+                <option value="debugging">debugging</option>
+                <option value="performance">performance</option>
+                <option value="tooling">tooling</option>
+                <option value="communication">communication</option>
+              </select>
+              <div id="b-cat-err" class="field-error" role="alert" hidden></div>
+            </div>
+
+            <div class="field">
+              <label for="b-exp">Explanation (what, why, and suggested fix · max 4,000)</label>
+              <textarea id="b-exp" rows="3">Cells starting with =, +, -, or @ are not neutralized against CSV formula injection.</textarea>
+              <div id="b-exp-err" class="field-error" role="alert" hidden></div>
+            </div>
+
+            <button id="add-finding-btn" type="submit" class="btn-secondary" style="width:100%;margin-bottom:14px;">+ Add finding to draft</button>
+          </form>
+
+          <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--bw-ink-600);margin-bottom:8px;">Drafted Findings</div>
+          <div id="draft-list">
+            <article class="finding-item">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
+                <span class="mono" style="font-size:12px;font-weight:700;">src/export.ts · L12</span>
+                <span class="pill pill-neutral">security</span>
+              </div>
+              <div style="font-size:13px;color:var(--bw-ink-600);">Raw string interpolation of tenantId into SQL query creates injection risk; use parameterized binding.</div>
+            </article>
+            <article class="finding-item">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
+                <span class="mono" style="font-size:12px;font-weight:700;">src/export.ts · L14</span>
+                <span class="pill pill-neutral">performance</span>
+              </div>
+              <div style="font-size:13px;color:var(--bw-ink-600);">Loads entire invoice result set into memory before sending instead of streaming batches.</div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section id="loading-skeleton" class="pane" style="padding:24px;" hidden aria-label="Loading Daily Diff workspace">
+      <div class="skel" style="width:32%;height:20px;"></div>
+      <div class="skel" style="width:100%;height:260px;"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const alertEl = document.getElementById('top-alert');
+      const layoutEl = document.getElementById('diff-layout');
+      const skelEl = document.getElementById('loading-skeleton');
+      const diffContainer = document.getElementById('diff-container');
+      const noFilesBox = document.getElementById('no-files-box');
+      const statusPill = document.getElementById('status-pill');
+      const autosaveTxt = document.getElementById('autosave-txt');
+      const bFile = document.getElementById('b-file');
+      const bFrom = document.getElementById('b-from');
+      const bTo = document.getElementById('b-to');
+      const bCat = document.getElementById('b-cat');
+      const bExp = document.getElementById('b-exp');
+      const rangeErr = document.getElementById('b-range-err');
+      const catErr = document.getElementById('b-cat-err');
+      const expErr = document.getElementById('b-exp-err');
+      const submitBtn = document.getElementById('submit-btn');
+      const saveBtn = document.getElementById('save-draft-btn');
+      const addBtn = document.getElementById('add-finding-btn');
+      const buttons = document.querySelectorAll('.state-btn');
+
+      document.querySelectorAll('.ln-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.diff-table tr').forEach(tr => tr.classList.remove('row-selected'));
+          btn.closest('tr').classList.add('row-selected');
+          bFrom.value = btn.dataset.line;
+          bTo.value = btn.dataset.line;
+        });
+      });
+
+      document.querySelectorAll('.file-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.file-btn').forEach(b => b.setAttribute('aria-current', String(b === btn)));
+          bFile.value = btn.dataset.file;
+          document.getElementById('diff-head').textContent = btn.dataset.file + ' · typescript';
+        });
+      });
+
+      function setLocked(locked) {
+        [bFrom, bTo, bCat, bExp, addBtn, saveBtn, submitBtn].forEach(el => { el.disabled = locked; });
+      }
+
+      function setState(state) {
+        buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.state === state)));
+        alertEl.innerHTML = '';
+        layoutEl.hidden = false;
+        skelEl.hidden = true;
+        diffContainer.hidden = false;
+        noFilesBox.hidden = true;
+        statusPill.textContent = 'status: draft';
+        statusPill.className = 'pill pill-neutral mono';
+        autosaveTxt.textContent = 'Draft saved · 2 findings';
+        [bFrom, bTo, bExp].forEach(el => el.setAttribute('aria-invalid', 'false'));
+        rangeErr.hidden = true; catErr.hidden = true; expErr.hidden = true;
+        bFrom.value = 9; bTo.value = 9; bCat.value = 'security';
+        setLocked(false);
+
+        if (state === 'loading') {
+          layoutEl.hidden = true;
+          skelEl.hidden = false;
+          setLocked(true);
+          alertEl.innerHTML = '<div class="alert alert-lavender">Loading pinned attempt via <code class="mono">GET /api/v1/attempts/att_3c18</code>&hellip;</div>';
+        } else if (state === 'autosave') {
+          autosaveTxt.textContent = 'Synced via PUT /draft · Idempotency-Key ok';
+          alertEl.innerHTML = '<div class="alert alert-ok"><strong>Draft synced:</strong> Saved 2 findings to server (<code class="mono">PUT /api/v1/attempts/att_3c18/draft</code>).</div>';
+        } else if (state === 'no-files') {
+          diffContainer.hidden = true;
+          noFilesBox.hidden = false;
+          document.getElementById('file-count').textContent = '0 files';
+          submitBtn.disabled = true;
+        } else if (state === 'validation') {
+          bFrom.value = 14; bTo.value = 10; bCat.value = ''; bExp.value = '';
+          bFrom.setAttribute('aria-invalid', 'true'); bTo.setAttribute('aria-invalid', 'true');
+          bExp.setAttribute('aria-invalid', 'true');
+          rangeErr.hidden = false; rangeErr.textContent = 'fromLine (14) cannot exceed toLine (10).';
+          catErr.hidden = false; catErr.textContent = 'Choose one of the 8 mistake categories.';
+          expErr.hidden = false; expErr.textContent = 'Explanation is required (1–4,000 characters).';
+        } else if (state === 'submit-error') {
+          alertEl.innerHTML = '<div class="alert alert-danger" role="alert"><strong>Submit failed (<span class="mono">503 scoring_unavailable</span>):</strong> Submission was not finalized; your draft remains editable. <span class="mono">traceId: tr_7b90c312</span></div>';
+        } else if (state === 'pending') {
+          setLocked(true);
+          statusPill.textContent = 'status: review_pending';
+          statusPill.className = 'pill pill-lavender mono';
+          autosaveTxt.textContent = 'Submitted · immutable';
+          alertEl.innerHTML = '<div class="alert alert-lavender"><strong>Submitted (<span class="mono">review_pending</span>):</strong> Deterministic catch/miss ran on submit; explanation quality awaits human review. <a href="./15-results.html" style="font-weight:700;margin-left:6px;">Open Results View &rarr;</a></div>';
+        }
+      }
+
+      buttons.forEach(btn => btn.addEventListener('click', () => setState(btn.dataset.state)));
+      document.getElementById('finding-form').addEventListener('submit', e => {
+        e.preventDefault();
+        if (Number(bFrom.value) > Number(bTo.value) || !bCat.value || !bExp.value.trim()) {
+          setState('validation');
+          return;
+        }
+        setState('autosave');
+      });
+      saveBtn.addEventListener('click', () => setState('autosave'));
+      submitBtn.addEventListener('click', () => setState('pending'));
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Buildwise — Frame 16: Eight-Category Mistake Map (/app/mistakes)</title>
+  <style>
+    :root {
+      --bw-ink-950: #111317;
+      --bw-ink-900: #181B21;
+      --bw-ink-800: #232832;
+      --bw-ink-700: #343A46;
+      --bw-ink-600: #4B5260;
+      --bw-ink-500: #5B6270;
+      --bw-surface-canvas: #F7F7F4;
+      --bw-surface-card: #FFFFFF;
+      --bw-surface-subtle: #EFEEE9;
+      --bw-border-subtle: #DCDCD6;
+      --bw-electric: #22E58B;
+      --bw-electric-hover: #1AD17C;
+      --bw-electric-ink: #0A1610;
+      --bw-electric-tint: #E6FAF0;
+      --bw-electric-text: #085C35;
+      --bw-electric-border: #9CE8C3;
+      --bw-lavender-tint: #F0EEFA;
+      --bw-lavender-text: #473A9E;
+      --bw-lavender-border: #D3CBF3;
+      --bw-danger-tint: #FEF2F2;
+      --bw-danger-text: #A61B1B;
+      --bw-danger-border: #FACAC6;
+      --bw-warn-tint: #FFF7ED;
+      --bw-warn-text: #8F4207;
+      --bw-warn-border: #FAD4A6;
+      --bw-font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --bw-font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Consolas, monospace;
+      --bw-radius-sm: 6px;
+      --bw-radius-md: 10px;
+      --bw-radius-lg: 14px;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    body {
+      margin: 0; background: var(--bw-surface-canvas); color: var(--bw-ink-950);
+      font-family: var(--bw-font-sans); font-size: 15px; line-height: 1.55;
+    }
+    :focus-visible { outline: 2px solid var(--bw-electric); outline-offset: 2px; }
+    .skip-link {
+      position: absolute; left: -9999px; top: 8px; background: var(--bw-electric); color: var(--bw-electric-ink);
+      padding: 8px 14px; border-radius: var(--bw-radius-sm); font-weight: 600; z-index: 100;
+    }
+    .skip-link:focus { left: 16px; }
+    .gate-bar {
+      background: #0B0D10; color: #D1D5DB; border-bottom: 1px solid #252A34;
+      padding: 8px 24px; display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; flex-wrap: wrap; font-size: 12px;
+    }
+    .gate-nav, .gate-states { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .gate-link {
+      color: #E5E7EB; text-decoration: none; padding: 4px 8px; border-radius: 4px;
+      border: 1px solid #343A46; font-family: var(--bw-font-mono); font-size: 11px;
+    }
+    .gate-link:hover { border-color: var(--bw-electric); color: #FFFFFF; }
+    .state-btn {
+      background: #181B21; color: #D1D5DB; border: 1px solid #343A46; border-radius: 5px;
+      padding: 5px 10px; font-size: 12px; font-weight: 500; cursor: pointer; min-height: 30px;
+    }
+    .state-btn[aria-pressed="true"] {
+      background: var(--bw-electric); color: var(--bw-electric-ink); border-color: var(--bw-electric); font-weight: 700;
+    }
+    .app-header {
+      background: var(--bw-ink-950); color: #FFFFFF; border-bottom: 1px solid var(--bw-ink-800);
+      padding: 0 24px; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .nav-left { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #FFFFFF; }
+    .brand-name { font-weight: 700; letter-spacing: 0.05em; font-size: 14px; }
+    .main-nav { display: flex; align-items: center; gap: 2px; flex-wrap: wrap; }
+    .nav-link {
+      color: #C4C9D4; text-decoration: none; font-size: 13px; font-weight: 500;
+      padding: 16px 10px; border-bottom: 2px solid transparent; white-space: nowrap;
+    }
+    .nav-link[aria-current="page"] { color: #FFFFFF; font-weight: 600; border-bottom-color: var(--bw-electric); }
+    .member-chip {
+      background: var(--bw-ink-900); border: 1px solid var(--bw-ink-700); color: #E5E7EB;
+      padding: 5px 10px; border-radius: 999px; font-family: var(--bw-font-mono); font-size: 12px;
+    }
+    .container { max-width: 1240px; margin: 0 auto; padding: 28px 24px 64px; }
+    .mono { font-family: var(--bw-font-mono); font-variant-numeric: tabular-nums; }
+    h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: -0.02em; }
+    h2 { margin: 0 0 12px; font-size: 17px; }
+    .pill {
+      display: inline-flex; align-items: center; font-size: 12px; font-weight: 600;
+      padding: 3px 9px; border-radius: 999px; border: 1px solid transparent; font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .pill-ok { background: var(--bw-electric-tint); border-color: var(--bw-electric-border); color: var(--bw-electric-text); }
+    .pill-lavender { background: var(--bw-lavender-tint); border-color: var(--bw-lavender-border); color: var(--bw-lavender-text); }
+    .pill-warn { background: var(--bw-warn-tint); border-color: var(--bw-warn-border); color: var(--bw-warn-text); }
+    .pill-neutral { background: var(--bw-surface-subtle); border-color: var(--bw-border-subtle); color: var(--bw-ink-600); }
+    .alert {
+      display: flex; gap: 10px; align-items: flex-start; padding: 12px 16px; border-radius: var(--bw-radius-md);
+      border: 1px solid transparent; font-size: 13.5px; margin-bottom: 18px;
+    }
+    .alert-ok { background: var(--bw-electric-tint); border-color: var(--bw-electric-border); color: var(--bw-electric-text); }
+    .alert-lavender { background: var(--bw-lavender-tint); border-color: var(--bw-lavender-border); color: var(--bw-lavender-text); }
+    .alert-warn { background: var(--bw-warn-tint); border-color: var(--bw-warn-border); color: var(--bw-warn-text); }
+    .alert-danger { background: var(--bw-danger-tint); border-color: var(--bw-danger-border); color: var(--bw-danger-text); }
+    .cat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 22px; }
+    .cat-card {
+      background: var(--bw-surface-card); border: 1px solid var(--bw-border-subtle);
+      border-radius: var(--bw-radius-md); padding: 14px;
+    }
+    .cat-bar-bg { height: 6px; border-radius: 999px; background: var(--bw-surface-subtle); margin: 8px 0; overflow: hidden; }
+    .cat-bar-fill { height: 100%; background: var(--bw-lavender-text); border-radius: 999px; }
+    .split-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; align-items: start; }
+    .card {
+      background: var(--bw-surface-card); border: 1px solid var(--bw-border-subtle);
+      border-radius: var(--bw-radius-lg); padding: 20px;
+    }
+    .refl-item {
+      background: var(--bw-surface-canvas); border: 1px solid var(--bw-border-subtle);
+      border-radius: var(--bw-radius-md); padding: 12px 14px; margin-bottom: 10px;
+    }
+    .field { margin-bottom: 12px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+    select, textarea, input {
+      width: 100%; padding: 8px 10px; font-family: var(--bw-font-sans); font-size: 13.5px;
+      border: 1px solid #BDBDB5; border-radius: var(--bw-radius-sm); background: #FFFFFF; color: var(--bw-ink-950);
+    }
+    select[aria-invalid="true"], textarea[aria-invalid="true"], input[aria-invalid="true"] {
+      border-color: var(--bw-danger-text); background: #FFFBFB;
+    }
+    .field-error { color: var(--bw-danger-text); font-size: 12.5px; font-weight: 600; margin-top: 4px; }
+    .btn-primary {
+      width: 100%; min-height: 42px; border-radius: var(--bw-radius-sm); background: var(--bw-electric);
+      color: var(--bw-electric-ink); border: 1px solid #16B86C; font-weight: 700; font-size: 13.5px; cursor: pointer;
+    }
+    .empty-box {
+      background: var(--bw-surface-card); border: 1px dashed #BDBDB5; border-radius: var(--bw-radius-lg);
+      padding: 36px 24px; text-align: center;
+    }
+    .skel { height: 14px; border-radius: 5px; background: #EAE9E3; margin-bottom: 12px; }
+    @media (max-width: 1024px) {
+      .cat-grid { grid-template-columns: repeat(2, 1fr); }
+      .split-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .cat-grid { grid-template-columns: 1fr; }
+      .container, .app-header, .gate-bar { padding-left: 16px; padding-right: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to mistake map</a>
+
+  <div class="gate-bar" role="region" aria-label="Design gate state inspector">
+    <div class="gate-nav">
+      <a class="gate-link" href="./15-results.html">&larr; 15 Results</a>
+      <span class="mono">Frame 16 · /app/mistakes</span>
+      <a class="gate-link" href="./17-progress.html">Next: 17 Progress &rarr;</a>
+    </div>
+    <div class="gate-states" role="group" aria-label="View states">
+      <span>State:</span>
+      <button type="button" class="state-btn" data-state="active" aria-pressed="true">Active Map</button>
+      <button type="button" class="state-btn" data-state="loading" aria-pressed="false">Loading</button>
+      <button type="button" class="state-btn" data-state="empty" aria-pressed="false">No Mistakes</button>
+      <button type="button" class="state-btn" data-state="insufficient" aria-pressed="false">Insufficient Data</button>
+      <button type="button" class="state-btn" data-state="validation" aria-pressed="false">Reflection Validation</button>
+      <button type="button" class="state-btn" data-state="error" aria-pressed="false">Error</button>
+    </div>
+  </div>
+
+  <header class="app-header">
+    <div class="nav-left">
+      <a class="brand" href="./index.html" aria-label="Buildwise home">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect width="28" height="28" rx="6" fill="#181B21" stroke="#343A46"/>
+          <path d="M7 9H15V13H11V19H7V9Z" fill="#F7F7F4"/>
+          <path d="M13 15H21V19H13V15Z" fill="#9B8FFF"/>
+          <rect x="17" y="8" width="4" height="4" rx="1" fill="#22E58B"/>
+        </svg>
+        <span class="brand-name">BUILDWISE</span>
+      </a>
+      <nav class="main-nav" aria-label="Member navigation">
+        <a class="nav-link" href="./08-dashboard.html">Dashboard</a>
+        <a class="nav-link" href="./09-seven-pillar-roadmap.html">Roadmap</a>
+        <a class="nav-link" href="./12-exercise-library.html">Exercises</a>
+        <a class="nav-link" href="./13-daily-diff-workspace.html">Daily Diff</a>
+        <a class="nav-link" href="./14-structured-scenario-workspace.html">Scenarios</a>
+        <a class="nav-link" href="./16-mistake-map.html" aria-current="page">Mistakes</a>
+        <a class="nav-link" href="./17-progress.html">Progress</a>
+      </nav>
+    </div>
+    <span class="member-chip">mem_7f3a · TS / Junior</span>
+  </header>
+
+  <main id="main-content" class="container">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:18px;">
+      <div>
+        <h1>Eight-Category Mistake Map</h1>
+        <p style="margin:0;color:var(--bw-ink-600);">Recurring misses from finalized attempts (<span class="mono">GET /api/v1/mistakes</span> · denominator <span class="mono">n = 4</span> attempts).</p>
+      </div>
+      <span class="pill pill-lavender">Fixed 8 Phase-0 Categories</span>
+    </div>
+
+    <div id="top-alert" role="status" aria-live="polite"></div>
+
+    <div id="map-body">
+      <section class="cat-grid" aria-label="Eight mistake categories">
+        <article class="cat-card"><div style="display:flex;justify-content:space-between;"><strong class="mono">security</strong><span class="pill pill-warn">3 misses</span></div><div class="cat-bar-bg"><div class="cat-bar-fill" style="width:75%;"></div></div><div style="font-size:12px;color:var(--bw-ink-600);">3 / 4 attempts · formula/SQL input</div></article>
+        <article class="cat-card"><div style="display:flex;justify-content:space-between;"><strong class="mono">data</strong><span class="pill pill-lavender">2 misses</span></div><div class="cat-bar-bg"><div class="cat-bar-fill" style="width:50%;"></div></div><div style="font-size:12px;color:var(--bw-ink-600);">2 / 4 attempts · idempotency &amp; null</div></article>
+        <article class="cat-card"><div style="display:flex;justify-content:space-between;"><strong class="mono">testing</strong><span class="pill pill-lavender">2 misses</span></div><div class="cat-bar-bg"><div class="cat-bar-fill" style="width:50%;"></div></div><div style="font-size:12px;color:var(--bw-ink-600);">2 / 4 attempts · missing negative assertions</div></article>
+        <article class="cat-card"><div style="display:flex;justify-content:space-between;"><strong class="mono">performance</strong><span class="pill pill-neutral">1 miss</span></div><div class="cat-bar-bg"><div class="cat-bar-fill" style="width:25%;"></div></div><div style="font-size:12px;color:var(--bw-ink-600);">1 / 4 attempts · unbuffered export</div></article>
+        <article class="cat-card"><div style="display:flex;justify-content:space-between;"><strong class="mono">design</strong><span class="pill pill-ok">0 misses</span></div><div class="cat-bar-bg"><div class="cat-bar-fill" style="width:0%;"></div></div><div style="font-size:12px;color:var(--bw-ink-600);">0 / 4 attempts</div></article>
+        <article class="cat-card"><div style="display:flex;justify-content:space-between;"><strong class="mono">debugging</strong><span class="pill pill-ok">0 misses</span></div><div class="cat-bar-bg"><div class="cat-bar-fill" style="width:0%;"></div></div><div style="font-size:12px;color:var(--bw-ink-600);">0 / 4 attempts</div></article>
+        <article class="cat-card"><div style="display:flex;justify-content:space-between;"><strong class="mono">tooling</strong><span class="pill pill-ok">0 misses</span></div><div class="cat-bar-bg"><div class="cat-bar-fill" style="width:0%;"></div></div><div style="font-size:12px;color:var(--bw-ink-600);">0 / 4 attempts</div></article>
+        <article class="cat-card"><div style="display:flex;justify-content:space-between;"><strong class="mono">communication</strong><span class="pill pill-ok">0 misses</span></div><div class="cat-bar-bg"><div class="cat-bar-fill" style="width:0%;"></div></div><div style="font-size:12px;color:var(--bw-ink-600);">0 / 4 attempts</div></article>
+      </section>
+
+      <div class="split-2">
+        <section class="card" aria-labelledby="refl-list-head">
+          <h2 id="refl-list-head">Saved Reflections &amp; Suggested Next Practice</h2>
+          <article class="refl-item">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+              <strong class="mono">dd-002-ts · security</strong>
+              <span class="mono" style="font-size:12px;color:var(--bw-ink-500);">2026-12-24</span>
+            </div>
+            <p style="margin:0 0 6px;font-size:13.5px;color:var(--bw-ink-600);"><strong>Why missed:</strong> Checked SQL parameterization first and stopped scanning CSV serialization helpers.</p>
+            <p style="margin:0;font-size:13.5px;"><strong>Next action:</strong> Always scan export serializers for leading <code class="mono">=</code>, <code class="mono">+</code>, <code class="mono">-</code>, <code class="mono">@</code>.</p>
+          </article>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;background:var(--bw-electric-tint);border:1px solid var(--bw-electric-border);border-radius:var(--bw-radius-md);">
+            <span style="font-size:13.5px;color:var(--bw-electric-text);"><strong>Suggested practice:</strong> <span class="mono">dd-003-dotnet</span> or <span class="mono">mod_cr_boundaries</span></span>
+            <a href="./11-visual-lesson.html" style="font-weight:700;color:var(--bw-electric-text);font-size:13px;">Open Lesson &rarr;</a>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="add-refl-head">
+          <h2 id="add-refl-head">Log Mistake Reflection</h2>
+          <form id="refl-form" novalidate>
+            <div class="field">
+              <label for="r-cat">Missed category</label>
+              <select id="r-cat">
+                <option value="">Select category…</option>
+                <option value="security" selected>security</option>
+                <option value="data">data</option>
+                <option value="design">design</option>
+                <option value="testing">testing</option>
+                <option value="debugging">debugging</option>
+                <option value="performance">performance</option>
+                <option value="tooling">tooling</option>
+                <option value="communication">communication</option>
+              </select>
+              <div id="r-cat-err" class="field-error" role="alert" hidden></div>
+            </div>
+            <div class="field">
+              <label for="r-why">Why it slipped past review</label>
+              <textarea id="r-why" rows="2">Focused only on request validation and missed downstream serializer risk.</textarea>
+              <div id="r-why-err" class="field-error" role="alert" hidden></div>
+            </div>
+            <div class="field">
+              <label for="r-next">Concrete next review rule</label>
+              <input id="r-next" type="text" value="Add a dedicated check for output encoding on every diff.">
+              <div id="r-next-err" class="field-error" role="alert" hidden></div>
+            </div>
+            <button type="submit" class="btn-primary">Save reflection (POST /api/v1/reflections)</button>
+          </form>
+        </section>
+      </div>
+    </div>
+
+    <div id="empty-box" class="empty-box" hidden>
+      <h2>No Mistakes Recorded Yet</h2>
+      <p style="margin:8px 0 0;color:var(--bw-ink-600);">Complete and finalize your first Daily Diff or Scenario attempt to populate your 8-category Mistake Map.</p>
+    </div>
+
+    <section id="loading-skel" class="card" hidden aria-label="Loading mistake map">
+      <div class="skel" style="width:40%;"></div>
+      <div class="skel" style="width:100%;height:160px;"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const buttons = document.querySelectorAll('.state-btn');
+      const alertEl = document.getElementById('top-alert');
+      const bodyEl = document.getElementById('map-body');
+      const emptyEl = document.getElementById('empty-box');
+      const skelEl = document.getElementById('loading-skel');
+      const rCat = document.getElementById('r-cat');
+      const rWhy = document.getElementById('r-why');
+      const rNext = document.getElementById('r-next');
+      const catErr = document.getElementById('r-cat-err');
+      const whyErr = document.getElementById('r-why-err');
+      const nextErr = document.getElementById('r-next-err');
+
+      function setState(state) {
+        buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.state === state)));
+        alertEl.innerHTML = '';
+        bodyEl.hidden = false;
+        emptyEl.hidden = true;
+        skelEl.hidden = true;
+        [rCat, rWhy, rNext].forEach(el => el.setAttribute('aria-invalid', 'false'));
+        catErr.hidden = true; whyErr.hidden = true; nextErr.hidden = true;
+        rCat.value = 'security';
+        rWhy.value = 'Focused only on request validation and missed downstream serializer risk.';
+        rNext.value = 'Add a dedicated check for output encoding on every diff.';
+
+        if (state === 'loading') {
+          bodyEl.hidden = true;
+          skelEl.hidden = false;
+          alertEl.innerHTML = '<div class="alert alert-lavender">Loading mistake patterns via <code class="mono">GET /api/v1/mistakes</code>&hellip;</div>';
+        } else if (state === 'empty') {
+          bodyEl.hidden = true;
+          emptyEl.hidden = false;
+        } else if (state === 'insufficient') {
+          alertEl.innerHTML = '<div class="alert alert-warn"><strong>Insufficient pattern sample (<span class="mono">n = 1</span> finalized attempt):</strong> Category frequencies require at least 3 finalized attempts before ranking recurring blind spots.</div>';
+        } else if (state === 'validation') {
+          rCat.value = ''; rWhy.value = ''; rNext.value = '';
+          [rCat, rWhy, rNext].forEach(el => el.setAttribute('aria-invalid', 'true'));
+          catErr.hidden = false; catErr.textContent = 'Select one of the 8 fixed mistake categories.';
+          whyErr.hidden = false; whyErr.textContent = 'Explain why the issue was missed.';
+          nextErr.hidden = false; nextErr.textContent = 'Enter a specific next review rule.';
+        } else if (state === 'error') {
+          bodyEl.hidden = true;
+          alertEl.innerHTML = '<div class="alert alert-danger" role="alert"><strong>Error (<span class="mono">503 mistakes_unavailable</span>):</strong> Unable to load mistake history. <span class="mono">traceId: tr_552b19</span></div>';
+        }
+      }
+
+      buttons.forEach(b => b.addEventListener('click', () => setState(b.dataset.state)));
+      document.getElementById('refl-form').addEventListener('submit', e => {
+        e.preventDefault();
+        if (!rCat.value || !rWhy.value.trim() || !rNext.value.trim()) {
+          setState('validation');
+          return;
+        }
+        setState('active');
+        alertEl.innerHTML = '<div class="alert alert-ok"><strong>Reflection saved (<span class="mono">201</span>):</strong> Recorded under <code class="mono">' + rCat.value + '</code>.</div>';
+      });
+    })();
+  </script>
+</body>
+</html>

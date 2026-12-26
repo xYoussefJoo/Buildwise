@@ -1,14 +1,9 @@
-# Buildwise Phase 0 backend plan
+ï»¿# Buildwise Round 2 backend plan | 2026-12-26
+Completed. See report-backend.md for verification. Tasks 9â€“12 correspond to vertical slice 3â€“6.
 
-Scope: Phase 0 validation and founding-cohort launch preparation only. No MVP or production app work.
+1. Start with failing result and replay tests. Preserve submit response compatibility, score versioned synthetic content through a private port, store only counts and pending state, and enforce ownership before result access.
+2. Test exact serialized learner fields including nested records, then exercise a static source, fixture and log guard with synthetic negative cases.
+3. Test repository updates, ownership, session expiry/revocation, placement, reflections and immutable submissions on a fresh SQLite file and reopen. Pin cached EF SQLite 10.0.16 with local-only restore. Apply an initial migration at startup. Keep memory implementations for unit tests.
+4. Run failing two-account HTTP scenarios before API wiring, verify the same database after process restart. Review security, standards and task compliance. Run API build, every console suite, Node contracts, PowerShell guard and git diff --check. Record evidence and deviations in both report copies.
 
-1. Verify repository baseline, existing artifacts, privacy guards, and remote availability.
-2. Run parallel workstreams A–E: cohort operations/forms, exercise/workbook QA, exercise-spec hardening, remote release audit, and offline S2 scoring readiness.
-3. Integrate only reviewed disjoint changes; preserve planted defects, private answer keys, and founder-controlled links/approvals.
-4. Run the final local gate: cohort docs, exercise specs, S2 harness, workbook, TypeScript/.NET tests where runnable, privacy guards, diff check, and status.
-5. Record tangible evidence, founder blockers, remote/network blockers, and deferred MVP work.
-
-Scheduling deviation: four agent slots required A–C first, then D and E as slots freed. The lead did not run the workstreams sequentially.
-# Phase 0B Launch Hardening addendum (2026-12-17)
-
-Scope remains validation/cohort launch only; MVP is deferred. Four exclusive workstreams are assigned: privacy guard fail-closed behavior, cohort submission/launch contracts, exercise/S2 validation, and read-only GitHub release readiness. The lead will integrate only reviewed changes, rerun affected regressions plus privacy/tracked-file checks, update `docs/phase-0-readiness.md`, and write the final `report-backend.md`. Because the runtime exposes four total slots, the fourth child will start as soon as one of the first three completes.
+No founder decisions, real content, shared documentation, frontend changes, network restore or commit. Use Round 2 field names and leave qualitative and explanation scores null. Claude Security lacks the requested entry, so apply local ECC security-review guidance.

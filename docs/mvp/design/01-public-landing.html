@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Buildwise — Frame 01: Public Landing (/)</title>
+  <style>
+    :root {
+      --bw-ink-950: #111317;
+      --bw-ink-900: #181B21;
+      --bw-ink-800: #232832;
+      --bw-ink-700: #343A46;
+      --bw-ink-600: #4B5260;
+      --bw-ink-500: #5B6270;
+      --bw-surface-canvas: #F7F7F4;
+      --bw-surface-card: #FFFFFF;
+      --bw-surface-subtle: #EFEEE9;
+      --bw-border-subtle: #DCDCD6;
+      --bw-electric: #22E58B;
+      --bw-electric-hover: #1AD17C;
+      --bw-electric-ink: #0A1610;
+      --bw-electric-tint: #E6FAF0;
+      --bw-electric-text: #085C35;
+      --bw-electric-border: #9CE8C3;
+      --bw-lavender-tint: #F0EEFA;
+      --bw-lavender-text: #473A9E;
+      --bw-lavender-border: #D3CBF3;
+      --bw-danger-tint: #FEF2F2;
+      --bw-danger-text: #A61B1B;
+      --bw-danger-border: #FACAC6;
+      --bw-warn-tint: #FFF7ED;
+      --bw-warn-text: #8F4207;
+      --bw-warn-border: #FAD4A6;
+      --bw-font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --bw-font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Consolas, monospace;
+      --bw-radius-sm: 6px;
+      --bw-radius-md: 10px;
+      --bw-radius-lg: 14px;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    body {
+      margin: 0; background: var(--bw-surface-canvas); color: var(--bw-ink-950);
+      font-family: var(--bw-font-sans); font-size: 15px; line-height: 1.55;
+      min-height: 100vh; display: flex; flex-direction: column;
+    }
+    :focus-visible { outline: 2px solid var(--bw-electric); outline-offset: 2px; }
+    .skip-link {
+      position: absolute; left: -9999px; top: 8px; background: var(--bw-electric); color: var(--bw-electric-ink);
+      padding: 8px 14px; border-radius: var(--bw-radius-sm); font-weight: 600; z-index: 100;
+    }
+    .skip-link:focus { left: 16px; }
+    .gate-bar {
+      background: #0B0D10; color: #D1D5DB; border-bottom: 1px solid #252A34;
+      padding: 8px 24px; display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; flex-wrap: wrap; font-size: 12px;
+    }
+    .gate-nav, .gate-states { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .gate-link {
+      color: #E5E7EB; text-decoration: none; padding: 4px 8px; border-radius: 4px;
+      border: 1px solid #343A46; font-family: var(--bw-font-mono); font-size: 11px;
+    }
+    .gate-link:hover { border-color: var(--bw-electric); color: #FFFFFF; }
+    .state-btn {
+      background: #181B21; color: #D1D5DB; border: 1px solid #343A46; border-radius: 5px;
+      padding: 5px 10px; font-size: 12px; font-weight: 500; cursor: pointer; min-height: 30px;
+      transition-property: background-color, border-color, color; transition-duration: 140ms;
+    }
+    .state-btn:hover { border-color: #6B7280; color: #FFFFFF; }
+    .state-btn[aria-pressed="true"] {
+      background: var(--bw-electric); color: var(--bw-electric-ink); border-color: var(--bw-electric); font-weight: 700;
+    }
+    .app-header {
+      background: var(--bw-ink-950); color: #FFFFFF; border-bottom: 1px solid var(--bw-ink-800);
+      padding: 0 32px; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .nav-left { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #FFFFFF; }
+    .brand-name { font-weight: 700; letter-spacing: 0.05em; font-size: 14px; }
+    .main-nav { display: flex; align-items: center; gap: 4px; }
+    .nav-link {
+      color: #C4C9D4; text-decoration: none; font-size: 13.5px; font-weight: 500;
+      padding: 16px 12px; border-bottom: 2px solid transparent;
+    }
+    .nav-link[aria-current="page"] { color: #FFFFFF; font-weight: 600; border-bottom-color: var(--bw-electric); }
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600;
+      padding: 4px 10px; border-radius: 999px; border: 1px solid transparent; font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .pill-dark { background: var(--bw-ink-900); border-color: var(--bw-ink-700); color: #D1D5DB; }
+    .pill-ok { background: var(--bw-electric-tint); border-color: var(--bw-electric-border); color: var(--bw-electric-text); }
+    .pill-lavender { background: var(--bw-lavender-tint); border-color: var(--bw-lavender-border); color: var(--bw-lavender-text); }
+    .btn-header {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 14px;
+      border-radius: var(--bw-radius-sm); background: var(--bw-electric); color: var(--bw-electric-ink);
+      border: 1px solid #16B86C; font-weight: 700; font-size: 13px; text-decoration: none;
+    }
+    .container { max-width: 1240px; width: 100%; margin: 0 auto; padding: 36px 32px 64px; flex: 1; }
+    .hero-grid { display: grid; grid-template-columns: 1.05fr 1.15fr; gap: 28px; align-items: start; margin-bottom: 36px; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.05em; color: var(--bw-lavender-text);
+      background: var(--bw-lavender-tint); border: 1px solid var(--bw-lavender-border);
+      padding: 4px 10px; border-radius: 999px; margin-bottom: 14px;
+    }
+    h1 { margin: 0 0 14px; font-size: 36px; line-height: 1.14; letter-spacing: -0.025em; text-wrap: balance; }
+    .lead { font-size: 16.5px; color: var(--bw-ink-600); margin: 0 0 22px; text-wrap: pretty; }
+    h2 { margin: 0 0 12px; font-size: 19px; letter-spacing: -0.015em; }
+    .card {
+      background: var(--bw-surface-card); border: 1px solid var(--bw-border-subtle);
+      border-radius: var(--bw-radius-lg); padding: 24px;
+    }
+    .preview-shell {
+      background: var(--bw-surface-card); border: 1px solid var(--bw-border-subtle);
+      border-radius: var(--bw-radius-lg); overflow: hidden;
+      box-shadow: 0 10px 26px rgba(17, 19, 23, 0.05);
+    }
+    .preview-head {
+      background: var(--bw-ink-950); color: #F3F4F6; padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      font-size: 12.5px; font-weight: 600;
+    }
+    .mono { font-family: var(--bw-font-mono); font-variant-numeric: tabular-nums; }
+    .diff-table { width: 100%; border-collapse: collapse; font-family: var(--bw-font-mono); font-size: 12.5px; }
+    .diff-table td { padding: 4px 10px; border-bottom: 1px solid #F1F1EC; vertical-align: top; }
+    .ln { width: 40px; text-align: right; color: var(--bw-ink-500); background: #FAFAF7; user-select: none; }
+    .sig { width: 22px; text-align: center; font-weight: 700; }
+    .row-add { background: #EBFBF2; }
+    .row-add .sig { color: var(--bw-electric-text); }
+    .row-del { background: #FEF2F2; }
+    .row-del .sig { color: var(--bw-danger-text); }
+    .code { white-space: pre-wrap; word-break: break-word; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+    .preview-foot {
+      background: var(--bw-surface-canvas); border-top: 1px solid var(--bw-border-subtle);
+      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      font-size: 13px; color: var(--bw-ink-600);
+    }
+    .alert {
+      display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: var(--bw-radius-md);
+      border: 1px solid transparent; font-size: 13.5px; margin-bottom: 16px;
+    }
+    .alert-danger { background: var(--bw-danger-tint); border-color: var(--bw-danger-border); color: var(--bw-danger-text); }
+    .alert-warn { background: var(--bw-warn-tint); border-color: var(--bw-warn-border); color: var(--bw-warn-text); }
+    .alert-ok { background: var(--bw-electric-tint); border-color: var(--bw-electric-border); color: var(--bw-electric-text); }
+    .alert-lavender { background: var(--bw-lavender-tint); border-color: var(--bw-lavender-border); color: var(--bw-lavender-text); }
+    .invite-box {
+      background: var(--bw-surface-card); border: 1px solid var(--bw-border-subtle);
+      border-radius: var(--bw-radius-lg); padding: 20px; margin-bottom: 16px;
+    }
+    .invite-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: start; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    input {
+      width: 100%; min-height: 44px; padding: 10px 12px; font-family: var(--bw-font-sans); font-size: 14.5px;
+      border: 1px solid #BDBDB5; border-radius: var(--bw-radius-sm); background: #FFFFFF; color: var(--bw-ink-950);
+    }
+    input[aria-invalid="true"] { border-color: var(--bw-danger-text); background: #FFFBFB; }
+    .field-error { color: var(--bw-danger-text); font-size: 12.5px; font-weight: 600; margin-top: 6px; }
+    .btn-primary {
+      min-height: 44px; padding: 0 20px; border-radius: var(--bw-radius-sm); background: var(--bw-electric);
+      color: var(--bw-electric-ink); border: 1px solid #16B86C; font-weight: 700; font-size: 14px; cursor: pointer;
+      transition-property: background-color, transform; transition-duration: 140ms;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--bw-electric-hover); }
+    .btn-primary:active:not(:disabled) { transform: scale(0.98); }
+    .btn-primary:disabled { background: #D6F5E5; border-color: #B4E6CD; color: #2D5A43; cursor: not-allowed; }
+    .btn-secondary {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px;
+      border-radius: var(--bw-radius-sm); background: var(--bw-surface-subtle); color: var(--bw-ink-950);
+      border: 1px solid var(--bw-border-subtle); font-weight: 600; font-size: 14px; text-decoration: none;
+    }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px; }
+    .pillar-mini {
+      background: var(--bw-surface-card); border: 1px solid var(--bw-border-subtle);
+      border-radius: var(--bw-radius-md); padding: 18px;
+    }
+    .skel { height: 14px; border-radius: 5px; background: #EAE9E3; margin-bottom: 12px; }
+    .empty-box {
+      padding: 28px 20px; text-align: center; color: var(--bw-ink-600);
+      background: var(--bw-surface-canvas); margin: 16px; border-radius: var(--bw-radius-md); border: 1px dashed #BDBDB5;
+    }
+    .site-footer {
+      border-top: 1px solid var(--bw-border-subtle); background: var(--bw-surface-card);
+      padding: 18px 32px; font-size: 13px; color: var(--bw-ink-600);
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    }
+    @media (max-width: 980px) {
+      .hero-grid, .grid-3, .invite-row { grid-template-columns: 1fr; }
+      .container { padding: 24px 16px 48px; }
+      .app-header, .gate-bar, .site-footer { padding-left: 16px; padding-right: 16px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to landing content</a>
+
+  <div class="gate-bar" role="region" aria-label="Design gate state inspector">
+    <div class="gate-nav">
+      <a class="gate-link" href="./index.html">&larr; 18-View Index</a>
+      <span class="mono">Frame 01 · /</span>
+      <a class="gate-link" href="./02-public-curriculum.html">Next: 02 Curriculum &rarr;</a>
+    </div>
+    <div class="gate-states" role="group" aria-label="View states">
+      <span>State:</span>
+      <button type="button" class="state-btn" data-state="ready" aria-pressed="true">Ready Preview</button>
+      <button type="button" class="state-btn" data-state="loading" aria-pressed="false">Loading Preview</button>
+      <button type="button" class="state-btn" data-state="unavailable" aria-pressed="false">Unavailable Preview</button>
+      <button type="button" class="state-btn" data-state="error" aria-pressed="false">Error</button>
+      <button type="button" class="state-btn" data-state="validation" aria-pressed="false">Invite CTA Validation</button>
+    </div>
+  </div>
+
+  <header class="app-header">
+    <div class="nav-left">
+      <a class="brand" href="./index.html" aria-label="Buildwise home">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect width="28" height="28" rx="6" fill="#181B21" stroke="#343A46"/>
+          <path d="M7 9H15V13H11V19H7V9Z" fill="#F7F7F4"/>
+          <path d="M13 15H21V19H13V15Z" fill="#9B8FFF"/>
+          <rect x="17" y="8" width="4" height="4" rx="1" fill="#22E58B"/>
+        </svg>
+        <span class="brand-name">BUILDWISE</span>
+      </a>
+      <nav class="main-nav" aria-label="Public navigation">
+        <a class="nav-link" href="./01-public-landing.html" aria-current="page">Overview</a>
+        <a class="nav-link" href="./02-public-curriculum.html">Curriculum</a>
+      </nav>
+    </div>
+    <div class="header-actions">
+      <span class="pill pill-dark">Private Invite-Only Pilot</span>
+      <a class="btn-header" href="./03-sign-in.html">Invite Sign-In</a>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <div id="top-alert" role="status" aria-live="polite"></div>
+
+    <section class="hero-grid" aria-labelledby="hero-title">
+      <div>
+        <span class="eyebrow">Engineering Judgment Practice · TS &amp; .NET</span>
+        <h1 id="hero-title">Review realistic code, defend trade-offs, and verify AI-assisted changes.</h1>
+        <p class="lead">Buildwise is a structured practice workbench for Junior and Mid software engineers. Instead of passive tutorials, you catch defects in synthetic pull requests, write architecture decisions, and investigate production-like failures with deterministic checks and human review.</p>
+
+        <div class="invite-box">
+          <form id="invite-form" novalidate>
+            <label for="invite-email">Request a pilot sign-in link (existing invitees only)</label>
+            <div class="invite-row">
+              <div>
+                <input id="invite-email" type="email" autocomplete="email" placeholder="engineer@example.test" aria-describedby="invite-hint invite-err">
+                <div id="invite-hint" style="font-size:12px;color:var(--bw-ink-600);margin-top:6px;">
+                  Calls <code class="mono">POST /api/v1/auth/request-link</code>. Public self-signup is not open during the private pilot.
+                </div>
+                <div id="invite-err" class="field-error" role="alert" hidden></div>
+              </div>
+              <button id="invite-btn" type="submit" class="btn-primary">Request Invite Link</button>
+            </div>
+          </form>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <a class="btn-secondary" href="./02-public-curriculum.html">Explore 7-Pillar Curriculum</a>
+          <span style="font-size:13px;color:var(--bw-ink-600);">No public credentials, certificates, or paid enrollment on this pilot site.</span>
+        </div>
+      </div>
+
+      <section class="preview-shell" aria-labelledby="preview-title">
+        <div class="preview-head">
+          <span id="preview-title" class="mono">pr-prev-01 · Safe Read-Only Diff Preview</span>
+          <span class="pill pill-lavender">No Key Revealed</span>
+        </div>
+
+        <div id="preview-ready">
+          <div style="padding:12px 16px;background:var(--bw-surface-canvas);border-bottom:1px solid var(--bw-border-subtle);font-size:13px;color:var(--bw-ink-600);">
+            <strong>Synthetic snippet (<code class="mono">src/rateLimit.ts</code>):</strong> Spot the boundary &amp; concurrency defect before reading any solution.
+          </div>
+          <table class="diff-table" aria-label="Synthetic rate-limit preview diff">
+            <tbody>
+              <tr><td class="ln">14</td><td class="sig">&nbsp;</td><td class="code">export async function checkLimit(actorId: string) {</td></tr>
+              <tr class="row-del"><td class="ln">15</td><td class="sig"><span class="sr-only">Removed </span>-</td><td class="code">  const hits = await store.incr(`rl:${actorId}`);</td></tr>
+              <tr class="row-add"><td class="ln">15</td><td class="sig"><span class="sr-only">Added </span>+</td><td class="code">  const current = Number(await store.get(`rl:${actorId}`) ?? 0);</td></tr>
+              <tr class="row-add"><td class="ln">16</td><td class="sig"><span class="sr-only">Added </span>+</td><td class="code">  if (current &gt;= 20) return { allowed: false };</td></tr>
+              <tr class="row-add"><td class="ln">17</td><td class="sig"><span class="sr-only">Added </span>+</td><td class="code">  await store.set(`rl:${actorId}`, current + 1, { ttlSeconds: 60 });</td></tr>
+              <tr><td class="ln">18</td><td class="sig">&nbsp;</td><td class="code">  return { allowed: true };</td></tr>
+              <tr><td class="ln">19</td><td class="sig">&nbsp;</td><td class="code">}</td></tr>
+            </tbody>
+          </table>
+          <div class="preview-foot">
+            <span>Categories practiced: <strong class="mono">data</strong>, <strong class="mono">performance</strong>, <strong class="mono">testing</strong></span>
+            <span class="pill pill-ok">Deterministic + Human Review</span>
+          </div>
+        </div>
+
+        <div id="preview-loading" style="padding:20px;" hidden aria-label="Loading preview">
+          <div class="skel" style="width:45%;"></div>
+          <div class="skel" style="width:100%;height:130px;"></div>
+        </div>
+
+        <div id="preview-unavailable" class="empty-box" hidden>
+          <strong>Preview temporarily unavailable</strong>
+          <p style="margin:6px 0 0;font-size:13.5px;">The sanitized public preview projection is currently offline. Use the curriculum catalogue or sign in with your invite link.</p>
+        </div>
+      </section>
+    </section>
+
+    <section aria-labelledby="pillars-overview">
+      <h2 id="pillars-overview">How the Private Pilot Works</h2>
+      <div class="grid-3">
+        <article class="pillar-mini">
+          <div style="font-size:12px;font-weight:700;color:var(--bw-electric-text);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px;">01 · Unseen Baseline</div>
+          <h3 style="margin:0 0 6px;font-size:16px;">Fresh A/B Placement</h3>
+          <p style="margin:0;font-size:13.5px;color:var(--bw-ink-600);">Starts with an unseen review &amp; short design prompt. Deterministic catch counts are kept strictly separate from human design review.</p>
+        </article>
+        <article class="pillar-mini">
+          <div style="font-size:12px;font-weight:700;color:var(--bw-lavender-text);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px;">02 · Daily Practice</div>
+          <h3 style="margin:0 0 6px;font-size:16px;">Diffs &amp; Scenarios</h3>
+          <p style="margin:0;font-size:13.5px;color:var(--bw-ink-600);">Line-anchored PR reviews and structured data, ADR, incident, and agent-verification tasks in TypeScript/Node and C#/.NET.</p>
+        </article>
+        <article class="pillar-mini">
+          <div style="font-size:12px;font-weight:700;color:var(--bw-ink-700);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px;">03 · Reflection Loop</div>
+          <h3 style="margin:0 0 6px;font-size:16px;">8-Category Mistake Map</h3>
+          <p style="margin:0;font-size:13.5px;color:var(--bw-ink-600);">Track recurring misses across security, data, design, testing, debugging, performance, tooling, and communication without fake composite scores.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>Buildwise Private Pilot · Active tracks: TypeScript/Node &amp; C#/.NET (Junior &amp; Mid)</span>
+    <span>No live AI scoring · No public certification · Synthetic preview only</span>
+  </footer>
+
+  <script>
+    (function () {
+      const buttons = document.querySelectorAll('.state-btn');
+      const alertEl = document.getElementById('top-alert');
+      const readyEl = document.getElementById('preview-ready');
+      const loadEl = document.getElementById('preview-loading');
+      const unavailEl = document.getElementById('preview-unavailable');
+      const emailInput = document.getElementById('invite-email');
+      const errEl = document.getElementById('invite-err');
+      const inviteBtn = document.getElementById('invite-btn');
+
+      function setState(state) {
+        buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.state === state)));
+        alertEl.innerHTML = '';
+        readyEl.hidden = false;
+        loadEl.hidden = true;
+        unavailEl.hidden = true;
+        emailInput.value = '';
+        emailInput.setAttribute('aria-invalid', 'false');
+        errEl.hidden = true;
+        errEl.textContent = '';
+        inviteBtn.disabled = false;
+
+        if (state === 'loading') {
+          readyEl.hidden = true;
+          loadEl.hidden = false;
+          alertEl.innerHTML = '<div class="alert alert-lavender">Fetching public preview projection via <code class="mono">GET /api/v1/catalog</code>&hellip;</div>';
+        } else if (state === 'unavailable') {
+          readyEl.hidden = true;
+          unavailEl.hidden = false;
+          alertEl.innerHTML = '<div class="alert alert-warn"><strong>Preview unavailable:</strong> Public preview snippet is disabled during maintenance.</div>';
+        } else if (state === 'error') {
+          readyEl.hidden = true;
+          unavailEl.hidden = false;
+          alertEl.innerHTML = '<div class="alert alert-danger" role="alert"><strong>Error (<span class="mono">503 catalog_unavailable</span>):</strong> Unable to load preview snippet. <span class="mono">traceId: tr_18a2f09</span></div>';
+        } else if (state === 'validation') {
+          emailInput.value = 'not-a-valid-email';
+          emailInput.setAttribute('aria-invalid', 'true');
+          errEl.hidden = false;
+          errEl.textContent = 'Enter a valid email address associated with a pilot invite.';
+        }
+      }
+
+      buttons.forEach(b => b.addEventListener('click', () => setState(b.dataset.state)));
+      document.getElementById('invite-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const val = emailInput.value.trim();
+        if (!val || !val.includes('@')) {
+          setState('validation');
+          return;
+        }
+        setState('ready');
+        alertEl.innerHTML = '<div class="alert alert-ok"><strong>Request accepted (<span class="mono">202</span>):</strong> If this email holds an active pilot invite, a single-use link has been queued.</div>';
+      });
+    })();
+  </script>
+</body>
+</html>

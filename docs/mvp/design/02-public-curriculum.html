@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Buildwise — Frame 02: Public Seven-Pillar Curriculum (/curriculum)</title>
+  <style>
+    :root {
+      --bw-ink-950: #111317;
+      --bw-ink-900: #181B21;
+      --bw-ink-800: #232832;
+      --bw-ink-700: #343A46;
+      --bw-ink-600: #4B5260;
+      --bw-ink-500: #5B6270;
+      --bw-surface-canvas: #F7F7F4;
+      --bw-surface-card: #FFFFFF;
+      --bw-surface-subtle: #EFEEE9;
+      --bw-border-subtle: #DCDCD6;
+      --bw-electric: #22E58B;
+      --bw-electric-hover: #1AD17C;
+      --bw-electric-ink: #0A1610;
+      --bw-electric-tint: #E6FAF0;
+      --bw-electric-text: #085C35;
+      --bw-electric-border: #9CE8C3;
+      --bw-lavender-tint: #F0EEFA;
+      --bw-lavender-text: #473A9E;
+      --bw-lavender-border: #D3CBF3;
+      --bw-danger-tint: #FEF2F2;
+      --bw-danger-text: #A61B1B;
+      --bw-danger-border: #FACAC6;
+      --bw-warn-tint: #FFF7ED;
+      --bw-warn-text: #8F4207;
+      --bw-warn-border: #FAD4A6;
+      --bw-font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --bw-font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Consolas, monospace;
+      --bw-radius-sm: 6px;
+      --bw-radius-md: 10px;
+      --bw-radius-lg: 14px;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    body {
+      margin: 0; background: var(--bw-surface-canvas); color: var(--bw-ink-950);
+      font-family: var(--bw-font-sans); font-size: 15px; line-height: 1.55;
+    }
+    :focus-visible { outline: 2px solid var(--bw-electric); outline-offset: 2px; }
+    .skip-link {
+      position: absolute; left: -9999px; top: 8px; background: var(--bw-electric); color: var(--bw-electric-ink);
+      padding: 8px 14px; border-radius: var(--bw-radius-sm); font-weight: 600; z-index: 100;
+    }
+    .skip-link:focus { left: 16px; }
+    .gate-bar {
+      background: #0B0D10; color: #D1D5DB; border-bottom: 1px solid #252A34;
+      padding: 8px 24px; display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; flex-wrap: wrap; font-size: 12px;
+    }
+    .gate-nav, .gate-states { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .gate-link {
+      color: #E5E7EB; text-decoration: none; padding: 4px 8px; border-radius: 4px;
+      border: 1px solid #343A46; font-family: var(--bw-font-mono); font-size: 11px;
+    }
+    .gate-link:hover { border-color: var(--bw-electric); color: #FFFFFF; }
+    .state-btn {
+      background: #181B21; color: #D1D5DB; border: 1px solid #343A46; border-radius: 5px;
+      padding: 5px 10px; font-size: 12px; font-weight: 500; cursor: pointer; min-height: 30px;
+    }
+    .state-btn[aria-pressed="true"] {
+      background: var(--bw-electric); color: var(--bw-electric-ink); border-color: var(--bw-electric); font-weight: 700;
+    }
+    .app-header {
+      background: var(--bw-ink-950); color: #FFFFFF; border-bottom: 1px solid var(--bw-ink-800);
+      padding: 0 32px; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .nav-left { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #FFFFFF; }
+    .brand-name { font-weight: 700; letter-spacing: 0.05em; font-size: 14px; }
+    .main-nav { display: flex; align-items: center; gap: 4px; }
+    .nav-link {
+      color: #C4C9D4; text-decoration: none; font-size: 13.5px; font-weight: 500;
+      padding: 16px 12px; border-bottom: 2px solid transparent;
+    }
+    .nav-link[aria-current="page"] { color: #FFFFFF; font-weight: 600; border-bottom-color: var(--bw-electric); }
+    .btn-header {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 14px;
+      border-radius: var(--bw-radius-sm); background: var(--bw-electric); color: var(--bw-electric-ink);
+      border: 1px solid #16B86C; font-weight: 700; font-size: 13px; text-decoration: none;
+    }
+    .container { max-width: 1240px; margin: 0 auto; padding: 32px 32px 64px; }
+    h1 { margin: 0 0 8px; font-size: 28px; letter-spacing: -0.02em; text-wrap: balance; }
+    h2 { margin: 0 0 8px; font-size: 17px; }
+    .mono { font-family: var(--bw-font-mono); font-variant-numeric: tabular-nums; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600;
+      padding: 3px 9px; border-radius: 999px; border: 1px solid transparent; font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .pill-ok { background: var(--bw-electric-tint); border-color: var(--bw-electric-border); color: var(--bw-electric-text); }
+    .pill-lavender { background: var(--bw-lavender-tint); border-color: var(--bw-lavender-border); color: var(--bw-lavender-text); }
+    .pill-warn { background: var(--bw-warn-tint); border-color: var(--bw-warn-border); color: var(--bw-warn-text); }
+    .pill-neutral { background: var(--bw-surface-subtle); border-color: var(--bw-border-subtle); color: var(--bw-ink-600); }
+    .alert {
+      display: flex; gap: 10px; align-items: flex-start; padding: 12px 16px; border-radius: var(--bw-radius-md);
+      border: 1px solid transparent; font-size: 13.5px; margin-bottom: 18px;
+    }
+    .alert-lavender { background: var(--bw-lavender-tint); border-color: var(--bw-lavender-border); color: var(--bw-lavender-text); }
+    .alert-warn { background: var(--bw-warn-tint); border-color: var(--bw-warn-border); color: var(--bw-warn-text); }
+    .alert-danger { background: var(--bw-danger-tint); border-color: var(--bw-danger-border); color: var(--bw-danger-text); }
+    .filter-bar {
+      background: var(--bw-surface-card); border: 1px solid var(--bw-border-subtle);
+      border-radius: var(--bw-radius-md); padding: 14px 16px; margin-bottom: 22px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .filter-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .chip-btn {
+      min-height: 36px; padding: 0 12px; border-radius: var(--bw-radius-sm);
+      border: 1px solid var(--bw-border-subtle); background: var(--bw-surface-canvas);
+      color: var(--bw-ink-950); font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .chip-btn[aria-pressed="true"] {
+      background: var(--bw-ink-950); color: #FFFFFF; border-color: var(--bw-ink-950);
+    }
+    .pillar-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .pillar-card {
+      background: var(--bw-surface-card); border: 1px solid var(--bw-border-subtle);
+      border-radius: var(--bw-radius-lg); padding: 20px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .pillar-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .preview-box {
+      background: var(--bw-surface-canvas); border: 1px solid var(--bw-border-subtle);
+      border-radius: var(--bw-radius-md); padding: 12px 14px; font-size: 13px;
+    }
+    .empty-box {
+      background: var(--bw-surface-card); border: 1px dashed #BDBDB5; border-radius: var(--bw-radius-lg);
+      padding: 36px 24px; text-align: center; color: var(--bw-ink-600);
+    }
+    .skel { height: 14px; border-radius: 5px; background: #EAE9E3; margin-bottom: 12px; }
+    @media (max-width: 900px) {
+      .pillar-grid { grid-template-columns: 1fr; }
+      .container { padding: 20px 16px 48px; }
+      .app-header, .gate-bar { padding-left: 16px; padding-right: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to curriculum catalogue</a>
+
+  <div class="gate-bar" role="region" aria-label="Design gate state inspector">
+    <div class="gate-nav">
+      <a class="gate-link" href="./01-public-landing.html">&larr; 01 Landing</a>
+      <span class="mono">Frame 02 · /curriculum</span>
+      <a class="gate-link" href="./03-sign-in.html">Next: 03 Sign-In &rarr;</a>
+    </div>
+    <div class="gate-states" role="group" aria-label="View states">
+      <span>State:</span>
+      <button type="button" class="state-btn" data-state="ready" aria-pressed="true">Catalogue Ready</button>
+      <button type="button" class="state-btn" data-state="loading" aria-pressed="false">Loading</button>
+      <button type="button" class="state-btn" data-state="empty" aria-pressed="false">Empty Filter</button>
+      <button type="button" class="state-btn" data-state="planned" aria-pressed="false">Planned Content Info</button>
+      <button type="button" class="state-btn" data-state="error" aria-pressed="false">Error</button>
+    </div>
+  </div>
+
+  <header class="app-header">
+    <div class="nav-left">
+      <a class="brand" href="./index.html" aria-label="Buildwise home">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect width="28" height="28" rx="6" fill="#181B21" stroke="#343A46"/>
+          <path d="M7 9H15V13H11V19H7V9Z" fill="#F7F7F4"/>
+          <path d="M13 15H21V19H13V15Z" fill="#9B8FFF"/>
+          <rect x="17" y="8" width="4" height="4" rx="1" fill="#22E58B"/>
+        </svg>
+        <span class="brand-name">BUILDWISE</span>
+      </a>
+      <nav class="main-nav" aria-label="Public navigation">
+        <a class="nav-link" href="./01-public-landing.html">Overview</a>
+        <a class="nav-link" href="./02-public-curriculum.html" aria-current="page">Curriculum</a>
+      </nav>
+    </div>
+    <a class="btn-header" href="./03-sign-in.html">Invite Sign-In</a>
+  </header>
+
+  <main id="main-content" class="container">
+    <div style="margin-bottom:20px;">
+      <h1>Seven-Pillar Curriculum Catalogue</h1>
+      <p style="margin:0;color:var(--bw-ink-600);max-width:74ch;">Sanitized <code class="mono">GET /api/v1/catalog</code> projection. Active pilot tracks are TypeScript/Node and C#/.NET (Junior &amp; Mid). Go executable exercises and Senior objectives are visibly labeled as planned/unavailable rather than hidden or promised.</p>
+    </div>
+
+    <div id="top-alert" role="status" aria-live="polite"></div>
+
+    <div class="filter-bar" role="region" aria-label="Curriculum filters">
+      <div class="filter-group" role="group" aria-label="Filter by availability">
+        <span style="font-size:12.5px;font-weight:700;color:var(--bw-ink-600);">Status:</span>
+        <button type="button" class="chip-btn filter-btn" data-filter="all" aria-pressed="true">All 7 Pillars</button>
+        <button type="button" class="chip-btn filter-btn" data-filter="active" aria-pressed="false">Active Pilot</button>
+        <button type="button" class="chip-btn filter-btn" data-filter="planned" aria-pressed="false">Planned / Decision-Only</button>
+        <button type="button" class="chip-btn filter-btn" data-filter="unavailable" aria-pressed="false">Senior (Unavailable)</button>
+      </div>
+      <span id="count-pill" class="pill pill-neutral mono">7 pillars shown</span>
+    </div>
+
+    <section id="pillar-grid" class="pillar-grid" aria-label="Seven curriculum pillars">
+      <article class="pillar-card" data-status="active">
+        <div class="pillar-top">
+          <span class="mono" style="font-weight:700;font-size:13px;">CR · Code Review &amp; Craftsmanship</span>
+          <span class="pill pill-ok">Active · Primary</span>
+        </div>
+        <p style="margin:0;font-size:13.5px;color:var(--bw-ink-600);">Clean code, SOLID boundaries, missing edge tests, SQL/XSS/CSV security, and query N+1 inspection across realistic PR diffs.</p>
+        <div class="preview-box">
+          <strong>Cleared concept preview:</strong> Spot why string-interpolated tenant filters and unstreamed export loops break both isolation and memory budgets (TS &amp; .NET).
+        </div>
+      </article>
+
+      <article class="pillar-card" data-status="active">
+        <div class="pillar-top">
+          <span class="mono" style="font-weight:700;font-size:13px;">DE · Data Engineering</span>
+          <span class="pill pill-ok">Active · Starter</span>
+        </div>
+        <p style="margin:0;font-size:13.5px;color:var(--bw-ink-600);">Relational modeling, composite indexes, storage trade-offs, transaction boundaries, idempotency, and cache staleness.</p>
+        <div class="preview-box">
+          <strong>Cleared concept preview:</strong> Choose keys, uniqueness constraints, and transaction isolation for an order ledger without lost updates.
+        </div>
+      </article>
+
+      <article class="pillar-card" data-status="planned">
+        <div class="pillar-top">
+          <span class="mono" style="font-weight:700;font-size:13px;">TD · Technology Decisions</span>
+          <span class="pill pill-lavender">Active (TS/.NET) · Go Decision-Only</span>
+        </div>
+        <p style="margin:0;font-size:13.5px;color:var(--bw-ink-600);">Runtime/framework selection and Architecture Decision Records (ADRs) comparing workload fit, ecosystem, operations, and reversibility.</p>
+        <div class="preview-box">
+          <strong>Cleared concept preview:</strong> Author an ADR weighing TypeScript, C#/.NET, and Go (comparative reading only; Go coding track deferred).
+        </div>
+      </article>
+
+      <article class="pillar-card" data-status="planned">
+        <div class="pillar-top">
+          <span class="mono" style="font-weight:700;font-size:13px;">SD · System Design</span>
+          <span class="pill pill-lavender">Planned Wave B</span>
+        </div>
+        <p style="margin:0;font-size:13.5px;color:var(--bw-ink-600);">Requirements, API contracts, modular monolith vs. service boundaries, bottlenecks, backpressure, timeouts, and retries.</p>
+        <div class="preview-box">
+          <strong>Cleared concept preview:</strong> Bound a small service with explicit failure modes, idempotent commands, and realistic latency budgets.
+        </div>
+      </article>
+
+      <article class="pillar-card" data-status="planned">
+        <div class="pillar-top">
+          <span class="mono" style="font-weight:700;font-size:13px;">TR · Troubleshooting</span>
+          <span class="pill pill-warn">Sign-Off Pending</span>
+        </div>
+        <p style="margin:0;font-size:13.5px;color:var(--bw-ink-600);">Hypothesis-driven investigation from logs/traces, separating symptom from root cause, and blameless postmortems.</p>
+        <div class="preview-box">
+          <strong>Cleared concept preview:</strong> Correlate double-booking race traces across concurrent handlers (source specs awaiting level reconciliation).
+        </div>
+      </article>
+
+      <article class="pillar-card" data-status="active">
+        <div class="pillar-top">
+          <span class="mono" style="font-weight:700;font-size:13px;">AE · AI &amp; Agentic Engineering</span>
+          <span class="pill pill-ok">Active · Starter</span>
+        </div>
+        <p style="margin:0;font-size:13.5px;color:var(--bw-ink-600);">Spec-driven task decomposition, non-overlapping agent file ownership, negative verification tests, and prompt/secret boundaries.</p>
+        <div class="preview-box">
+          <strong>Cleared concept preview:</strong> Audit a misleading fictional agent completion report and define non-overlapping subagent handoffs without live AI calls.
+        </div>
+      </article>
+
+      <article class="pillar-card" data-status="planned">
+        <div class="pillar-top">
+          <span class="mono" style="font-weight:700;font-size:13px;">EP · Engineering Practice &amp; Assessment</span>
+          <span class="pill pill-lavender">Planned Wave B/C</span>
+        </div>
+        <p style="margin:0;font-size:13.5px;color:var(--bw-ink-600);">Git/CI release gates, container config boundaries, clear ADRs/postmortems, and an integrated mini-capstone.</p>
+        <div class="preview-box">
+          <strong>Cleared concept preview:</strong> Review a CI deployment workflow for rollback safety and secret hygiene (internal completion record only; no public certificate).
+        </div>
+      </article>
+
+      <article class="pillar-card" data-status="unavailable" style="background:var(--bw-surface-subtle);">
+        <div class="pillar-top">
+          <span class="mono" style="font-weight:700;font-size:13px;">Senior Track &amp; Go Executable Labs</span>
+          <span class="pill pill-neutral">Unavailable in Pilot</span>
+        </div>
+        <p style="margin:0;font-size:13.5px;color:var(--bw-ink-600);">Organizational architecture trade-offs and executable Go coding exercises are deferred out of the private pilot scope.</p>
+        <div class="preview-box">
+          <strong>Availability rule:</strong> Visibly marked unavailable so learners never expect unbuilt labs or certifications.
+        </div>
+      </article>
+    </section>
+
+    <div id="loading-skeleton" class="pillar-grid" hidden aria-label="Loading curriculum">
+      <div class="pillar-card"><div class="skel" style="width:55%;"></div><div class="skel" style="width:100%;height:70px;"></div></div>
+      <div class="pillar-card"><div class="skel" style="width:55%;"></div><div class="skel" style="width:100%;height:70px;"></div></div>
+    </div>
+
+    <div id="empty-box" class="empty-box" hidden>
+      <strong>No curriculum modules match this filter</strong>
+      <p style="margin:8px 0 14px;">Senior executable labs and Go execution tracks are not published in the private pilot. Reset filters to inspect active Junior/Mid pillars.</p>
+      <button id="reset-filter-btn" type="button" class="chip-btn">Reset to All Pillars</button>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const stateBtns = document.querySelectorAll('.state-btn');
+      const filterBtns = document.querySelectorAll('.filter-btn');
+      const cards = document.querySelectorAll('.pillar-card');
+      const grid = document.getElementById('pillar-grid');
+      const skel = document.getElementById('loading-skeleton');
+      const emptyBox = document.getElementById('empty-box');
+      const alertEl = document.getElementById('top-alert');
+      const countPill = document.getElementById('count-pill');
+
+      function applyFilter(filter) {
+        filterBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === filter)));
+        let shown = 0;
+        cards.forEach(c => {
+          const match = filter === 'all' || c.dataset.status === filter;
+          c.hidden = !match;
+          if (match) shown++;
+        });
+        countPill.textContent = shown + (shown === 1 ? ' item shown' : ' items shown');
+      }
+
+      function setState(state) {
+        stateBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.state === state)));
+        alertEl.innerHTML = '';
+        grid.hidden = false;
+        skel.hidden = true;
+        emptyBox.hidden = true;
+        applyFilter('all');
+
+        if (state === 'loading') {
+          grid.hidden = true;
+          skel.hidden = false;
+          alertEl.innerHTML = '<div class="alert alert-lavender">Loading sanitized catalogue via <code class="mono">GET /api/v1/catalog</code>&hellip;</div>';
+        } else if (state === 'empty') {
+          grid.hidden = true;
+          emptyBox.hidden = false;
+          countPill.textContent = '0 items shown';
+        } else if (state === 'planned') {
+          applyFilter('planned');
+          alertEl.innerHTML = '<div class="alert alert-lavender"><strong>Planned &amp; Unavailable Content Policy:</strong> Planned items (Wave B/C, Go executable coding, Senior level, and sign-off-pending scenarios) cannot start attempts until approved and published.</div>';
+        } else if (state === 'error') {
+          grid.hidden = true;
+          alertEl.innerHTML = '<div class="alert alert-danger" role="alert"><strong>Catalogue error (<span class="mono">503 catalog_unavailable</span>):</strong> Failed to fetch public curriculum metadata. <span class="mono">traceId: tr_4410d2a</span></div>';
+        }
+      }
+
+      stateBtns.forEach(b => b.addEventListener('click', () => setState(b.dataset.state)));
+      filterBtns.forEach(b => b.addEventListener('click', () => {
+        setState('ready');
+        applyFilter(b.dataset.filter);
+      }));
+      document.getElementById('reset-filter-btn').addEventListener('click', () => setState('ready'));
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Buildwise — Frame 08: Learner Dashboard (/app)</title>
+  <style>
+    :root {
+      --bw-ink-950: #111317;
+      --bw-ink-900: #181B21;
+      --bw-ink-800: #232832;
+      --bw-ink-700: #343A46;
+      --bw-ink-600: #4B5260;
+      --bw-ink-500: #5B6270;
+      --bw-surface-canvas: #F7F7F4;
+      --bw-surface-card: #FFFFFF;
+      --bw-surface-subtle: #EFEEE9;
+      --bw-border-subtle: #DCDCD6;
+      --bw-electric: #22E58B;
+      --bw-electric-hover: #1AD17C;
+      --bw-electric-ink: #0A1610;
+      --bw-electric-tint: #E6FAF0;
+      --bw-electric-text: #085C35;
+      --bw-electric-border: #9CE8C3;
+      --bw-lavender-tint: #F0EEFA;
+      --bw-lavender-text: #473A9E;
+      --bw-lavender-border: #D3CBF3;
+      --bw-danger-tint: #FEF2F2;
+      --bw-danger-text: #A61B1B;
+      --bw-danger-border: #FACAC6;
+      --bw-warn-tint: #FFF7ED;
+      --bw-warn-text: #8F4207;
+      --bw-warn-border: #FAD4A6;
+      --bw-font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --bw-font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Consolas, monospace;
+      --bw-radius-sm: 6px;
+      --bw-radius-md: 10px;
+      --bw-radius-lg: 14px;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    body {
+      margin: 0; background: var(--bw-surface-canvas); color: var(--bw-ink-950);
+      font-family: var(--bw-font-sans); font-size: 15px; line-height: 1.55;
+    }
+    :focus-visible { outline: 2px solid var(--bw-electric); outline-offset: 2px; }
+    .skip-link {
+      position: absolute; left: -9999px; top: 8px; background: var(--bw-electric); color: var(--bw-electric-ink);
+      padding: 8px 14px; border-radius: var(--bw-radius-sm); font-weight: 600; z-index: 100;
+    }
+    .skip-link:focus { left: 16px; }
+    .gate-bar {
+      background: #0B0D10; color: #D1D5DB; border-bottom: 1px solid #252A34;
+      padding: 8px 24px; display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; flex-wrap: wrap; font-size: 12px;
+    }
+    .gate-nav, .gate-states { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .gate-link {
+      color: #E5E7EB; text-decoration: none; padding: 4px 8px; border-radius: 4px;
+      border: 1px solid #343A46; font-family: var(--bw-font-mono); font-size: 11px;
+    }
+    .gate-link:hover { border-color: var(--bw-electric); color: #FFFFFF; }
+    .state-btn {
+      background: #181B21; color: #D1D5DB; border: 1px solid #343A46; border-radius: 5px;
+      padding: 5px 10px; font-size: 12px; font-weight: 500; cursor: pointer; min-height: 30px;
+    }
+    .state-btn[aria-pressed="true"] {
+      background: var(--bw-electric); color: var(--bw-electric-ink); border-color: var(--bw-electric); font-weight: 700;
+    }
+    .app-header {
+      background: var(--bw-ink-950); color: #FFFFFF; border-bottom: 1px solid var(--bw-ink-800);
+      padding: 0 24px; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .nav-left { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #FFFFFF; }
+    .brand-name { font-weight: 700; letter-spacing: 0.05em; font-size: 14px; }
+    .main-nav { display: flex; align-items: center; gap: 2px; flex-wrap: wrap; }
+    .nav-link {
+      color: #C4C9D4; text-decoration: none; font-size: 13px; font-weight: 500;
+      padding: 16px 10px; border-bottom: 2px solid transparent; white-space: nowrap;
+    }
+    .nav-link[aria-current="page"] { color: #FFFFFF; font-weight: 600; border-bottom-color: var(--bw-electric); }
+    .member-chip {
+      background: var(--bw-ink-900); border: 1px solid var(--bw-ink-700); color: #E5E7EB;
+      padding: 5px 10px; border-radius: 999px; font-family: var(--bw-font-mono); font-size: 12px;
+    }
+    .container { max-width: 1240px; margin: 0 auto; padding: 28px 24px 64px; }
+    .mono { font-family: var(--bw-font-mono); font-variant-numeric: tabular-nums; }
+    h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: -0.02em; text-wrap: balance; }
+    h2 { margin: 0 0 12px; font-size: 17px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600;
+      padding: 3px 9px; border-radius: 999px; border: 1px solid transparent; font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .pill-ok { background: var(--bw-electric-tint); border-color: var(--bw-electric-border); color: var(--bw-electric-text); }
+    .pill-lavender { background: var(--bw-lavender-tint); border-color: var(--bw-lavender-border); color: var(--bw-lavender-text); }
+    .pill-neutral { background: var(--bw-surface-subtle); border-color: var(--bw-border-subtle); color: var(--bw-ink-600); }
+    .alert {
+      display: flex; gap: 10px; align-items: flex-start; padding: 12px 16px; border-radius: var(--bw-radius-md);
+      border: 1px solid transparent; font-size: 13.5px; margin-bottom: 18px;
+    }
+    .alert-lavender { background: var(--bw-lavender-tint); border-color: var(--bw-lavender-border); color: var(--bw-lavender-text); }
+    .alert-warn { background: var(--bw-warn-tint); border-color: var(--bw-warn-border); color: var(--bw-warn-text); }
+    .alert-danger { background: var(--bw-danger-tint); border-color: var(--bw-danger-border); color: var(--bw-danger-text); }
+    .dash-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; margin-bottom: 18px; }
+    .card {
+      background: var(--bw-surface-card); border: 1px solid var(--bw-border-subtle);
+      border-radius: var(--bw-radius-lg); padding: 22px;
+    }
+    .next-card {
+      background: var(--bw-ink-950); color: #F9FAFB; border-radius: var(--bw-radius-lg);
+      padding: 24px; border: 1px solid var(--bw-ink-800);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+    }
+    .btn-primary {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px;
+      border-radius: var(--bw-radius-sm); background: var(--bw-electric); color: var(--bw-electric-ink);
+      border: 1px solid #16B86C; font-weight: 700; font-size: 14px; text-decoration: none; cursor: pointer;
+    }
+    .btn-secondary {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 14px;
+      border-radius: var(--bw-radius-sm); background: var(--bw-surface-subtle); color: var(--bw-ink-950);
+      border: 1px solid var(--bw-border-subtle); font-weight: 600; font-size: 13.5px; text-decoration: none;
+    }
+    .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+    .stat-box {
+      background: var(--bw-surface-canvas); border: 1px solid var(--bw-border-subtle);
+      border-radius: var(--bw-radius-md); padding: 14px;
+    }
+    .stat-k { font-size: 12px; font-weight: 600; color: var(--bw-ink-600); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-v { font-family: var(--bw-font-mono); font-size: 22px; font-weight: 700; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+    .activity-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+    .activity-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      padding: 12px 14px; background: var(--bw-surface-canvas); border: 1px solid var(--bw-border-subtle);
+      border-radius: var(--bw-radius-md);
+    }
+    .empty-box {
+      background: var(--bw-surface-card); border: 1px dashed #BDBDB5; border-radius: var(--bw-radius-lg);
+      padding: 36px 24px; text-align: center;
+    }
+    .skel { height: 14px; border-radius: 5px; background: #EAE9E3; margin-bottom: 12px; }
+    @media (max-width: 960px) {
+      .dash-grid, .stat-row { grid-template-columns: 1fr; }
+      .container, .app-header, .gate-bar { padding-left: 16px; padding-right: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to dashboard</a>
+
+  <div class="gate-bar" role="region" aria-label="Design gate state inspector">
+    <div class="gate-nav">
+      <a class="gate-link" href="./07-placement-report.html">&larr; 07 Placement Report</a>
+      <span class="mono">Frame 08 · /app</span>
+      <a class="gate-link" href="./09-seven-pillar-roadmap.html">Next: 09 Roadmap &rarr;</a>
+    </div>
+    <div class="gate-states" role="group" aria-label="View states">
+      <span>State:</span>
+      <button type="button" class="state-btn" data-state="active" aria-pressed="true">Active State</button>
+      <button type="button" class="state-btn" data-state="loading" aria-pressed="false">Loading</button>
+      <button type="button" class="state-btn" data-state="empty" aria-pressed="false">New Member Empty</button>
+      <button type="button" class="state-btn" data-state="no-recommendation" aria-pressed="false">No Recommendation</button>
+      <button type="button" class="state-btn" data-state="error" aria-pressed="false">Error</button>
+    </div>
+  </div>
+
+  <header class="app-header">
+    <div class="nav-left">
+      <a class="brand" href="./index.html" aria-label="Buildwise home">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect width="28" height="28" rx="6" fill="#181B21" stroke="#343A46"/>
+          <path d="M7 9H15V13H11V19H7V9Z" fill="#F7F7F4"/>
+          <path d="M13 15H21V19H13V15Z" fill="#9B8FFF"/>
+          <rect x="17" y="8" width="4" height="4" rx="1" fill="#22E58B"/>
+        </svg>
+        <span class="brand-name">BUILDWISE</span>
+      </a>
+      <nav class="main-nav" aria-label="Member navigation">
+        <a class="nav-link" href="./08-dashboard.html" aria-current="page">Dashboard</a>
+        <a class="nav-link" href="./09-seven-pillar-roadmap.html">Roadmap</a>
+        <a class="nav-link" href="./12-exercise-library.html">Exercises</a>
+        <a class="nav-link" href="./13-daily-diff-workspace.html">Daily Diff</a>
+        <a class="nav-link" href="./14-structured-scenario-workspace.html">Scenarios</a>
+        <a class="nav-link" href="./16-mistake-map.html">Mistakes</a>
+        <a class="nav-link" href="./17-progress.html">Progress</a>
+      </nav>
+    </div>
+    <span class="member-chip">mem_7f3a · TS / Junior</span>
+  </header>
+
+  <main id="main-content" class="container">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px;">
+      <div>
+        <h1>Practice Dashboard</h1>
+        <p style="margin:0;color:var(--bw-ink-600);">Provisional placement: <strong class="mono">junior</strong> (awaiting design review) · Track: <strong>TypeScript / Node</strong></p>
+      </div>
+      <span class="pill pill-lavender">AI explanation scoring: off (S2 gate pending)</span>
+    </div>
+
+    <div id="top-alert" role="status" aria-live="polite"></div>
+
+    <div id="active-body">
+      <div class="dash-grid">
+        <section class="next-card" id="next-rec-card" aria-labelledby="next-rec-title">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+              <span class="pill" style="background:#1F252F;border-color:#343A46;color:#22E58B;">Recommended Next Practice</span>
+              <span class="mono" style="font-size:12px;color:#A7B0C0;">20–30 min · CR · Junior</span>
+            </div>
+            <h2 id="next-rec-title" style="font-size:21px;margin:0 0 8px;color:#FFFFFF;"><span class="mono">dd-002-ts</span> · Synthetic CSV export</h2>
+            <p style="margin:0;color:#C4C9D4;font-size:14px;">Targets your recent <code class="mono" style="color:#E5E7EB;">security</code> and <code class="mono" style="color:#E5E7EB;">data</code> misses. Line-anchored PR review with deterministic catch matching and human explanation feedback.</p>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <a class="btn-primary" href="./13-daily-diff-workspace.html">Resume Draft (<span class="mono">att_3c18</span>)</a>
+            <a class="btn-secondary" href="./12-exercise-library.html" style="background:#181B21;color:#F3F4F6;border-color:#343A46;">Browse Cleared Exercises</a>
+          </div>
+        </section>
+
+        <section class="next-card" id="no-rec-card" hidden aria-labelledby="no-rec-title">
+          <div>
+            <span class="pill" style="background:#2A2444;border-color:#4B3FA8;color:#D8D2F8;margin-bottom:10px;">Recommendation Paused</span>
+            <h2 id="no-rec-title" style="font-size:20px;margin:0 0 8px;color:#FFFFFF;">No automated recommendation yet</h2>
+            <p style="margin:0;color:#C4C9D4;font-size:14px;">Your unseen placement design prompt is <code class="mono">pending_design_review</code>. You can still browse cleared Junior modules in the Roadmap while a reviewer finalizes your baseline.</p>
+          </div>
+          <div>
+            <a class="btn-primary" href="./09-seven-pillar-roadmap.html">Open Seven-Pillar Roadmap</a>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="snapshot-heading">
+          <h2 id="snapshot-heading">Honest Skill Snapshot</h2>
+          <div class="stat-row">
+            <div class="stat-box">
+              <div class="stat-k">Catch Rate</div>
+              <div class="stat-v">67%</div>
+              <div style="font-size:12px;color:var(--bw-ink-600);"><span class="mono">4 / 6</span> bugs (2 diffs)</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-k">Design Score</div>
+              <div class="stat-v" style="color:var(--bw-lavender-text);">Pending</div>
+              <div style="font-size:12px;color:var(--bw-ink-600);">Human review queued</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-k">Reflections</div>
+              <div class="stat-v">2</div>
+              <div style="font-size:12px;color:var(--bw-ink-600);">Top gap: <span class="mono">security</span></div>
+            </div>
+          </div>
+          <p style="margin:0;font-size:13px;color:var(--bw-ink-600);">Deterministic catch counts and human design scores are always reported separately with sample denominators.</p>
+        </section>
+      </div>
+
+      <section class="card" aria-labelledby="activity-heading">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+          <h2 id="activity-heading" style="margin:0;">Recent Practice &amp; Pending Reviews</h2>
+          <a class="btn-secondary" href="./17-progress.html">View Progress &amp; Retest Eligibility</a>
+        </div>
+        <ul class="activity-list">
+          <li class="activity-item">
+            <div>
+              <strong class="mono">dd-002-ts v1</strong> · Synthetic CSV export
+              <div style="font-size:13px;color:var(--bw-ink-600);">Attempt <span class="mono">att_3c18</span> · 2 findings drafted · Last saved 4m ago</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span class="pill pill-neutral mono">status: draft</span>
+              <a class="btn-secondary" href="./13-daily-diff-workspace.html">Open</a>
+            </div>
+          </li>
+          <li class="activity-item">
+            <div>
+              <strong class="mono">APP-PL-A-TS v1</strong> · Fresh App Placement (Unseen)
+              <div style="font-size:13px;color:var(--bw-ink-600);">Deterministic catch: <span class="mono">2/3</span> · Design rubric awaiting human reviewer</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span class="pill pill-lavender mono">pending_design_review</span>
+              <a class="btn-secondary" href="./07-placement-report.html">Report</a>
+            </div>
+          </li>
+          <li class="activity-item">
+            <div>
+              <strong class="mono">DE-01 v1</strong> · Order Ledger Storage Decision
+              <div style="font-size:13px;color:var(--bw-ink-600);">Structured scenario · Submitted for human rubric review</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span class="pill pill-lavender mono">review_pending</span>
+              <a class="btn-secondary" href="./14-structured-scenario-workspace.html">Inspect</a>
+            </div>
+          </li>
+        </ul>
+      </section>
+    </div>
+
+    <div id="empty-state" class="empty-box" hidden>
+      <h2 style="margin-bottom:8px;">Welcome to Buildwise — Start Your Unseen Baseline</h2>
+      <p style="max-width:56ch;margin:0 auto 18px;color:var(--bw-ink-600);">You have no completed attempts yet. Complete your fresh A/B placement first so practice recommendations reflect real evidence rather than guesswork.</p>
+      <a class="btn-primary" href="./05-placement-brief.html">Start Unseen Placement</a>
+    </div>
+
+    <section id="loading-skel" class="card" hidden aria-label="Loading dashboard">
+      <div class="skel" style="width:40%;"></div>
+      <div class="skel" style="width:100%;height:140px;"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const buttons = document.querySelectorAll('.state-btn');
+      const alertEl = document.getElementById('top-alert');
+      const activeBody = document.getElementById('active-body');
+      const nextRecCard = document.getElementById('next-rec-card');
+      const noRecCard = document.getElementById('no-rec-card');
+      const emptyState = document.getElementById('empty-state');
+      const skel = document.getElementById('loading-skel');
+
+      function setState(state) {
+        buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.state === state)));
+        alertEl.innerHTML = '';
+        activeBody.hidden = false;
+        nextRecCard.hidden = false;
+        noRecCard.hidden = true;
+        emptyState.hidden = true;
+        skel.hidden = true;
+
+        if (state === 'loading') {
+          activeBody.hidden = true;
+          skel.hidden = false;
+          alertEl.innerHTML = '<div class="alert alert-lavender">Loading dashboard from <code class="mono">GET /api/v1/me</code> and <code class="mono">GET /api/v1/progress</code>&hellip;</div>';
+        } else if (state === 'empty') {
+          activeBody.hidden = true;
+          emptyState.hidden = false;
+        } else if (state === 'no-recommendation') {
+          nextRecCard.hidden = true;
+          noRecCard.hidden = false;
+          alertEl.innerHTML = '<div class="alert alert-warn"><strong>No recommendation ready:</strong> Awaiting human review of placement design response before unlocking automated next-task sequencing.</div>';
+        } else if (state === 'error') {
+          activeBody.hidden = true;
+          alertEl.innerHTML = '<div class="alert alert-danger" role="alert"><strong>Dashboard unavailable (<span class="mono">503 service_unavailable</span>):</strong> Could not load member summary. <span class="mono">traceId: tr_820e1b</span></div>';
+        }
+      }
+
+      buttons.forEach(b => b.addEventListener('click', () => setState(b.dataset.state)));
+    })();
+  </script>
+</body>
+</html>

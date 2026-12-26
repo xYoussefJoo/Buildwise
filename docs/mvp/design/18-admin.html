@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Buildwise — Frame 18: Founder / Admin / Reviewer Console (/admin)</title>
+  <style>
+    :root {
+      --bw-ink-950: #111317;
+      --bw-ink-900: #181B21;
+      --bw-ink-800: #232832;
+      --bw-ink-700: #343A46;
+      --bw-ink-600: #4B5260;
+      --bw-ink-500: #5B6270;
+      --bw-surface-canvas: #F7F7F4;
+      --bw-surface-card: #FFFFFF;
+      --bw-surface-subtle: #EFEEE9;
+      --bw-border-subtle: #DCDCD6;
+      --bw-electric: #22E58B;
+      --bw-electric-hover: #1AD17C;
+      --bw-electric-ink: #0A1610;
+      --bw-electric-tint: #E6FAF0;
+      --bw-electric-text: #085C35;
+      --bw-electric-border: #9CE8C3;
+      --bw-lavender-tint: #F0EEFA;
+      --bw-lavender-text: #473A9E;
+      --bw-lavender-border: #D3CBF3;
+      --bw-danger-tint: #FEF2F2;
+      --bw-danger-text: #A61B1B;
+      --bw-danger-border: #FACAC6;
+      --bw-warn-tint: #FFF7ED;
+      --bw-warn-text: #8F4207;
+      --bw-warn-border: #FAD4A6;
+      --bw-font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --bw-font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Consolas, monospace;
+      --bw-radius-sm: 6px;
+      --bw-radius-md: 10px;
+      --bw-radius-lg: 14px;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    body {
+      margin: 0; background: var(--bw-surface-canvas); color: var(--bw-ink-950);
+      font-family: var(--bw-font-sans); font-size: 14.5px; line-height: 1.5;
+    }
+    :focus-visible { outline: 2px solid var(--bw-electric); outline-offset: 2px; }
+    .skip-link {
+      position: absolute; left: -9999px; top: 8px; background: var(--bw-electric); color: var(--bw-electric-ink);
+      padding: 8px 14px; border-radius: var(--bw-radius-sm); font-weight: 600; z-index: 100;
+    }
+    .skip-link:focus { left: 16px; }
+    .gate-bar {
+      background: #0B0D10; color: #D1D5DB; border-bottom: 1px solid #252A34;
+      padding: 8px 24px; display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; flex-wrap: wrap; font-size: 12px;
+    }
+    .gate-nav, .gate-states { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .gate-link {
+      color: #E5E7EB; text-decoration: none; padding: 4px 8px; border-radius: 4px;
+      border: 1px solid #343A46; font-family: var(--bw-font-mono); font-size: 11px;
+    }
+    .gate-link:hover { border-color: var(--bw-electric); color: #FFFFFF; }
+    .state-btn {
+      background: #181B21; color: #D1D5DB; border: 1px solid #343A46; border-radius: 5px;
+      padding: 5px 10px; font-size: 12px; font-weight: 500; cursor: pointer; min-height: 30px;
+    }
+    .state-btn[aria-pressed="true"] {
+      background: var(--bw-electric); color: var(--bw-electric-ink); border-color: var(--bw-electric); font-weight: 700;
+    }
+    .app-header {
+      background: var(--bw-ink-950); color: #FFFFFF; border-bottom: 1px solid var(--bw-ink-800);
+      padding: 0 24px; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .nav-left { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #FFFFFF; }
+    .brand-name { font-weight: 700; letter-spacing: 0.05em; font-size: 14px; }
+    .role-chip {
+      background: #2A2444; border: 1px solid #473A9E; color: #E8E4FC;
+      padding: 4px 10px; border-radius: 999px; font-family: var(--bw-font-mono); font-size: 12px;
+    }
+    .container { max-width: 1320px; margin: 0 auto; padding: 24px 24px 64px; }
+    .mono { font-family: var(--bw-font-mono); font-variant-numeric: tabular-nums; }
+    h1 { margin: 0 0 6px; font-size: 25px; letter-spacing: -0.02em; }
+    h2 { margin: 0 0 12px; font-size: 16.5px; }
+    .pill {
+      display: inline-flex; align-items: center; font-size: 12px; font-weight: 600;
+      padding: 3px 9px; border-radius: 999px; border: 1px solid transparent; white-space: nowrap;
+    }
+    .pill-ok { background: var(--bw-electric-tint); border-color: var(--bw-electric-border); color: var(--bw-electric-text); }
+    .pill-lavender { background: var(--bw-lavender-tint); border-color: var(--bw-lavender-border); color: var(--bw-lavender-text); }
+    .pill-warn { background: var(--bw-warn-tint); border-color: var(--bw-warn-border); color: var(--bw-warn-text); }
+    .pill-danger { background: var(--bw-danger-tint); border-color: var(--bw-danger-border); color: var(--bw-danger-text); }
+    .alert {
+      display: flex; gap: 10px; align-items: flex-start; padding: 12px 16px; border-radius: var(--bw-radius-md);
+      border: 1px solid transparent; font-size: 13.5px; margin-bottom: 18px;
+    }
+    .alert-ok { background: var(--bw-electric-tint); border-color: var(--bw-electric-border); color: var(--bw-electric-text); }
+    .alert-lavender { background: var(--bw-lavender-tint); border-color: var(--bw-lavender-border); color: var(--bw-lavender-text); }
+    .alert-warn { background: var(--bw-warn-tint); border-color: var(--bw-warn-border); color: var(--bw-warn-text); }
+    .alert-danger { background: var(--bw-danger-tint); border-color: var(--bw-danger-border); color: var(--bw-danger-text); }
+    .admin-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; align-items: start; margin-bottom: 18px; }
+    .card {
+      background: var(--bw-surface-card); border: 1px solid var(--bw-border-subtle);
+      border-radius: var(--bw-radius-lg); padding: 20px; margin-bottom: 18px; min-width: 0;
+    }
+    input, select { max-width: 100%; }
+    .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+    .stat-box {
+      background: var(--bw-surface-card); border: 1px solid var(--bw-border-subtle);
+      border-radius: var(--bw-radius-md); padding: 14px;
+    }
+    .stat-k { font-size: 11.5px; font-weight: 700; color: var(--bw-ink-600); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-v { font-family: var(--bw-font-mono); font-size: 20px; font-weight: 700; margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--bw-border-subtle); vertical-align: middle; }
+    th { background: var(--bw-surface-subtle); font-size: 11.5px; text-transform: uppercase; color: var(--bw-ink-600); }
+    .btn-primary {
+      min-height: 36px; padding: 0 14px; border-radius: var(--bw-radius-sm); background: var(--bw-electric);
+      color: var(--bw-electric-ink); border: 1px solid #16B86C; font-weight: 700; font-size: 12.5px; cursor: pointer;
+    }
+    .btn-secondary {
+      min-height: 36px; padding: 0 12px; border-radius: var(--bw-radius-sm); background: var(--bw-surface-subtle);
+      color: var(--bw-ink-950); border: 1px solid var(--bw-border-subtle); font-weight: 600; font-size: 12.5px; cursor: pointer;
+    }
+    .btn-secondary:disabled { opacity: 0.55; cursor: not-allowed; }
+    .empty-box {
+      background: var(--bw-surface-card); border: 1px dashed #BDBDB5; border-radius: var(--bw-radius-lg);
+      padding: 36px 24px; text-align: center;
+    }
+    .skel { height: 14px; border-radius: 5px; background: #EAE9E3; margin-bottom: 12px; }
+    @media (max-width: 980px) {
+      .admin-grid, .stat-row { grid-template-columns: 1fr; }
+      .container, .app-header, .gate-bar { padding-left: 16px; padding-right: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to admin console</a>
+
+  <div class="gate-bar" role="region" aria-label="Design gate state inspector">
+    <div class="gate-nav">
+      <a class="gate-link" href="./17-progress.html">&larr; 17 Progress</a>
+      <span class="mono">Frame 18 · /admin</span>
+      <a class="gate-link" href="./index.html">18-View Index &rarr;</a>
+    </div>
+    <div class="gate-states" role="group" aria-label="View states">
+      <span>State:</span>
+      <button type="button" class="state-btn" data-state="ready" aria-pressed="true">Founder Console</button>
+      <button type="button" class="state-btn" data-state="loading" aria-pressed="false">Loading</button>
+      <button type="button" class="state-btn" data-state="empty" aria-pressed="false">Empty Queue</button>
+      <button type="button" class="state-btn" data-state="import-validation" aria-pressed="false">Import Validation</button>
+      <button type="button" class="state-btn" data-state="denied" aria-pressed="false">Permission Denied (403)</button>
+      <button type="button" class="state-btn" data-state="conflict" aria-pressed="false">Version Conflict (409)</button>
+      <button type="button" class="state-btn" data-state="pending" aria-pressed="false">Pending Review</button>
+      <button type="button" class="state-btn" data-state="error" aria-pressed="false">Error</button>
+    </div>
+  </div>
+
+  <header class="app-header">
+    <div class="nav-left">
+      <a class="brand" href="./index.html" aria-label="Buildwise home">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect width="28" height="28" rx="6" fill="#181B21" stroke="#343A46"/>
+          <path d="M7 9H15V13H11V19H7V9Z" fill="#F7F7F4"/>
+          <path d="M13 15H21V19H13V15Z" fill="#9B8FFF"/>
+          <rect x="17" y="8" width="4" height="4" rx="1" fill="#22E58B"/>
+        </svg>
+        <span class="brand-name">BUILDWISE · ADMIN</span>
+      </a>
+      <span class="mono" style="font-size:12px;color:#A7B0C0;">Role-Scoped Governance &amp; Review</span>
+    </div>
+    <span id="role-badge" class="role-chip">role: founder · audited</span>
+  </header>
+
+  <main id="main-content" class="container">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:18px;">
+      <div>
+        <h1>Content Governance, Scoring Queue &amp; Invites</h1>
+        <p style="margin:0;color:var(--bw-ink-600);">Admin controls never render in learner navigation. Import jobs validate server-side projection rules without revealing private answer keys.</p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <label for="role-sim" class="mono" style="font-size:12px;">Role scope:</label>
+        <select id="role-sim" style="min-height:36px;padding:4px 10px;border-radius:6px;border:1px solid #BDBDB5;">
+          <option value="founder" selected>founder (full governance)</option>
+          <option value="reviewer">reviewer (assigned scoring only)</option>
+          <option value="member">member (403 blocked)</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="top-alert" role="status" aria-live="polite"></div>
+
+    <div id="admin-body">
+      <section class="stat-row" aria-label="Aggregate pilot analytics (no PII export)">
+        <article class="stat-box"><div class="stat-k">Activated Invitees</div><div class="stat-v">12 / 15</div></article>
+        <article class="stat-box"><div class="stat-k">Pending Human Scores</div><div class="stat-v" style="color:var(--bw-lavender-text);">4</div></article>
+        <article class="stat-box"><div class="stat-k">Open Disputes</div><div class="stat-v">1</div></article>
+        <article class="stat-box"><div class="stat-k">AI Gate (S2)</div><div class="stat-v">Off</div></article>
+      </section>
+
+      <div class="admin-grid">
+        <section class="card" aria-labelledby="import-head">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+            <h2 id="import-head" style="margin:0;">Content Import &amp; Version State (<span class="mono">POST /api/v1/admin/import</span>)</h2>
+            <button id="dry-run-btn" type="button" class="btn-secondary">Run Import Dry-Run</button>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr><th>Stable ID</th><th>Version</th><th>State</th><th>Audit / Action</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="mono">dd-002-ts</td><td class="mono">v1</td>
+                  <td><span class="pill pill-ok">published</span></td>
+                  <td><button type="button" class="btn-secondary gov-only">Unpublish</button></td>
+                </tr>
+                <tr>
+                  <td class="mono">de-01</td><td class="mono">v1</td>
+                  <td><span class="pill pill-lavender">approved</span></td>
+                  <td><button type="button" class="btn-primary gov-only">Publish</button></td>
+                </tr>
+                <tr>
+                  <td class="mono">inc-06-ts</td><td class="mono">v1</td>
+                  <td><span class="pill pill-warn">review (blocked)</span></td>
+                  <td><span style="font-size:12px;color:var(--bw-ink-600);">Awaiting Junior/Mid decision</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="invite-head">
+          <h2 id="invite-head">Bounded Pilot Invites (<span class="mono">POST /api/v1/admin/invites</span>)</h2>
+          <p style="font-size:13px;color:var(--bw-ink-600);margin:0 0 12px;">Issues single-use expiring tokens; audited with actor and expiry. Reviewer roles cannot issue invites.</p>
+          <div style="display:grid;gap:8px;">
+            <label for="inv-email" style="font-size:12.5px;font-weight:600;">Invitee email (bounded cohort)</label>
+            <input id="inv-email" type="email" value="pilot-cand-09@example.test" style="padding:8px 10px;border:1px solid #BDBDB5;border-radius:6px;">
+            <button type="button" class="btn-primary gov-only" id="issue-inv-btn">Create 48h Single-Use Invite</button>
+          </div>
+        </section>
+      </div>
+
+      <section class="card" aria-labelledby="queue-head">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          <h2 id="queue-head" style="margin:0;">Assigned Human Scoring &amp; Dispute Queue</h2>
+          <span class="pill pill-lavender">Own assigned attempts only · Rubric pinned</span>
+        </div>
+        <div id="queue-table-wrap" style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>Attempt / Dispute</th><th>Kind</th><th>Assigned Reviewer</th><th>State</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono">att_pl_09 (APP-PL-A-TS)</td>
+                <td>Placement Design</td>
+                <td class="mono">rev_02 (you)</td>
+                <td><span class="pill pill-lavender">review_pending</span></td>
+                <td><button type="button" class="btn-primary">Score Rubric</button></td>
+              </tr>
+              <tr>
+                <td class="mono">dsp_04 (att_3c18)</td>
+                <td>Dispute · Explanation</td>
+                <td class="mono">rev_03 (non-author)</td>
+                <td><span class="pill pill-warn">under_review</span></td>
+                <td><button type="button" class="btn-secondary">Resolve Dispute</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div id="queue-empty" class="empty-box" hidden style="margin-top:10px;">
+          <strong>Review &amp; dispute queue is empty</strong>
+          <p style="margin:6px 0 0;color:var(--bw-ink-600);">No assigned attempts or open disputes require action right now.</p>
+        </div>
+      </section>
+    </div>
+
+    <div id="denied-box" class="empty-box" hidden>
+      <h2 style="color:var(--bw-danger-text);margin-bottom:8px;">403 Permission Denied (<span class="mono">forbidden_role</span>)</h2>
+      <p style="margin:0;color:var(--bw-ink-600);">Signed-in role <code class="mono">member</code> cannot access <code class="mono">/admin</code>, import pipelines, review queues, or invite issuance.</p>
+    </div>
+
+    <section id="loading-skel" class="card" hidden aria-label="Loading admin console">
+      <div class="skel" style="width:40%;"></div>
+      <div class="skel" style="width:100%;height:180px;"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const buttons = document.querySelectorAll('.state-btn');
+      const alertEl = document.getElementById('top-alert');
+      const bodyEl = document.getElementById('admin-body');
+      const deniedEl = document.getElementById('denied-box');
+      const skelEl = document.getElementById('loading-skel');
+      const queueWrap = document.getElementById('queue-table-wrap');
+      const queueEmpty = document.getElementById('queue-empty');
+      const roleSim = document.getElementById('role-sim');
+      const roleBadge = document.getElementById('role-badge');
+      const govBtns = document.querySelectorAll('.gov-only');
+
+      function applyRole(role) {
+        roleBadge.textContent = 'role: ' + role + ' · audited';
+        govBtns.forEach(b => { b.disabled = role !== 'founder'; });
+      }
+
+      function setState(state) {
+        buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.state === state)));
+        alertEl.innerHTML = '';
+        bodyEl.hidden = false;
+        deniedEl.hidden = true;
+        skelEl.hidden = true;
+        queueWrap.hidden = false;
+        queueEmpty.hidden = true;
+        roleSim.value = 'founder';
+        applyRole('founder');
+
+        if (state === 'loading') {
+          bodyEl.hidden = true;
+          skelEl.hidden = false;
+          alertEl.innerHTML = '<div class="alert alert-lavender">Loading governance queues via <code class="mono">GET /api/v1/admin/content</code> and <code class="mono">GET /api/v1/admin/reviews</code>&hellip;</div>';
+        } else if (state === 'empty') {
+          queueWrap.hidden = true;
+          queueEmpty.hidden = false;
+        } else if (state === 'import-validation') {
+          alertEl.innerHTML = '<div class="alert alert-danger" role="alert"><strong>Import rejected (<span class="mono">422 import_validation_failed</span>):</strong> <code class="mono">inc-06-ts</code> missing reconciled level policy and private/public projection check. No draft created. <span class="mono">traceId: tr_883a10</span></div>';
+        } else if (state === 'denied') {
+          roleSim.value = 'member';
+          applyRole('member');
+          bodyEl.hidden = true;
+          deniedEl.hidden = false;
+        } else if (state === 'conflict') {
+          alertEl.innerHTML = '<div class="alert alert-warn" role="alert"><strong>Version conflict (<span class="mono">409 version_conflict</span>):</strong> Published <code class="mono">dd-002-ts v1</code> is immutable; create <code class="mono">v2</code> for edits.</div>';
+        } else if (state === 'pending') {
+          alertEl.innerHTML = '<div class="alert alert-lavender"><strong>Pending reviewer assignment:</strong> 4 qualitative attempts await assigned human rubric scores.</div>';
+        } else if (state === 'error') {
+          bodyEl.hidden = true;
+          alertEl.innerHTML = '<div class="alert alert-danger" role="alert"><strong>Admin API error (<span class="mono">503 service_unavailable</span>):</strong> Governance service timed out. <span class="mono">traceId: tr_904c21</span></div>';
+        }
+      }
+
+      buttons.forEach(b => b.addEventListener('click', () => setState(b.dataset.state)));
+      roleSim.addEventListener('change', () => {
+        if (roleSim.value === 'member') {
+          setState('denied');
+        } else {
+          setState('ready');
+          roleSim.value = roleSim.value;
+          applyRole(roleSim.value);
+        }
+      });
+      document.getElementById('dry-run-btn').addEventListener('click', () => setState('import-validation'));
+      document.getElementById('issue-inv-btn').addEventListener('click', () => {
+        alertEl.innerHTML = '<div class="alert alert-ok"><strong>Invite created (<span class="mono">201</span>):</strong> Bounded 48h single-use invite logged to audit trail.</div>';
+      });
+    })();
+  </script>
+</body>
+</html>

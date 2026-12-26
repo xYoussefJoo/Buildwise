@@ -1,0 +1,382 @@
+{
+  "schema": "buildwise.mvp-content-catalog",
+  "version": 1,
+  "status": "proposed-planning-metadata",
+  "notes": [
+    "Not an exercise key or import payload; contains no solutions or participant data.",
+    "Only publish with reviewer approval. Existing cohort placement forms are excluded. Go executable exercises and senior content deferred."
+  ],
+  "pillars": [
+    {
+      "id": "CR",
+      "slug": "code-review",
+      "title": "Code Review & Software Craftsmanship",
+      "priority": "primary",
+      "topics": [
+        "clean-code",
+        "solid",
+        "design-patterns",
+        "refactoring",
+        "testing",
+        "security",
+        "performance"
+      ]
+    },
+    {
+      "id": "DE",
+      "slug": "data-engineering",
+      "title": "Data Engineering",
+      "priority": "starter",
+      "topics": [
+        "data-modeling",
+        "sql-indexing",
+        "storage-choice",
+        "transactions",
+        "replication-cache-queues"
+      ]
+    },
+    {
+      "id": "TD",
+      "slug": "technology-decisions",
+      "title": "Technology Decisions",
+      "priority": "starter",
+      "topics": [
+        "language-runtime",
+        "framework-ecosystem",
+        "architecture-decision-records"
+      ]
+    },
+    {
+      "id": "SD",
+      "slug": "system-design",
+      "title": "System Design",
+      "priority": "starter",
+      "topics": [
+        "requirements-api",
+        "component-boundaries",
+        "scale-performance",
+        "reliability-consistency"
+      ]
+    },
+    {
+      "id": "TR",
+      "slug": "troubleshooting",
+      "title": "Troubleshooting",
+      "priority": "starter",
+      "topics": [
+        "investigation",
+        "logs-metrics-traces",
+        "performance-correctness",
+        "postmortems"
+      ]
+    },
+    {
+      "id": "AE",
+      "slug": "agentic-engineering",
+      "title": "AI & Agentic Engineering",
+      "priority": "starter",
+      "topics": [
+        "prompt-context",
+        "spec-driven-development",
+        "orchestration-tools",
+        "verification",
+        "security",
+        "cost-quality"
+      ]
+    },
+    {
+      "id": "EP",
+      "slug": "engineering-practice",
+      "title": "Engineering Practice & Assessment",
+      "priority": "starter",
+      "topics": [
+        "git-github",
+        "ci-cd",
+        "docker-deployment",
+        "documentation",
+        "assessment-capstone"
+      ]
+    }
+  ],
+  "tracks": [
+    {
+      "id": "ts",
+      "status": "active-pilot",
+      "label": "TypeScript / Node"
+    },
+    {
+      "id": "dotnet",
+      "status": "active-pilot",
+      "label": "C# / .NET"
+    },
+    {
+      "id": "go",
+      "status": "planned-executable",
+      "label": "Go (decision content now)"
+    }
+  ],
+  "levels": [
+    {
+      "id": "junior",
+      "status": "pilot"
+    },
+    {
+      "id": "mid",
+      "status": "pilot"
+    },
+    {
+      "id": "senior",
+      "status": "planned"
+    }
+  ],
+  "exerciseInstances": [
+    {
+      "id": "DEMO-001",
+      "pillar": "CR",
+      "type": "demo",
+      "track": "ts",
+      "level": "junior",
+      "state": "existing-needs-publication-check",
+      "scored": false,
+      "sourceSpecId": "dd-001-user-search-ts",
+      "aiAllowed": true
+    },
+    {
+      "id": "DD-002-TS",
+      "pillar": "CR",
+      "type": "daily-diff",
+      "track": "ts",
+      "level": "junior",
+      "state": "existing-needs-senior-approval",
+      "scored": true,
+      "sourceSpecId": "dd-002-csv-export-ts",
+      "aiAllowed": true
+    },
+    {
+      "id": "DD-002-DOTNET",
+      "pillar": "CR",
+      "type": "daily-diff",
+      "track": "dotnet",
+      "level": "junior",
+      "state": "existing-needs-senior-approval",
+      "scored": true,
+      "sourceSpecId": "dd-002-csv-export-dotnet",
+      "aiAllowed": true
+    },
+    {
+      "id": "DD-003-TS",
+      "pillar": "CR",
+      "type": "daily-diff",
+      "track": "ts",
+      "level": "junior",
+      "state": "existing-needs-senior-approval",
+      "scored": true,
+      "sourceSpecId": "dd-003-login-rate-limit-ts",
+      "aiAllowed": true
+    },
+    {
+      "id": "DD-003-DOTNET",
+      "pillar": "CR",
+      "type": "daily-diff",
+      "track": "dotnet",
+      "level": "junior",
+      "state": "existing-needs-senior-approval",
+      "scored": true,
+      "sourceSpecId": "dd-003-login-rate-limit-dotnet",
+      "aiAllowed": true
+    },
+    {
+      "id": "DD-004-TS",
+      "pillar": "CR",
+      "type": "daily-diff",
+      "track": "ts",
+      "level": "mid",
+      "state": "existing-needs-senior-approval",
+      "scored": true,
+      "sourceSpecId": "dd-004-catalog-cache-ts",
+      "aiAllowed": true
+    },
+    {
+      "id": "DD-004-DOTNET",
+      "pillar": "CR",
+      "type": "daily-diff",
+      "track": "dotnet",
+      "level": "mid",
+      "state": "existing-needs-senior-approval",
+      "scored": true,
+      "sourceSpecId": "dd-004-catalog-cache-dotnet",
+      "aiAllowed": true
+    },
+    {
+      "id": "DD-005-TS",
+      "pillar": "CR",
+      "type": "daily-diff",
+      "track": "ts",
+      "level": "mid",
+      "state": "existing-needs-senior-approval",
+      "scored": true,
+      "sourceSpecId": "dd-005-payment-retries-ts",
+      "aiAllowed": true
+    },
+    {
+      "id": "DD-005-DOTNET",
+      "pillar": "CR",
+      "type": "daily-diff",
+      "track": "dotnet",
+      "level": "mid",
+      "state": "existing-needs-senior-approval",
+      "scored": true,
+      "sourceSpecId": "dd-005-payment-retries-dotnet",
+      "aiAllowed": true
+    },
+    {
+      "id": "INC-06-TS",
+      "pillar": "TR",
+      "type": "incident",
+      "track": "ts",
+      "level": "mid",
+      "state": "existing-needs-senior-approval",
+      "scored": true,
+      "sourceSpecId": "inc-06-double-booking-ts",
+      "aiAllowed": true
+    },
+    {
+      "id": "INC-06-DOTNET",
+      "pillar": "TR",
+      "type": "incident",
+      "track": "dotnet",
+      "level": "mid",
+      "state": "existing-needs-senior-approval",
+      "scored": true,
+      "sourceSpecId": "inc-06-double-booking-dotnet",
+      "aiAllowed": true
+    },
+    {
+      "id": "DE-01",
+      "pillar": "DE",
+      "type": "data-design",
+      "track": "shared",
+      "level": "junior",
+      "state": "planned-author",
+      "scored": true,
+      "sourceSpecId": null,
+      "aiAllowed": true
+    },
+    {
+      "id": "TD-01",
+      "pillar": "TD",
+      "type": "decision",
+      "track": "shared",
+      "level": "junior",
+      "state": "planned-author",
+      "scored": true,
+      "sourceSpecId": null,
+      "aiAllowed": true
+    },
+    {
+      "id": "SD-01",
+      "pillar": "SD",
+      "type": "system-design",
+      "track": "shared",
+      "level": "junior",
+      "state": "planned-author",
+      "scored": true,
+      "sourceSpecId": null,
+      "aiAllowed": true
+    },
+    {
+      "id": "AE-01",
+      "pillar": "AE",
+      "type": "agentic-task",
+      "track": "shared",
+      "level": "mid",
+      "state": "planned-author",
+      "scored": true,
+      "sourceSpecId": null,
+      "aiAllowed": true
+    },
+    {
+      "id": "EP-01",
+      "pillar": "EP",
+      "type": "decision",
+      "track": "shared",
+      "level": "junior",
+      "state": "planned-author",
+      "scored": true,
+      "sourceSpecId": null,
+      "aiAllowed": true
+    },
+    {
+      "id": "CAP-01",
+      "pillar": "EP",
+      "type": "capstone",
+      "track": "shared",
+      "level": "mid",
+      "state": "planned-author",
+      "scored": true,
+      "sourceSpecId": null,
+      "aiAllowed": true
+    },
+    {
+      "id": "APP-PL-A-TS",
+      "pillar": "cross-pillar",
+      "type": "placement",
+      "track": "ts",
+      "level": "unassessed",
+      "state": "planned-sealed-author",
+      "scored": true,
+      "sourceSpecId": null,
+      "aiAllowed": false
+    },
+    {
+      "id": "APP-PL-B-TS",
+      "pillar": "cross-pillar",
+      "type": "placement",
+      "track": "ts",
+      "level": "unassessed",
+      "state": "planned-sealed-author",
+      "scored": true,
+      "sourceSpecId": null,
+      "aiAllowed": false
+    },
+    {
+      "id": "APP-PL-A-DOTNET",
+      "pillar": "cross-pillar",
+      "type": "placement",
+      "track": "dotnet",
+      "level": "unassessed",
+      "state": "planned-sealed-author",
+      "scored": true,
+      "sourceSpecId": null,
+      "aiAllowed": false
+    },
+    {
+      "id": "APP-PL-B-DOTNET",
+      "pillar": "cross-pillar",
+      "type": "placement",
+      "track": "dotnet",
+      "level": "unassessed",
+      "state": "planned-sealed-author",
+      "scored": true,
+      "sourceSpecId": null,
+      "aiAllowed": false
+    }
+  ],
+  "excludedSpecIds": [
+    "pl-p1-password-reset-ts",
+    "pl-p1-password-reset-dotnet",
+    "pl-p2-order-history-ts",
+    "pl-p2-order-history-dotnet"
+  ],
+  "visibility": {
+    "cohortPlacement": "sealed",
+    "appPlacement": "new-authoring-required",
+    "publicDemo": "non-baseline"
+  },
+  "expected": {
+    "scoredOrEvaluable": 20,
+    "demo": 1,
+    "activeTrackCount": 2,
+    "pillarCount": 7
+  }
+}

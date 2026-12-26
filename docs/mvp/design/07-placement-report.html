@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Buildwise — Frame 07: Placement Report (/placement/[attemptId]/result)</title>
+  <style>
+    :root {
+      --bw-ink-950: #111317;
+      --bw-ink-900: #181B21;
+      --bw-ink-800: #232832;
+      --bw-ink-700: #343A46;
+      --bw-ink-600: #4B5260;
+      --bw-ink-500: #5B6270;
+      --bw-surface-canvas: #F7F7F4;
+      --bw-surface-card: #FFFFFF;
+      --bw-surface-subtle: #EFEEE9;
+      --bw-border-subtle: #DCDCD6;
+      --bw-electric: #22E58B;
+      --bw-electric-hover: #1AD17C;
+      --bw-electric-ink: #0A1610;
+      --bw-electric-tint: #E6FAF0;
+      --bw-electric-text: #085C35;
+      --bw-electric-border: #9CE8C3;
+      --bw-lavender-tint: #F0EEFA;
+      --bw-lavender-text: #473A9E;
+      --bw-lavender-border: #D3CBF3;
+      --bw-danger-tint: #FEF2F2;
+      --bw-danger-text: #A61B1B;
+      --bw-danger-border: #FACAC6;
+      --bw-warn-tint: #FFF7ED;
+      --bw-warn-text: #8F4207;
+      --bw-warn-border: #FAD4A6;
+      --bw-font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --bw-font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Consolas, monospace;
+      --bw-radius-sm: 6px;
+      --bw-radius-md: 10px;
+      --bw-radius-lg: 14px;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    body {
+      margin: 0; background: var(--bw-surface-canvas); color: var(--bw-ink-950);
+      font-family: var(--bw-font-sans); font-size: 15px; line-height: 1.55;
+    }
+    :focus-visible { outline: 2px solid var(--bw-electric); outline-offset: 2px; }
+    .skip-link {
+      position: absolute; left: -9999px; top: 8px; background: var(--bw-electric); color: var(--bw-electric-ink);
+      padding: 8px 14px; border-radius: var(--bw-radius-sm); font-weight: 600; z-index: 100;
+    }
+    .skip-link:focus { left: 16px; }
+    .gate-bar {
+      background: #0B0D10; color: #D1D5DB; border-bottom: 1px solid #252A34;
+      padding: 8px 24px; display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; flex-wrap: wrap; font-size: 12px;
+    }
+    .gate-nav, .gate-states { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .gate-link {
+      color: #E5E7EB; text-decoration: none; padding: 4px 8px; border-radius: 4px;
+      border: 1px solid #343A46; font-family: var(--bw-font-mono); font-size: 11px;
+    }
+    .gate-link:hover { border-color: var(--bw-electric); color: #FFFFFF; }
+    .state-btn {
+      background: #181B21; color: #D1D5DB; border: 1px solid #343A46; border-radius: 5px;
+      padding: 5px 10px; font-size: 12px; font-weight: 500; cursor: pointer; min-height: 30px;
+    }
+    .state-btn[aria-pressed="true"] {
+      background: var(--bw-electric); color: var(--bw-electric-ink); border-color: var(--bw-electric); font-weight: 700;
+    }
+    .app-header {
+      background: var(--bw-ink-950); color: #FFFFFF; border-bottom: 1px solid var(--bw-ink-800);
+      padding: 0 32px; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .nav-left { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #FFFFFF; }
+    .brand-name { font-weight: 700; letter-spacing: 0.05em; font-size: 14px; }
+    .main-nav { display: flex; align-items: center; gap: 4px; }
+    .nav-link {
+      color: #C4C9D4; text-decoration: none; font-size: 13.5px; font-weight: 500;
+      padding: 16px 12px; border-bottom: 2px solid transparent;
+    }
+    .nav-link[aria-current="page"] { color: #FFFFFF; font-weight: 600; border-bottom-color: var(--bw-electric); }
+    .member-chip {
+      background: var(--bw-ink-900); border: 1px solid var(--bw-ink-700); color: #E5E7EB;
+      padding: 5px 10px; border-radius: 999px; font-family: var(--bw-font-mono); font-size: 12px;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 32px 32px 64px; }
+    .alert {
+      display: flex; gap: 10px; align-items: flex-start; padding: 13px 16px; border-radius: var(--bw-radius-md);
+      border: 1px solid transparent; font-size: 13.5px; margin-bottom: 20px;
+    }
+    .alert-lavender { background: var(--bw-lavender-tint); border-color: var(--bw-lavender-border); color: var(--bw-lavender-text); }
+    .alert-ok { background: var(--bw-electric-tint); border-color: var(--bw-electric-border); color: var(--bw-electric-text); }
+    .alert-warn { background: var(--bw-warn-tint); border-color: var(--bw-warn-border); color: var(--bw-warn-text); }
+    .alert-danger { background: var(--bw-danger-tint); border-color: var(--bw-danger-border); color: var(--bw-danger-text); }
+    .head-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+    h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: -0.02em; text-wrap: balance; }
+    h2 { margin: 0 0 12px; font-size: 17px; }
+    .mono { font-family: var(--bw-font-mono); font-variant-numeric: tabular-nums; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600;
+      padding: 4px 10px; border-radius: 999px; border: 1px solid transparent; font-variant-numeric: tabular-nums;
+    }
+    .pill-lavender { background: var(--bw-lavender-tint); border-color: var(--bw-lavender-border); color: var(--bw-lavender-text); }
+    .pill-ok { background: var(--bw-electric-tint); border-color: var(--bw-electric-border); color: var(--bw-electric-text); }
+    .pill-warn { background: var(--bw-warn-tint); border-color: var(--bw-warn-border); color: var(--bw-warn-text); }
+    /* Separate Metrics Grid (never conflate!) */
+    .metrics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 22px; }
+    .card {
+      background: var(--bw-surface-card); border: 1px solid var(--bw-border-subtle);
+      border-radius: var(--bw-radius-lg); padding: 22px;
+    }
+    .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+    .stat-box {
+      background: var(--bw-surface-canvas); border: 1px solid var(--bw-border-subtle);
+      border-radius: var(--bw-radius-md); padding: 12px;
+    }
+    .stat-k { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--bw-ink-500); font-weight: 600; }
+    .stat-v { font-size: 22px; font-weight: 700; color: var(--bw-ink-950); margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .rubric-list { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 8px; }
+    .rubric-row {
+      display: flex; justify-content: space-between; align-items: center; padding: 9px 12px;
+      border-radius: var(--bw-radius-sm); background: var(--bw-surface-canvas); border: 1px solid var(--bw-border-subtle);
+      font-size: 13.5px;
+    }
+    .grid-bottom { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 20px; align-items: start; }
+    .btn-primary {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px;
+      border-radius: var(--bw-radius-sm); background: var(--bw-electric); color: var(--bw-electric-ink);
+      border: 1px solid #16B86C; font-weight: 700; font-size: 14px; text-decoration: none; cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--bw-electric-hover); }
+    .btn-secondary {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 14px;
+      border-radius: var(--bw-radius-sm); background: var(--bw-surface-subtle); color: var(--bw-ink-950);
+      border: 1px solid var(--bw-border-subtle); font-weight: 600; font-size: 13.5px; cursor: pointer;
+    }
+    select {
+      width: 100%; min-height: 42px; padding: 8px 10px; border: 1px solid #BDBDB5;
+      border-radius: var(--bw-radius-sm); font-family: var(--bw-font-sans); font-size: 14px; background: #FFFFFF;
+    }
+    .skel { height: 14px; border-radius: 5px; background: #EAE9E3; margin-bottom: 12px; }
+    @media (max-width: 900px) {
+      .metrics-grid, .grid-bottom, .stat-row { grid-template-columns: 1fr; }
+      .container { padding: 20px 16px 48px; }
+      .app-header, .gate-bar { padding-left: 16px; padding-right: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to placement report</a>
+
+  <div class="gate-bar" role="region" aria-label="Design gate state inspector">
+    <div class="gate-nav">
+      <a class="gate-link" href="./06-placement-workspace.html">&larr; 06 Workspace</a>
+      <span class="mono">Frame 07 · /placement/[attemptId]/result</span>
+      <a class="gate-link" href="./13-daily-diff-workspace.html">Next: 13 Daily Diff &rarr;</a>
+    </div>
+    <div class="gate-states" role="group" aria-label="View states">
+      <span>State:</span>
+      <button type="button" class="state-btn" data-state="pending" aria-pressed="true">Pending Human Review</button>
+      <button type="button" class="state-btn" data-state="partial" aria-pressed="false">Partial Result</button>
+      <button type="button" class="state-btn" data-state="finalized" aria-pressed="false">Finalized Recommendation</button>
+      <button type="button" class="state-btn" data-state="disputed" aria-pressed="false">Disputed / Updated</button>
+      <button type="button" class="state-btn" data-state="loading" aria-pressed="false">Loading</button>
+      <button type="button" class="state-btn" data-state="error" aria-pressed="false">Error</button>
+    </div>
+  </div>
+
+  <header class="app-header">
+    <div class="nav-left">
+      <a class="brand" href="./index.html" aria-label="Buildwise home">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect width="28" height="28" rx="6" fill="#181B21" stroke="#343A46"/>
+          <path d="M7 9H15V13H11V19H7V9Z" fill="#F7F7F4"/>
+          <path d="M13 15H21V19H13V15Z" fill="#9B8FFF"/>
+          <rect x="17" y="8" width="4" height="4" rx="1" fill="#22E58B"/>
+        </svg>
+        <span class="brand-name">BUILDWISE</span>
+      </a>
+      <nav class="main-nav" aria-label="Member navigation">
+        <a class="nav-link" href="./05-placement-brief.html" aria-current="page">Placement</a>
+        <a class="nav-link" href="./13-daily-diff-workspace.html">Daily Diff</a>
+        <a class="nav-link" href="./15-results.html">Results</a>
+      </nav>
+    </div>
+    <span class="member-chip">mem_7f3a · TS / Node</span>
+  </header>
+
+  <main id="main-content" class="container">
+    <div id="top-alert" role="status" aria-live="polite"></div>
+
+    <div id="report-body">
+      <div class="head-row">
+        <div>
+          <h1>Placement Report · <span class="mono">APP-PL-A-TS v1</span></h1>
+          <div style="font-size:13.5px;color:var(--bw-ink-600);">Fresh app-only baseline form · Cohort <code class="mono">P1/P2</code> &amp; public <code class="mono">DD-001</code> excluded · <span class="mono" id="revision-label">scoreRevision: provisional</span></div>
+        </div>
+        <span id="rec-badge" class="pill pill-lavender">Recommendation: pending_design_review</span>
+      </div>
+
+      <!-- Two separate scale cards: never combine into one percentage -->
+      <section class="metrics-grid" aria-label="Separate placement metrics">
+        <article class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <h2 style="margin:0;">Part A · Deterministic Catch</h2>
+            <span class="pill pill-ok">Automated · Key-Pinned</span>
+          </div>
+          <p style="font-size:13px;color:var(--bw-ink-600);margin:6px 0 0;">One-to-one matching against the sealed form key. AI cannot alter catch/miss counts.</p>
+          <div class="stat-row">
+            <div class="stat-box">
+              <div class="stat-k">Caught</div>
+              <div class="stat-v" id="caught-val">2 / 3</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-k">Missed</div>
+              <div class="stat-v" id="missed-val">1</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-k">False Alarms</div>
+              <div class="stat-v" id="fa-val">0</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <h2 style="margin:0;">Part B · Human Design Score</h2>
+            <span id="design-status-pill" class="pill pill-lavender">Pending Human Reviewer</span>
+          </div>
+          <p style="font-size:13px;color:var(--bw-ink-600);margin:6px 0 0;">Scored on a separate <span class="mono">0–10</span> rubric (5 dimensions, <span class="mono">0–2</span> each). Never merged into catch %.</p>
+          <ul class="rubric-list" id="rubric-list">
+            <li class="rubric-row"><span>Data integrity &amp; constraints</span><span class="mono" data-r="1">null (pending)</span></li>
+            <li class="rubric-row"><span>Idempotency &amp; concurrency</span><span class="mono" data-r="2">null (pending)</span></li>
+            <li class="rubric-row"><span>Failure modes &amp; verification test</span><span class="mono" data-r="3">null (pending)</span></li>
+            <li class="rubric-row"><strong>Total Design Score</strong><strong class="mono" id="design-total">null / 10</strong></li>
+          </ul>
+        </article>
+      </section>
+
+      <section class="grid-bottom" aria-label="Recommendation and next action">
+        <article class="card">
+          <h2>Level Recommendation &amp; Override</h2>
+          <p id="rec-explanation" style="font-size:14px;color:var(--bw-ink-600);">
+            Placement rule: <strong>Mid</strong> requires deterministic catch <code class="mono">&ge; 2/3</code> <em>and</em> human design score <code class="mono">&ge; 6/10</code>. Until the human design review finishes, recommendation stays <code class="mono">pending_design_review</code>.
+          </p>
+          <div style="background:var(--bw-surface-canvas);border:1px solid var(--bw-border-subtle);border-radius:var(--bw-radius-md);padding:14px;margin-top:14px;">
+            <label for="override-select" style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;">Member level preference (<code class="mono">member_override</code> — never erases recommendation)</label>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <select id="override-select" style="flex:1;min-width:220px;">
+                <option value="none" selected>Follow server recommendation</option>
+                <option value="junior">Practice at Junior level</option>
+                <option value="mid">Practice at Mid level</option>
+              </select>
+              <button type="button" class="btn-secondary" id="save-override-btn">Save preference</button>
+            </div>
+          </div>
+          <p style="font-size:12.5px;color:var(--bw-ink-500);margin:14px 0 0;">
+            Answer key prose stays sealed so your equivalent A/B unseen form remains valid for a future paired retest.
+          </p>
+        </article>
+
+        <aside class="card">
+          <h2>Next Action</h2>
+          <p style="font-size:14px;color:var(--bw-ink-600);">Begin your first cleared Daily Diff practice in TypeScript while your placement design response is in review.</p>
+          <a class="btn-primary" href="./13-daily-diff-workspace.html" style="width:100%;margin-top:8px;">Start Daily Diff practice &rarr;</a>
+          <button type="button" class="btn-secondary" id="dispute-btn" style="width:100%;margin-top:10px;">Flag score for revision review</button>
+        </aside>
+      </section>
+    </div>
+
+    <section id="loading-skeleton" class="card" hidden aria-label="Loading placement report">
+      <div class="skel" style="width:40%;height:20px;"></div>
+      <div class="skel" style="width:100%;height:140px;"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const alertEl = document.getElementById('top-alert');
+      const reportBody = document.getElementById('report-body');
+      const skelEl = document.getElementById('loading-skeleton');
+      const recBadge = document.getElementById('rec-badge');
+      const designStatusPill = document.getElementById('design-status-pill');
+      const designTotal = document.getElementById('design-total');
+      const revLabel = document.getElementById('revision-label');
+      const recExpl = document.getElementById('rec-explanation');
+      const buttons = document.querySelectorAll('.state-btn');
+
+      function setRubric(vals, totalText) {
+        document.querySelectorAll('[data-r]').forEach((el, idx) => { el.textContent = vals[idx]; });
+        designTotal.textContent = totalText;
+      }
+
+      function setState(state) {
+        buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.state === state)));
+        alertEl.innerHTML = '';
+        reportBody.hidden = false;
+        skelEl.hidden = true;
+
+        if (state === 'pending') {
+          recBadge.textContent = 'Recommendation: pending_design_review';
+          recBadge.className = 'pill pill-lavender';
+          designStatusPill.textContent = 'Pending Human Reviewer';
+          designStatusPill.className = 'pill pill-lavender';
+          revLabel.textContent = 'scoreRevision: provisional';
+          setRubric(['null (pending)', 'null (pending)', 'null (pending)'], 'null / 10');
+          alertEl.innerHTML = '<div class="alert alert-lavender"><strong>Human design review pending (<span class="mono">humanReviewPending: true</span>):</strong> Deterministic catch counts are ready, and a reviewer is grading your Part B response. No AI auto-score is invented.</div>';
+        } else if (state === 'partial') {
+          recBadge.textContent = 'Recommendation: pending_design_review';
+          recBadge.className = 'pill pill-warn';
+          designStatusPill.textContent = 'In Review (1 / 3 dimensions)';
+          designStatusPill.className = 'pill pill-warn';
+          revLabel.textContent = 'scoreRevision: provisional';
+          setRubric(['2 / 2 (provisional)', 'pending', 'pending'], 'partial / 10');
+          alertEl.innerHTML = '<div class="alert alert-warn"><strong>Partial review in progress:</strong> Catch metrics are locked; final recommendation unlocks once all design rubric dimensions are finalized.</div>';
+        } else if (state === 'finalized') {
+          recBadge.textContent = 'Recommendation: mid';
+          recBadge.className = 'pill pill-ok';
+          designStatusPill.textContent = 'Finalized by Reviewer';
+          designStatusPill.className = 'pill pill-ok';
+          revLabel.textContent = 'scoreRevision: rev_02 (final)';
+          setRubric(['2 / 2', '3 / 4', '2 / 4'], '7 / 10');
+          recExpl.innerHTML = '<strong>Server recommendation: <code class="mono">mid</code>.</strong> Criteria met: deterministic catch <code class="mono">2 / 3 (&ge; 2/3)</code> and human design score <code class="mono">7 / 10 (&ge; 6/10)</code>.';
+          alertEl.innerHTML = '<div class="alert alert-ok"><strong>Placement finalized:</strong> Reviewer finalized your design rubric. You may accept the <code class="mono">mid</code> recommendation or record a separate <code class="mono">member_override</code>.</div>';
+        } else if (state === 'disputed') {
+          recBadge.textContent = 'Recommendation: mid (revised)';
+          recBadge.className = 'pill pill-warn';
+          designStatusPill.textContent = 'Superseded -> rev_03 final';
+          designStatusPill.className = 'pill pill-warn';
+          revLabel.textContent = 'disputeState: resolved (rev_01 superseded)';
+          setRubric(['2 / 2', '4 / 4', '2 / 4'], '8 / 10');
+          alertEl.innerHTML = '<div class="alert alert-warn"><strong>Score revision audit recorded:</strong> Prior revision <code class="mono">rev_01</code> marked <code class="mono">superseded</code>; independent reviewer issued <code class="mono">rev_03 (final)</code> without altering history.</div>';
+        } else if (state === 'loading') {
+          reportBody.hidden = true;
+          skelEl.hidden = false;
+          alertEl.innerHTML = '<div class="alert alert-lavender">Fetching placement result from <code class="mono">GET /api/v1/attempts/att_91c2/result</code>&hellip;</div>';
+        } else if (state === 'error') {
+          reportBody.hidden = true;
+          alertEl.innerHTML = '<div class="alert alert-danger" role="alert"><strong>Could not load placement report (<span class="mono">403 forbidden</span>):</strong> Resource ownership check failed or session expired. <span class="mono">traceId: tr_90b211fe</span></div>';
+        }
+      }
+
+      buttons.forEach(btn => btn.addEventListener('click', () => setState(btn.dataset.state)));
+      document.getElementById('dispute-btn').addEventListener('click', () => setState('disputed'));
+      document.getElementById('save-override-btn').addEventListener('click', () => {
+        const val = document.getElementById('override-select').value;
+        alertEl.innerHTML = '<div class="alert alert-ok">Saved <code class="mono">member_override: ' + val + '</code>. Original recommendation remains preserved in audit history.</div>';
+      });
+      setState('pending');
+    })();
+  </script>
+</body>
+</html>

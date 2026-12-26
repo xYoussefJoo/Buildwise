@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Buildwise — Frame 17: Progress &amp; Baseline Comparison (/app/progress)</title>
+  <style>
+    :root {
+      --bw-ink-950: #111317;
+      --bw-ink-900: #181B21;
+      --bw-ink-800: #232832;
+      --bw-ink-700: #343A46;
+      --bw-ink-600: #4B5260;
+      --bw-ink-500: #5B6270;
+      --bw-surface-canvas: #F7F7F4;
+      --bw-surface-card: #FFFFFF;
+      --bw-surface-subtle: #EFEEE9;
+      --bw-border-subtle: #DCDCD6;
+      --bw-electric: #22E58B;
+      --bw-electric-hover: #1AD17C;
+      --bw-electric-ink: #0A1610;
+      --bw-electric-tint: #E6FAF0;
+      --bw-electric-text: #085C35;
+      --bw-electric-border: #9CE8C3;
+      --bw-lavender-tint: #F0EEFA;
+      --bw-lavender-text: #473A9E;
+      --bw-lavender-border: #D3CBF3;
+      --bw-danger-tint: #FEF2F2;
+      --bw-danger-text: #A61B1B;
+      --bw-danger-border: #FACAC6;
+      --bw-warn-tint: #FFF7ED;
+      --bw-warn-text: #8F4207;
+      --bw-warn-border: #FAD4A6;
+      --bw-font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --bw-font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Consolas, monospace;
+      --bw-radius-sm: 6px;
+      --bw-radius-md: 10px;
+      --bw-radius-lg: 14px;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    body {
+      margin: 0; background: var(--bw-surface-canvas); color: var(--bw-ink-950);
+      font-family: var(--bw-font-sans); font-size: 15px; line-height: 1.55;
+    }
+    :focus-visible { outline: 2px solid var(--bw-electric); outline-offset: 2px; }
+    .skip-link {
+      position: absolute; left: -9999px; top: 8px; background: var(--bw-electric); color: var(--bw-electric-ink);
+      padding: 8px 14px; border-radius: var(--bw-radius-sm); font-weight: 600; z-index: 100;
+    }
+    .skip-link:focus { left: 16px; }
+    .gate-bar {
+      background: #0B0D10; color: #D1D5DB; border-bottom: 1px solid #252A34;
+      padding: 8px 24px; display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; flex-wrap: wrap; font-size: 12px;
+    }
+    .gate-nav, .gate-states { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .gate-link {
+      color: #E5E7EB; text-decoration: none; padding: 4px 8px; border-radius: 4px;
+      border: 1px solid #343A46; font-family: var(--bw-font-mono); font-size: 11px;
+    }
+    .gate-link:hover { border-color: var(--bw-electric); color: #FFFFFF; }
+    .state-btn {
+      background: #181B21; color: #D1D5DB; border: 1px solid #343A46; border-radius: 5px;
+      padding: 5px 10px; font-size: 12px; font-weight: 500; cursor: pointer; min-height: 30px;
+    }
+    .state-btn[aria-pressed="true"] {
+      background: var(--bw-electric); color: var(--bw-electric-ink); border-color: var(--bw-electric); font-weight: 700;
+    }
+    .app-header {
+      background: var(--bw-ink-950); color: #FFFFFF; border-bottom: 1px solid var(--bw-ink-800);
+      padding: 0 24px; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .nav-left { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #FFFFFF; }
+    .brand-name { font-weight: 700; letter-spacing: 0.05em; font-size: 14px; }
+    .main-nav { display: flex; align-items: center; gap: 2px; flex-wrap: wrap; }
+    .nav-link {
+      color: #C4C9D4; text-decoration: none; font-size: 13px; font-weight: 500;
+      padding: 16px 10px; border-bottom: 2px solid transparent; white-space: nowrap;
+    }
+    .nav-link[aria-current="page"] { color: #FFFFFF; font-weight: 600; border-bottom-color: var(--bw-electric); }
+    .member-chip {
+      background: var(--bw-ink-900); border: 1px solid var(--bw-ink-700); color: #E5E7EB;
+      padding: 5px 10px; border-radius: 999px; font-family: var(--bw-font-mono); font-size: 12px;
+    }
+    .container { max-width: 1240px; margin: 0 auto; padding: 28px 24px 64px; }
+    .mono { font-family: var(--bw-font-mono); font-variant-numeric: tabular-nums; }
+    h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: -0.02em; }
+    h2 { margin: 0 0 12px; font-size: 17px; }
+    .pill {
+      display: inline-flex; align-items: center; font-size: 12px; font-weight: 600;
+      padding: 3px 9px; border-radius: 999px; border: 1px solid transparent; font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .pill-ok { background: var(--bw-electric-tint); border-color: var(--bw-electric-border); color: var(--bw-electric-text); }
+    .pill-lavender { background: var(--bw-lavender-tint); border-color: var(--bw-lavender-border); color: var(--bw-lavender-text); }
+    .pill-warn { background: var(--bw-warn-tint); border-color: var(--bw-warn-border); color: var(--bw-warn-text); }
+    .pill-neutral { background: var(--bw-surface-subtle); border-color: var(--bw-border-subtle); color: var(--bw-ink-600); }
+    .alert {
+      display: flex; gap: 10px; align-items: flex-start; padding: 12px 16px; border-radius: var(--bw-radius-md);
+      border: 1px solid transparent; font-size: 13.5px; margin-bottom: 18px;
+    }
+    .alert-lavender { background: var(--bw-lavender-tint); border-color: var(--bw-lavender-border); color: var(--bw-lavender-text); }
+    .alert-warn { background: var(--bw-warn-tint); border-color: var(--bw-warn-border); color: var(--bw-warn-text); }
+    .alert-danger { background: var(--bw-danger-tint); border-color: var(--bw-danger-border); color: var(--bw-danger-text); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+    .card {
+      background: var(--bw-surface-card); border: 1px solid var(--bw-border-subtle);
+      border-radius: var(--bw-radius-lg); padding: 20px;
+    }
+    .compare-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+    .compare-box {
+      background: var(--bw-surface-canvas); border: 1px solid var(--bw-border-subtle);
+      border-radius: var(--bw-radius-md); padding: 14px;
+    }
+    .table-wrap {
+      background: var(--bw-surface-card); border: 1px solid var(--bw-border-subtle);
+      border-radius: var(--bw-radius-lg); overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--bw-border-subtle); }
+    th { background: var(--bw-surface-subtle); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--bw-ink-600); }
+    tr:last-child td { border-bottom: 0; }
+    .empty-box {
+      background: var(--bw-surface-card); border: 1px dashed #BDBDB5; border-radius: var(--bw-radius-lg);
+      padding: 36px 24px; text-align: center;
+    }
+    .skel { height: 14px; border-radius: 5px; background: #EAE9E3; margin-bottom: 12px; }
+    @media (max-width: 960px) {
+      .grid-2, .compare-row { grid-template-columns: 1fr; }
+      .container, .app-header, .gate-bar { padding-left: 16px; padding-right: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to progress analytics</a>
+
+  <div class="gate-bar" role="region" aria-label="Design gate state inspector">
+    <div class="gate-nav">
+      <a class="gate-link" href="./16-mistake-map.html">&larr; 16 Mistake Map</a>
+      <span class="mono">Frame 17 · /app/progress</span>
+      <a class="gate-link" href="./18-admin.html">Next: 18 Admin &rarr;</a>
+    </div>
+    <div class="gate-states" role="group" aria-label="View states">
+      <span>State:</span>
+      <button type="button" class="state-btn" data-state="active" aria-pressed="true">Active Trends</button>
+      <button type="button" class="state-btn" data-state="loading" aria-pressed="false">Loading</button>
+      <button type="button" class="state-btn" data-state="no-retest" aria-pressed="false">No Paired Retest</button>
+      <button type="button" class="state-btn" data-state="pending" aria-pressed="false">Pending Human Scores</button>
+      <button type="button" class="state-btn" data-state="insufficient" aria-pressed="false">Insufficient Data</button>
+      <button type="button" class="state-btn" data-state="error" aria-pressed="false">Error</button>
+    </div>
+  </div>
+
+  <header class="app-header">
+    <div class="nav-left">
+      <a class="brand" href="./index.html" aria-label="Buildwise home">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect width="28" height="28" rx="6" fill="#181B21" stroke="#343A46"/>
+          <path d="M7 9H15V13H11V19H7V9Z" fill="#F7F7F4"/>
+          <path d="M13 15H21V19H13V15Z" fill="#9B8FFF"/>
+          <rect x="17" y="8" width="4" height="4" rx="1" fill="#22E58B"/>
+        </svg>
+        <span class="brand-name">BUILDWISE</span>
+      </a>
+      <nav class="main-nav" aria-label="Member navigation">
+        <a class="nav-link" href="./08-dashboard.html">Dashboard</a>
+        <a class="nav-link" href="./09-seven-pillar-roadmap.html">Roadmap</a>
+        <a class="nav-link" href="./12-exercise-library.html">Exercises</a>
+        <a class="nav-link" href="./13-daily-diff-workspace.html">Daily Diff</a>
+        <a class="nav-link" href="./14-structured-scenario-workspace.html">Scenarios</a>
+        <a class="nav-link" href="./16-mistake-map.html">Mistakes</a>
+        <a class="nav-link" href="./17-progress.html" aria-current="page">Progress</a>
+      </nav>
+    </div>
+    <span class="member-chip">mem_7f3a · TS / Junior</span>
+  </header>
+
+  <main id="main-content" class="container">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:18px;">
+      <div>
+        <h1>Progress, Baseline &amp; Exposure History</h1>
+        <p style="margin:0;color:var(--bw-ink-600);"><code class="mono">GET /api/v1/progress</code> · Deterministic catch rates and human design scores are never merged into one composite number.</p>
+      </div>
+      <span class="pill pill-lavender">Retries excluded from baseline/retest</span>
+    </div>
+
+    <div id="top-alert" role="status" aria-live="polite"></div>
+
+    <div id="prog-body">
+      <div class="grid-2">
+        <section class="card" aria-labelledby="catch-chart-head">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h2 id="catch-chart-head" style="margin:0;">Deterministic Catch Rate (<span class="mono">n = 4</span> first attempts)</h2>
+            <span class="pill pill-ok">No AI</span>
+          </div>
+          <svg viewBox="0 0 480 150" width="100%" height="150" role="img" aria-label="Catch rate trend across four first attempts: 33%, 67%, 67%, 100%">
+            <line x1="40" y1="20" x2="460" y2="20" stroke="#EFEEE9"/>
+            <line x1="40" y1="70" x2="460" y2="70" stroke="#EFEEE9"/>
+            <line x1="40" y1="120" x2="460" y2="120" stroke="#DCDCD6"/>
+            <text x="8" y="24" font-size="11" fill="#5B6270">100%</text>
+            <text x="14" y="74" font-size="11" fill="#5B6270">50%</text>
+            <text x="20" y="124" font-size="11" fill="#5B6270">0%</text>
+            <polyline fill="none" stroke="#085C35" stroke-width="2.5" points="80,87 195,53 310,53 425,20"/>
+            <circle cx="80" cy="87" r="5" fill="#22E58B" stroke="#085C35" stroke-width="2"/>
+            <circle cx="195" cy="53" r="5" fill="#22E58B" stroke="#085C35" stroke-width="2"/>
+            <circle cx="310" cy="53" r="5" fill="#22E58B" stroke="#085C35" stroke-width="2"/>
+            <circle cx="425" cy="20" r="5" fill="#22E58B" stroke="#085C35" stroke-width="2"/>
+            <text x="80" y="140" text-anchor="middle" font-size="11" fill="#4B5260">att_1</text>
+            <text x="195" y="140" text-anchor="middle" font-size="11" fill="#4B5260">att_2</text>
+            <text x="310" y="140" text-anchor="middle" font-size="11" fill="#4B5260">att_3</text>
+            <text x="425" y="140" text-anchor="middle" font-size="11" fill="#4B5260">att_4</text>
+          </svg>
+        </section>
+
+        <section class="card" aria-labelledby="design-chart-head">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h2 id="design-chart-head" style="margin:0;">Human Design Score Series (<span class="mono">0–10</span>)</h2>
+            <span id="design-pill" class="pill pill-lavender">n = 2 finalized</span>
+          </div>
+          <div id="design-chart-active">
+            <svg viewBox="0 0 480 150" width="100%" height="150" role="img" aria-label="Human design score across two finalized assessments: 5 out of 10 and 7 out of 10">
+              <line x1="40" y1="20" x2="460" y2="20" stroke="#EFEEE9"/>
+              <line x1="40" y1="70" x2="460" y2="70" stroke="#EFEEE9"/>
+              <line x1="40" y1="120" x2="460" y2="120" stroke="#DCDCD6"/>
+              <text x="16" y="24" font-size="11" fill="#5B6270">10</text>
+              <text x="22" y="74" font-size="11" fill="#5B6270">5</text>
+              <text x="22" y="124" font-size="11" fill="#5B6270">0</text>
+              <polyline fill="none" stroke="#473A9E" stroke-width="2.5" points="140,70 340,50"/>
+              <circle cx="140" cy="70" r="5" fill="#9B8FFF" stroke="#473A9E" stroke-width="2"/>
+              <circle cx="340" cy="50" r="5" fill="#9B8FFF" stroke="#473A9E" stroke-width="2"/>
+              <text x="140" y="140" text-anchor="middle" font-size="11" fill="#4B5260">Baseline (5/10)</text>
+              <text x="340" y="140" text-anchor="middle" font-size="11" fill="#4B5260">DE-01 (7/10)</text>
+            </svg>
+          </div>
+          <div id="design-chart-pending" hidden style="padding:26px 16px;background:var(--bw-lavender-tint);border:1px solid var(--bw-lavender-border);border-radius:var(--bw-radius-md);color:var(--bw-lavender-text);">
+            <strong>Design score: <span class="mono">null (pending human review)</span></strong>
+            <p style="margin:6px 0 0;font-size:13px;">AI explanation scoring is disabled (S2 gate pending). Qualitative scores stay null until assigned reviewer finalization.</p>
+          </div>
+        </section>
+      </div>
+
+      <section class="card" style="margin-bottom:18px;" aria-labelledby="retest-head">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <h2 id="retest-head" style="margin:0;">Unseen Baseline vs. Paired Retest</h2>
+          <span class="pill pill-neutral">Cohort P1/P2 &amp; public DD-001 excluded</span>
+        </div>
+        <div id="retest-paired" class="compare-row">
+          <div class="compare-box">
+            <div style="font-size:12px;color:var(--bw-ink-600);font-weight:700;">BASELINE · <span class="mono">APP-PL-A-TS</span></div>
+            <div style="margin-top:6px;">Catch: <strong class="mono">1 / 3</strong> · Human Design: <strong class="mono">5 / 10</strong></div>
+          </div>
+          <div class="compare-box" style="background:var(--bw-electric-tint);border-color:var(--bw-electric-border);">
+            <div style="font-size:12px;color:var(--bw-electric-text);font-weight:700;">UNSEEN RETEST · <span class="mono">APP-PL-B-TS</span></div>
+            <div style="margin-top:6px;">Catch: <strong class="mono">3 / 3</strong> · Human Design: <strong class="mono">7 / 10</strong></div>
+          </div>
+        </div>
+        <div id="retest-empty" hidden style="margin-top:12px;padding:14px;background:var(--bw-surface-canvas);border:1px dashed #BDBDB5;border-radius:var(--bw-radius-md);font-size:13.5px;color:var(--bw-ink-600);">
+          <strong>No paired retest recorded yet:</strong> Retest form <code class="mono">APP-PL-B-TS</code> unlocks per founder-configured retest policy so baseline gains are measured cleanly without form reuse.
+        </div>
+      </section>
+
+      <section class="table-wrap" aria-label="Exposure and attempt history">
+        <table>
+          <thead>
+            <tr>
+              <th>Attempt</th>
+              <th>Content / Form</th>
+              <th>Ordinal</th>
+              <th>Included in Baseline?</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="mono">att_pl_01</td><td class="mono">APP-PL-A-TS v1</td><td class="mono">1</td><td>Yes (unseen baseline)</td><td><span class="pill pill-ok">scored</span></td></tr>
+            <tr><td class="mono">att_3c18</td><td class="mono">dd-002-ts v1</td><td class="mono">1</td><td>Practice series (n=4)</td><td><span class="pill pill-ok">scored</span></td></tr>
+            <tr><td class="mono">att_3c29</td><td class="mono">dd-002-ts v1</td><td class="mono">2 (retry)</td><td>No (retries excluded)</td><td><span class="pill pill-neutral">practice retry</span></td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+
+    <div id="insufficient-box" class="empty-box" hidden>
+      <h2>Insufficient Evidence for Trend Series</h2>
+      <p style="margin:8px 0 0;color:var(--bw-ink-600);">At least 2 finalized first-attempt exercises are required before displaying trend lines. Retries never inflate first-attempt denominators.</p>
+    </div>
+
+    <section id="loading-skel" class="card" hidden aria-label="Loading progress">
+      <div class="skel" style="width:42%;"></div>
+      <div class="skel" style="width:100%;height:180px;"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const buttons = document.querySelectorAll('.state-btn');
+      const alertEl = document.getElementById('top-alert');
+      const bodyEl = document.getElementById('prog-body');
+      const insuffEl = document.getElementById('insufficient-box');
+      const skelEl = document.getElementById('loading-skel');
+      const designActive = document.getElementById('design-chart-active');
+      const designPending = document.getElementById('design-chart-pending');
+      const designPill = document.getElementById('design-pill');
+      const retestPaired = document.getElementById('retest-paired');
+      const retestEmpty = document.getElementById('retest-empty');
+
+      function setState(state) {
+        buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.state === state)));
+        alertEl.innerHTML = '';
+        bodyEl.hidden = false;
+        insuffEl.hidden = true;
+        skelEl.hidden = true;
+        designActive.hidden = false;
+        designPending.hidden = true;
+        designPill.textContent = 'n = 2 finalized';
+        retestPaired.hidden = false;
+        retestEmpty.hidden = true;
+
+        if (state === 'loading') {
+          bodyEl.hidden = true;
+          skelEl.hidden = false;
+          alertEl.innerHTML = '<div class="alert alert-lavender">Loading progress series via <code class="mono">GET /api/v1/progress</code>&hellip;</div>';
+        } else if (state === 'no-retest') {
+          retestPaired.hidden = true;
+          retestEmpty.hidden = false;
+        } else if (state === 'pending') {
+          designActive.hidden = true;
+          designPending.hidden = false;
+          designPill.textContent = 'pending_review';
+          alertEl.innerHTML = '<div class="alert alert-lavender"><strong>Pending human scores:</strong> Qualitative design scores remain <code class="mono">null</code> until finalized by an assigned reviewer.</div>';
+        } else if (state === 'insufficient') {
+          bodyEl.hidden = true;
+          insuffEl.hidden = false;
+        } else if (state === 'error') {
+          bodyEl.hidden = true;
+          alertEl.innerHTML = '<div class="alert alert-danger" role="alert"><strong>Progress error (<span class="mono">503 analytics_unavailable</span>):</strong> Could not load progress series. <span class="mono">traceId: tr_482d01</span></div>';
+        }
+      }
+
+      buttons.forEach(b => b.addEventListener('click', () => setState(b.dataset.state)));
+    })();
+  </script>
+</body>
+</html>

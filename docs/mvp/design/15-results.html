@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Buildwise — Frame 15: Exercise Results &amp; Reflection (/app/attempts/[attemptId]/result)</title>
+  <style>
+    :root {
+      --bw-ink-950: #111317;
+      --bw-ink-900: #181B21;
+      --bw-ink-800: #232832;
+      --bw-ink-700: #343A46;
+      --bw-ink-600: #4B5260;
+      --bw-ink-500: #5B6270;
+      --bw-surface-canvas: #F7F7F4;
+      --bw-surface-card: #FFFFFF;
+      --bw-surface-subtle: #EFEEE9;
+      --bw-border-subtle: #DCDCD6;
+      --bw-electric: #22E58B;
+      --bw-electric-hover: #1AD17C;
+      --bw-electric-ink: #0A1610;
+      --bw-electric-tint: #E6FAF0;
+      --bw-electric-text: #085C35;
+      --bw-electric-border: #9CE8C3;
+      --bw-lavender-tint: #F0EEFA;
+      --bw-lavender-text: #473A9E;
+      --bw-lavender-border: #D3CBF3;
+      --bw-danger-tint: #FEF2F2;
+      --bw-danger-text: #A61B1B;
+      --bw-danger-border: #FACAC6;
+      --bw-warn-tint: #FFF7ED;
+      --bw-warn-text: #8F4207;
+      --bw-warn-border: #FAD4A6;
+      --bw-font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --bw-font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Consolas, monospace;
+      --bw-radius-sm: 6px;
+      --bw-radius-md: 10px;
+      --bw-radius-lg: 14px;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    body {
+      margin: 0; background: var(--bw-surface-canvas); color: var(--bw-ink-950);
+      font-family: var(--bw-font-sans); font-size: 14.5px; line-height: 1.55;
+    }
+    :focus-visible { outline: 2px solid var(--bw-electric); outline-offset: 2px; }
+    .skip-link {
+      position: absolute; left: -9999px; top: 8px; background: var(--bw-electric); color: var(--bw-electric-ink);
+      padding: 8px 14px; border-radius: var(--bw-radius-sm); font-weight: 600; z-index: 100;
+    }
+    .skip-link:focus { left: 16px; }
+    .gate-bar {
+      background: #0B0D10; color: #D1D5DB; border-bottom: 1px solid #252A34;
+      padding: 8px 24px; display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; font-size: 12px;
+    }
+    .gate-nav, .gate-states { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .gate-link {
+      color: #E5E7EB; text-decoration: none; padding: 4px 8px; border-radius: 4px;
+      border: 1px solid #343A46; font-family: var(--bw-font-mono); font-size: 11px;
+    }
+    .gate-link:hover { border-color: var(--bw-electric); color: #FFFFFF; }
+    .state-btn {
+      background: #181B21; color: #D1D5DB; border: 1px solid #343A46; border-radius: 5px;
+      padding: 5px 10px; font-size: 12px; font-weight: 500; cursor: pointer; min-height: 30px;
+    }
+    .state-btn[aria-pressed="true"] {
+      background: var(--bw-electric); color: var(--bw-electric-ink); border-color: var(--bw-electric); font-weight: 700;
+    }
+    .app-header {
+      background: var(--bw-ink-950); color: #FFFFFF; border-bottom: 1px solid var(--bw-ink-800);
+      padding: 0 32px; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .nav-left { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #FFFFFF; }
+    .brand-name { font-weight: 700; letter-spacing: 0.05em; font-size: 14px; }
+    .main-nav { display: flex; align-items: center; gap: 4px; }
+    .nav-link {
+      color: #C4C9D4; text-decoration: none; font-size: 13.5px; font-weight: 500;
+      padding: 16px 12px; border-bottom: 2px solid transparent;
+    }
+    .nav-link[aria-current="page"] { color: #FFFFFF; font-weight: 600; border-bottom-color: var(--bw-electric); }
+    .member-chip {
+      background: var(--bw-ink-900); border: 1px solid var(--bw-ink-700); color: #E5E7EB;
+      padding: 5px 10px; border-radius: 999px; font-family: var(--bw-font-mono); font-size: 12px;
+    }
+    .container { max-width: 1240px; margin: 0 auto; padding: 28px 32px 64px; }
+    .mono { font-family: var(--bw-font-mono); font-variant-numeric: tabular-nums; }
+    .alert {
+      display: flex; gap: 10px; align-items: flex-start; padding: 13px 16px; border-radius: var(--bw-radius-md);
+      border: 1px solid transparent; font-size: 13.5px; margin-bottom: 20px;
+    }
+    .alert-ok { background: var(--bw-electric-tint); border-color: var(--bw-electric-border); color: var(--bw-electric-text); }
+    .alert-lavender { background: var(--bw-lavender-tint); border-color: var(--bw-lavender-border); color: var(--bw-lavender-text); }
+    .alert-warn { background: var(--bw-warn-tint); border-color: var(--bw-warn-border); color: var(--bw-warn-text); }
+    .alert-danger { background: var(--bw-danger-tint); border-color: var(--bw-danger-border); color: var(--bw-danger-text); }
+    .head-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+    h1 { margin: 0 0 4px; font-size: 25px; letter-spacing: -0.02em; text-wrap: balance; }
+    h2 { margin: 0 0 12px; font-size: 17px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600;
+      padding: 4px 10px; border-radius: 999px; border: 1px solid transparent; font-variant-numeric: tabular-nums;
+    }
+    .pill-ok { background: var(--bw-electric-tint); border-color: var(--bw-electric-border); color: var(--bw-electric-text); }
+    .pill-lavender { background: var(--bw-lavender-tint); border-color: var(--bw-lavender-border); color: var(--bw-lavender-text); }
+    .pill-warn { background: var(--bw-warn-tint); border-color: var(--bw-warn-border); color: var(--bw-warn-text); }
+    .pill-danger { background: var(--bw-danger-tint); border-color: var(--bw-danger-border); color: var(--bw-danger-text); }
+    .summary-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px; }
+    .stat-card {
+      background: var(--bw-surface-card); border: 1px solid var(--bw-border-subtle);
+      border-radius: var(--bw-radius-md); padding: 16px;
+    }
+    .stat-k { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--bw-ink-500); font-weight: 600; }
+    .stat-v { font-size: 24px; font-weight: 700; color: var(--bw-ink-950); margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .stat-sub { font-size: 12px; color: var(--bw-ink-600); margin-top: 2px; }
+    .main-grid { display: grid; grid-template-columns: 1.35fr 0.85fr; gap: 20px; align-items: start; }
+    .card {
+      background: var(--bw-surface-card); border: 1px solid var(--bw-border-subtle);
+      border-radius: var(--bw-radius-lg); padding: 22px; margin-bottom: 18px;
+    }
+    .fb-item {
+      border: 1px solid var(--bw-border-subtle); border-radius: var(--bw-radius-md);
+      padding: 16px; margin-bottom: 12px; background: var(--bw-surface-canvas);
+    }
+    .fb-item:last-child { margin-bottom: 0; }
+    .fb-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .fb-detail { font-size: 13.5px; color: var(--bw-ink-600); margin-top: 6px; }
+    .fb-detail strong { color: var(--bw-ink-950); }
+    .ai-banner {
+      background: var(--bw-lavender-tint); border: 1px solid var(--bw-lavender-border);
+      color: var(--bw-lavender-text); border-radius: var(--bw-radius-md); padding: 12px 14px;
+      font-size: 13px; margin-bottom: 14px;
+    }
+    .field { margin-bottom: 12px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+    select, textarea, input {
+      width: 100%; padding: 9px 11px; font-family: var(--bw-font-sans); font-size: 13.5px;
+      border: 1px solid #BDBDB5; border-radius: var(--bw-radius-sm); background: #FFFFFF; color: var(--bw-ink-950);
+    }
+    select[aria-invalid="true"], textarea[aria-invalid="true"], input[aria-invalid="true"] {
+      border-color: var(--bw-danger-text); background: #FFFBFB;
+    }
+    .field-error { color: var(--bw-danger-text); font-size: 12.5px; font-weight: 600; margin-top: 4px; }
+    .btn-primary {
+      width: 100%; min-height: 44px; border-radius: var(--bw-radius-sm);
+      background: var(--bw-electric); color: var(--bw-electric-ink); border: 1px solid #16B86C;
+      font-weight: 700; font-size: 14px; cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--bw-electric-hover); }
+    .btn-secondary {
+      min-height: 38px; padding: 0 12px; border-radius: var(--bw-radius-sm);
+      background: var(--bw-surface-subtle); color: var(--bw-ink-950); border: 1px solid var(--bw-border-subtle);
+      font-weight: 600; font-size: 13px; cursor: pointer;
+    }
+    .skel { height: 14px; border-radius: 5px; background: #EAE9E3; margin-bottom: 12px; }
+    @media (max-width: 960px) {
+      .summary-strip { grid-template-columns: repeat(2, 1fr); }
+      .main-grid { grid-template-columns: 1fr; }
+      .container { padding: 20px 16px 48px; }
+      .app-header, .gate-bar { padding-left: 16px; padding-right: 16px; }
+    }
+    @media (max-width: 540px) {
+      .summary-strip { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to exercise feedback</a>
+
+  <div class="gate-bar" role="region" aria-label="Design gate state inspector">
+    <div class="gate-nav">
+      <a class="gate-link" href="./13-daily-diff-workspace.html">&larr; 13 Daily Diff</a>
+      <span class="mono">Frame 15 · /app/attempts/[attemptId]/result</span>
+      <a class="gate-link" href="./index.html">18-View Index &rarr;</a>
+    </div>
+    <div class="gate-states" role="group" aria-label="View states">
+      <span>State:</span>
+      <button type="button" class="state-btn" data-state="finalized" aria-pressed="true">Finalized</button>
+      <button type="button" class="state-btn" data-state="pending" aria-pressed="false">Pending Human Score</button>
+      <button type="button" class="state-btn" data-state="dispute" aria-pressed="false">Dispute Submitted</button>
+      <button type="button" class="state-btn" data-state="reflection-validation" aria-pressed="false">Reflection Validation</button>
+      <button type="button" class="state-btn" data-state="loading" aria-pressed="false">Loading</button>
+      <button type="button" class="state-btn" data-state="error" aria-pressed="false">Error</button>
+    </div>
+  </div>
+
+  <header class="app-header">
+    <div class="nav-left">
+      <a class="brand" href="./index.html" aria-label="Buildwise home">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect width="28" height="28" rx="6" fill="#181B21" stroke="#343A46"/>
+          <path d="M7 9H15V13H11V19H7V9Z" fill="#F7F7F4"/>
+          <path d="M13 15H21V19H13V15Z" fill="#9B8FFF"/>
+          <rect x="17" y="8" width="4" height="4" rx="1" fill="#22E58B"/>
+        </svg>
+        <span class="brand-name">BUILDWISE</span>
+      </a>
+      <nav class="main-nav" aria-label="Member navigation">
+        <a class="nav-link" href="./05-placement-brief.html">Placement</a>
+        <a class="nav-link" href="./13-daily-diff-workspace.html">Daily Diff</a>
+        <a class="nav-link" href="./15-results.html" aria-current="page">Results</a>
+      </nav>
+    </div>
+    <span class="member-chip">mem_7f3a · TS / Junior</span>
+  </header>
+
+  <main id="main-content" class="container">
+    <div id="top-alert" role="status" aria-live="polite"></div>
+
+    <div id="result-content">
+      <div class="head-row">
+        <div>
+          <h1>Feedback &amp; Reflection · <span class="mono">dd-002-ts v1</span></h1>
+          <div style="font-size:13.5px;color:var(--bw-ink-600);">Synthetic CSV export · <span class="mono" id="rev-meta">scoreRevisionId: rev_104 (final) · disputeState: none</span></div>
+        </div>
+        <span id="status-badge" class="pill pill-ok">status: scored</span>
+      </div>
+
+      <section class="summary-strip" aria-label="Deterministic and explanation summary">
+        <article class="stat-card">
+          <div class="stat-k">Caught</div>
+          <div class="stat-v">2 / 3</div>
+          <div class="stat-sub">Deterministic 1-to-1 match</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-k">Missed</div>
+          <div class="stat-v">1</div>
+          <div class="stat-sub">Category: <span class="mono">security</span></div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-k">False Alarms</div>
+          <div class="stat-v">0</div>
+          <div class="stat-sub">Known distractors matched</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-k">Explanation Score</div>
+          <div class="stat-v" id="exp-score-val">3 / 4</div>
+          <div class="stat-sub" id="exp-score-sub">Human-reviewed (0–2 per catch)</div>
+        </article>
+      </section>
+
+      <div class="main-grid">
+        <!-- Left: Finalized Feedback + Dispute -->
+        <section>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+              <h2 style="margin:0;">Finalized Review Feedback</h2>
+              <button type="button" class="btn-secondary" id="open-dispute-btn">Dispute finding / score</button>
+            </div>
+
+            <div class="ai-banner" role="note">
+              <strong>AI Explanation Scoring Disabled:</strong> Live AI scoring stays off until member consent (<code class="mono">claudeScoring</code>) and the S2 evidence gate are met. Deterministic catch matching is independent of AI.
+            </div>
+
+            <div id="feedback-items">
+              <article class="fb-item">
+                <div class="fb-head">
+                  <span class="mono" style="font-weight:700;">Caught · src/export.ts L12 · security</span>
+                  <span class="pill pill-ok" data-exp-pill="1">Explanation: 2 / 2 (what + why + fix)</span>
+                </div>
+                <div class="fb-detail"><strong>Why it matters:</strong> Unescaped <code class="mono">tenantId</code> interpolation allows query manipulation across tenant rows.</div>
+                <div class="fb-detail"><strong>Fix &amp; test:</strong> Bind <code class="mono">tenantId</code> as a parameterized query value and verify a test with a quote-containing ID does not expand scope.</div>
+              </article>
+
+              <article class="fb-item">
+                <div class="fb-head">
+                  <span class="mono" style="font-weight:700;">Caught · src/export.ts L14 · performance</span>
+                  <span class="pill pill-warn" data-exp-pill="2">Explanation: 1 / 2 (what only)</span>
+                </div>
+                <div class="fb-detail"><strong>Reviewer comment:</strong> You identified unbounded memory buffering, but did not describe a bounded cursor/stream batch fix.</div>
+              </article>
+
+              <article class="fb-item">
+                <div class="fb-head">
+                  <span class="mono" style="font-weight:700;">Missed · src/export.ts L9 · security</span>
+                  <span class="pill pill-danger">Missed (revealed post-finalization)</span>
+                </div>
+                <div class="fb-detail"><strong>Why &amp; fix:</strong> Spreadsheet-interpreted prefixes (<code class="mono">=</code>, <code class="mono">+</code>, <code class="mono">-</code>, <code class="mono">@</code>) need neutralization before CSV quoting so exported cells cannot execute formulas when opened.</div>
+              </article>
+            </div>
+
+            <div id="pending-reveal-notice" class="fb-item" hidden>
+              <strong>Feedback reveal policy:</strong> Detailed explanations, fixes, and explanation scores (<span class="mono">null</span>) remain withheld until human review finalizes. Deterministic catch/miss counts above are already locked.
+            </div>
+          </div>
+
+          <section id="dispute-card" class="card" aria-labelledby="dispute-head">
+            <h2 id="dispute-head">Open Score Dispute (<code class="mono">POST /api/v1/disputes</code>)</h2>
+            <div class="field">
+              <label for="dispute-reason">Dispute reason (creates audit revision; never silently edits history)</label>
+              <textarea id="dispute-reason" rows="2" placeholder="Specify the finding ID or rubric dimension and your evidence..."></textarea>
+            </div>
+            <button type="button" class="btn-secondary" id="submit-dispute-btn">Submit dispute for independent review</button>
+          </section>
+        </section>
+
+        <!-- Right: Mistake Reflection Prompt -->
+        <aside class="card" aria-labelledby="reflect-head">
+          <h2 id="reflect-head">Save Mistake Reflection</h2>
+          <p style="font-size:13.5px;color:var(--bw-ink-600);margin-top:0;">Capture why you missed a finding and your next concrete action (<code class="mono">POST /api/v1/reflections</code>).</p>
+
+          <form id="reflection-form" novalidate>
+            <div class="field">
+              <label for="r-cat">Missed category</label>
+              <select id="r-cat">
+                <option value="">Select category…</option>
+                <option value="security" selected>security</option>
+                <option value="data">data</option>
+                <option value="design">design</option>
+                <option value="testing">testing</option>
+                <option value="debugging">debugging</option>
+                <option value="performance">performance</option>
+                <option value="tooling">tooling</option>
+                <option value="communication">communication</option>
+              </select>
+              <div id="r-cat-err" class="field-error" role="alert" hidden></div>
+            </div>
+
+            <div class="field">
+              <label for="r-why">Why I missed it</label>
+              <textarea id="r-why" rows="3">Focused on SQL injection on line 12 and skimmed quote escaping on line 9 without checking spreadsheet formula prefixes.</textarea>
+              <div id="r-why-err" class="field-error" role="alert" hidden></div>
+            </div>
+
+            <div class="field">
+              <label for="r-next">Next practice action</label>
+              <textarea id="r-next" rows="2">Add export boundary checklist (SQL params + CSV prefix neutralization + stream batching) before submitting next diff.</textarea>
+              <div id="r-next-err" class="field-error" role="alert" hidden></div>
+            </div>
+
+            <button type="submit" class="btn-primary">Save reflection</button>
+          </form>
+        </aside>
+      </div>
+    </div>
+
+    <section id="loading-skeleton" class="card" hidden aria-label="Loading exercise result">
+      <div class="skel" style="width:38%;height:20px;"></div>
+      <div class="skel" style="width:100%;height:180px;"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const alertEl = document.getElementById('top-alert');
+      const contentEl = document.getElementById('result-content');
+      const skelEl = document.getElementById('loading-skeleton');
+      const statusBadge = document.getElementById('status-badge');
+      const revMeta = document.getElementById('rev-meta');
+      const expScoreVal = document.getElementById('exp-score-val');
+      const expScoreSub = document.getElementById('exp-score-sub');
+      const feedbackItems = document.getElementById('feedback-items');
+      const pendingNotice = document.getElementById('pending-reveal-notice');
+      const rCat = document.getElementById('r-cat');
+      const rWhy = document.getElementById('r-why');
+      const rNext = document.getElementById('r-next');
+      const rCatErr = document.getElementById('r-cat-err');
+      const rWhyErr = document.getElementById('r-why-err');
+      const rNextErr = document.getElementById('r-next-err');
+      const buttons = document.querySelectorAll('.state-btn');
+
+      function clearErrors() {
+        [rCat, rWhy, rNext].forEach(el => el.setAttribute('aria-invalid', 'false'));
+        [rCatErr, rWhyErr, rNextErr].forEach(el => { el.hidden = true; el.textContent = ''; });
+      }
+
+      function setState(state) {
+        buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.state === state)));
+        alertEl.innerHTML = '';
+        contentEl.hidden = false;
+        skelEl.hidden = true;
+        feedbackItems.hidden = false;
+        pendingNotice.hidden = true;
+        statusBadge.textContent = 'status: scored';
+        statusBadge.className = 'pill pill-ok';
+        revMeta.textContent = 'scoreRevisionId: rev_104 (final) · disputeState: none';
+        expScoreVal.textContent = '3 / 4';
+        expScoreSub.textContent = 'Human-reviewed (0–2 per catch)';
+        clearErrors();
+
+        if (state === 'finalized') {
+          rCat.value = 'security';
+          rWhy.value = 'Focused on SQL injection on line 12 and skimmed quote escaping on line 9 without checking spreadsheet formula prefixes.';
+          rNext.value = 'Add export boundary checklist (SQL params + CSV prefix neutralization + stream batching) before submitting next diff.';
+          alertEl.innerHTML = '<div class="alert alert-ok"><strong>Result finalized:</strong> Human reviewer finalized explanation scores (<code class="mono">rev_104</code>). Save a reflection to update your Mistake Map.</div>';
+        } else if (state === 'pending') {
+          statusBadge.textContent = 'status: review_pending';
+          statusBadge.className = 'pill pill-lavender';
+          revMeta.textContent = 'scoreRevisionId: rev_104 (provisional) · humanReviewPending: true';
+          expScoreVal.textContent = 'null';
+          expScoreSub.textContent = 'Pending human explanation review';
+          feedbackItems.hidden = true;
+          pendingNotice.hidden = false;
+          alertEl.innerHTML = '<div class="alert alert-lavender"><strong>Pending human review (<span class="mono">review_pending</span>):</strong> Deterministic catch counts are ready, and explanation scores remain <code class="mono">null</code> until human review completes.</div>';
+        } else if (state === 'dispute') {
+          statusBadge.textContent = 'status: disputed';
+          statusBadge.className = 'pill pill-warn';
+          revMeta.textContent = 'scoreRevisionId: rev_104 · disputeState: under_review';
+          alertEl.innerHTML = '<div class="alert alert-warn"><strong>Dispute submitted (<span class="mono">open &rarr; under_review</span>):</strong> Assigned to an independent reviewer who did not author <code class="mono">rev_104</code>.</div>';
+        } else if (state === 'reflection-validation') {
+          rCat.value = ''; rWhy.value = ''; rNext.value = '';
+          [rCat, rWhy, rNext].forEach(el => el.setAttribute('aria-invalid', 'true'));
+          rCatErr.hidden = false; rCatErr.textContent = 'Select the missed mistake category.';
+          rWhyErr.hidden = false; rWhyErr.textContent = 'Explain why the defect was missed.';
+          rNextErr.hidden = false; rNextErr.textContent = 'Record one concrete next practice action.';
+        } else if (state === 'loading') {
+          contentEl.hidden = true;
+          skelEl.hidden = false;
+          alertEl.innerHTML = '<div class="alert alert-lavender">Loading attempt result via <code class="mono">GET /api/v1/attempts/att_3c18/result</code>&hellip;</div>';
+        } else if (state === 'error') {
+          contentEl.hidden = true;
+          alertEl.innerHTML = '<div class="alert alert-danger" role="alert"><strong>Unable to load attempt result (<span class="mono">404 not_found</span>):</strong> Attempt does not exist or belongs to another member. <span class="mono">traceId: tr_18fe02a4</span></div>';
+        }
+      }
+
+      buttons.forEach(btn => btn.addEventListener('click', () => setState(btn.dataset.state)));
+      document.getElementById('submit-dispute-btn').addEventListener('click', () => setState('dispute'));
+      document.getElementById('open-dispute-btn').addEventListener('click', () => {
+        document.getElementById('dispute-reason').focus();
+      });
+      document.getElementById('reflection-form').addEventListener('submit', e => {
+        e.preventDefault();
+        if (!rCat.value || !rWhy.value.trim() || !rNext.value.trim()) {
+          setState('reflection-validation');
+          return;
+        }
+        alertEl.innerHTML = '<div class="alert alert-ok"><strong>Reflection saved (<code class="mono">POST /api/v1/reflections</code>):</strong> Added to your <code class="mono">' + rCat.value + '</code> mistake history.</div>';
+      });
+      setState('finalized');
+    })();
+  </script>
+</body>
+</html>

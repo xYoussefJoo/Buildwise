@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Buildwise — Frame 12: Cleared Exercise Library (/app/exercises)</title>
+  <style>
+    :root {
+      --bw-ink-950: #111317;
+      --bw-ink-900: #181B21;
+      --bw-ink-800: #232832;
+      --bw-ink-700: #343A46;
+      --bw-ink-600: #4B5260;
+      --bw-ink-500: #5B6270;
+      --bw-surface-canvas: #F7F7F4;
+      --bw-surface-card: #FFFFFF;
+      --bw-surface-subtle: #EFEEE9;
+      --bw-border-subtle: #DCDCD6;
+      --bw-electric: #22E58B;
+      --bw-electric-hover: #1AD17C;
+      --bw-electric-ink: #0A1610;
+      --bw-electric-tint: #E6FAF0;
+      --bw-electric-text: #085C35;
+      --bw-electric-border: #9CE8C3;
+      --bw-lavender-tint: #F0EEFA;
+      --bw-lavender-text: #473A9E;
+      --bw-lavender-border: #D3CBF3;
+      --bw-danger-tint: #FEF2F2;
+      --bw-danger-text: #A61B1B;
+      --bw-danger-border: #FACAC6;
+      --bw-warn-tint: #FFF7ED;
+      --bw-warn-text: #8F4207;
+      --bw-warn-border: #FAD4A6;
+      --bw-font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --bw-font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Consolas, monospace;
+      --bw-radius-sm: 6px;
+      --bw-radius-md: 10px;
+      --bw-radius-lg: 14px;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    body {
+      margin: 0; background: var(--bw-surface-canvas); color: var(--bw-ink-950);
+      font-family: var(--bw-font-sans); font-size: 15px; line-height: 1.55;
+    }
+    :focus-visible { outline: 2px solid var(--bw-electric); outline-offset: 2px; }
+    .skip-link {
+      position: absolute; left: -9999px; top: 8px; background: var(--bw-electric); color: var(--bw-electric-ink);
+      padding: 8px 14px; border-radius: var(--bw-radius-sm); font-weight: 600; z-index: 100;
+    }
+    .skip-link:focus { left: 16px; }
+    .gate-bar {
+      background: #0B0D10; color: #D1D5DB; border-bottom: 1px solid #252A34;
+      padding: 8px 24px; display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; flex-wrap: wrap; font-size: 12px;
+    }
+    .gate-nav, .gate-states { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .gate-link {
+      color: #E5E7EB; text-decoration: none; padding: 4px 8px; border-radius: 4px;
+      border: 1px solid #343A46; font-family: var(--bw-font-mono); font-size: 11px;
+    }
+    .gate-link:hover { border-color: var(--bw-electric); color: #FFFFFF; }
+    .state-btn {
+      background: #181B21; color: #D1D5DB; border: 1px solid #343A46; border-radius: 5px;
+      padding: 5px 10px; font-size: 12px; font-weight: 500; cursor: pointer; min-height: 30px;
+    }
+    .state-btn[aria-pressed="true"] {
+      background: var(--bw-electric); color: var(--bw-electric-ink); border-color: var(--bw-electric); font-weight: 700;
+    }
+    .app-header {
+      background: var(--bw-ink-950); color: #FFFFFF; border-bottom: 1px solid var(--bw-ink-800);
+      padding: 0 24px; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .nav-left { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #FFFFFF; }
+    .brand-name { font-weight: 700; letter-spacing: 0.05em; font-size: 14px; }
+    .main-nav { display: flex; align-items: center; gap: 2px; flex-wrap: wrap; }
+    .nav-link {
+      color: #C4C9D4; text-decoration: none; font-size: 13px; font-weight: 500;
+      padding: 16px 10px; border-bottom: 2px solid transparent; white-space: nowrap;
+    }
+    .nav-link[aria-current="page"] { color: #FFFFFF; font-weight: 600; border-bottom-color: var(--bw-electric); }
+    .member-chip {
+      background: var(--bw-ink-900); border: 1px solid var(--bw-ink-700); color: #E5E7EB;
+      padding: 5px 10px; border-radius: 999px; font-family: var(--bw-font-mono); font-size: 12px;
+    }
+    .container { max-width: 1240px; margin: 0 auto; padding: 28px 24px 64px; }
+    .mono { font-family: var(--bw-font-mono); font-variant-numeric: tabular-nums; }
+    h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: -0.02em; }
+    .pill {
+      display: inline-flex; align-items: center; font-size: 12px; font-weight: 600;
+      padding: 3px 9px; border-radius: 999px; border: 1px solid transparent; white-space: nowrap;
+    }
+    .pill-ok { background: var(--bw-electric-tint); border-color: var(--bw-electric-border); color: var(--bw-electric-text); }
+    .pill-lavender { background: var(--bw-lavender-tint); border-color: var(--bw-lavender-border); color: var(--bw-lavender-text); }
+    .pill-warn { background: var(--bw-warn-tint); border-color: var(--bw-warn-border); color: var(--bw-warn-text); }
+    .pill-neutral { background: var(--bw-surface-subtle); border-color: var(--bw-border-subtle); color: var(--bw-ink-600); }
+    .alert {
+      display: flex; gap: 10px; align-items: flex-start; padding: 12px 16px; border-radius: var(--bw-radius-md);
+      border: 1px solid transparent; font-size: 13.5px; margin-bottom: 18px;
+    }
+    .alert-lavender { background: var(--bw-lavender-tint); border-color: var(--bw-lavender-border); color: var(--bw-lavender-text); }
+    .alert-warn { background: var(--bw-warn-tint); border-color: var(--bw-warn-border); color: var(--bw-warn-text); }
+    .alert-danger { background: var(--bw-danger-tint); border-color: var(--bw-danger-border); color: var(--bw-danger-text); }
+    .filter-bar {
+      background: var(--bw-surface-card); border: 1px solid var(--bw-border-subtle);
+      border-radius: var(--bw-radius-md); padding: 14px 16px; margin-bottom: 20px;
+      display: flex; gap: 16px; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    }
+    .filter-controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    select {
+      min-height: 38px; padding: 6px 10px; border-radius: var(--bw-radius-sm);
+      border: 1px solid #BDBDB5; background: #FFFFFF; color: var(--bw-ink-950); font-size: 13.5px;
+    }
+    .table-wrap {
+      background: var(--bw-surface-card); border: 1px solid var(--bw-border-subtle);
+      border-radius: var(--bw-radius-lg); overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--bw-border-subtle); vertical-align: middle; }
+    th { background: var(--bw-surface-subtle); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--bw-ink-600); }
+    tr:last-child td { border-bottom: 0; }
+    .btn-primary {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 14px;
+      border-radius: var(--bw-radius-sm); background: var(--bw-electric); color: var(--bw-electric-ink);
+      border: 1px solid #16B86C; font-weight: 700; font-size: 13px; text-decoration: none;
+    }
+    .btn-disabled {
+      min-height: 36px; padding: 0 12px; border-radius: var(--bw-radius-sm); background: #E4E4DF;
+      color: var(--bw-ink-600); border: 1px solid #CFCFC8; font-weight: 600; font-size: 12.5px; cursor: not-allowed;
+    }
+    .empty-box {
+      background: var(--bw-surface-card); border: 1px dashed #BDBDB5; border-radius: var(--bw-radius-lg);
+      padding: 36px 24px; text-align: center;
+    }
+    .skel { height: 14px; border-radius: 5px; background: #EAE9E3; margin-bottom: 12px; }
+    @media (max-width: 900px) {
+      .container, .app-header, .gate-bar { padding-left: 16px; padding-right: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to exercise library</a>
+
+  <div class="gate-bar" role="region" aria-label="Design gate state inspector">
+    <div class="gate-nav">
+      <a class="gate-link" href="./11-visual-lesson.html">&larr; 11 Visual Lesson</a>
+      <span class="mono">Frame 12 · /app/exercises</span>
+      <a class="gate-link" href="./13-daily-diff-workspace.html">Next: 13 Daily Diff &rarr;</a>
+    </div>
+    <div class="gate-states" role="group" aria-label="View states">
+      <span>State:</span>
+      <button type="button" class="state-btn" data-state="ready" aria-pressed="true">Cleared Exercises</button>
+      <button type="button" class="state-btn" data-state="loading" aria-pressed="false">Loading</button>
+      <button type="button" class="state-btn" data-state="empty" aria-pressed="false">Empty Filter</button>
+      <button type="button" class="state-btn" data-state="locked" aria-pressed="false">Locked / Unreviewed</button>
+      <button type="button" class="state-btn" data-state="error" aria-pressed="false">Error</button>
+    </div>
+  </div>
+
+  <header class="app-header">
+    <div class="nav-left">
+      <a class="brand" href="./index.html" aria-label="Buildwise home">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect width="28" height="28" rx="6" fill="#181B21" stroke="#343A46"/>
+          <path d="M7 9H15V13H11V19H7V9Z" fill="#F7F7F4"/>
+          <path d="M13 15H21V19H13V15Z" fill="#9B8FFF"/>
+          <rect x="17" y="8" width="4" height="4" rx="1" fill="#22E58B"/>
+        </svg>
+        <span class="brand-name">BUILDWISE</span>
+      </a>
+      <nav class="main-nav" aria-label="Member navigation">
+        <a class="nav-link" href="./08-dashboard.html">Dashboard</a>
+        <a class="nav-link" href="./09-seven-pillar-roadmap.html">Roadmap</a>
+        <a class="nav-link" href="./12-exercise-library.html" aria-current="page">Exercises</a>
+        <a class="nav-link" href="./13-daily-diff-workspace.html">Daily Diff</a>
+        <a class="nav-link" href="./14-structured-scenario-workspace.html">Scenarios</a>
+        <a class="nav-link" href="./16-mistake-map.html">Mistakes</a>
+        <a class="nav-link" href="./17-progress.html">Progress</a>
+      </nav>
+    </div>
+    <span class="member-chip">mem_7f3a · TS / Junior</span>
+  </header>
+
+  <main id="main-content" class="container">
+    <h1>Cleared Exercise Library</h1>
+    <p style="margin:0 0 18px;color:var(--bw-ink-600);">Sanitized <code class="mono">GET /api/v1/exercises</code> projection. Cohort placement forms and public demo diffs are excluded from scored exercise inventory.</p>
+
+    <div id="top-alert" role="status" aria-live="polite"></div>
+
+    <div class="filter-bar" role="region" aria-label="Exercise filters">
+      <div class="filter-controls">
+        <div>
+          <label for="f-track" class="mono" style="font-size:12px;margin-right:4px;">Track</label>
+          <select id="f-track">
+            <option value="all">All Active (TS / .NET / Shared)</option>
+            <option value="ts">TypeScript / Node</option>
+            <option value="dotnet">C# / .NET</option>
+            <option value="shared">Shared Scenarios</option>
+          </select>
+        </div>
+        <div>
+          <label for="f-type" class="mono" style="font-size:12px;margin-right:4px;">Type</label>
+          <select id="f-type">
+            <option value="all">All Types</option>
+            <option value="dailyDiff">Daily Diff</option>
+            <option value="scenario">Structured Scenario</option>
+          </select>
+        </div>
+        <div>
+          <label for="f-level" class="mono" style="font-size:12px;margin-right:4px;">Level</label>
+          <select id="f-level">
+            <option value="all">All Pilot Levels</option>
+            <option value="junior">Junior</option>
+            <option value="mid">Mid</option>
+          </select>
+        </div>
+      </div>
+      <span id="ex-count" class="pill pill-neutral mono">6 exercises</span>
+    </div>
+
+    <div id="table-wrap" class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Stable ID</th>
+            <th>Title &amp; Pillar</th>
+            <th>Track / Level</th>
+            <th>Type</th>
+            <th>History / Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="ex-rows">
+          <tr data-track="ts" data-type="dailyDiff" data-level="junior">
+            <td class="mono">dd-002-ts v1</td>
+            <td><strong>Synthetic CSV export</strong><div style="font-size:12px;color:var(--bw-ink-600);">Recommended next · CR · 20–30 min</div></td>
+            <td class="mono">ts · junior</td>
+            <td>Daily Diff</td>
+            <td><span class="pill pill-ok">draft (att_3c18)</span></td>
+            <td><a class="btn-primary" href="./13-daily-diff-workspace.html">Resume</a></td>
+          </tr>
+          <tr data-track="dotnet" data-type="dailyDiff" data-level="junior">
+            <td class="mono">dd-003-dotnet v1</td>
+            <td><strong>Synthetic webhook verifier</strong><div style="font-size:12px;color:var(--bw-ink-600);">CR · 20–30 min</div></td>
+            <td class="mono">dotnet · junior</td>
+            <td>Daily Diff</td>
+            <td><span class="pill pill-neutral">not started</span></td>
+            <td><a class="btn-primary" href="./13-daily-diff-workspace.html">Start</a></td>
+          </tr>
+          <tr data-track="shared" data-type="scenario" data-level="junior">
+            <td class="mono">de-01 v1</td>
+            <td><strong>Order ledger storage &amp; constraints</strong><div style="font-size:12px;color:var(--bw-ink-600);">DE · 30–40 min</div></td>
+            <td class="mono">shared · junior</td>
+            <td>Scenario</td>
+            <td><span class="pill pill-lavender">review_pending</span></td>
+            <td><a class="btn-primary" href="./14-structured-scenario-workspace.html">Open</a></td>
+          </tr>
+          <tr data-track="shared" data-type="scenario" data-level="mid">
+            <td class="mono">ae-01 v1</td>
+            <td><strong>Subagent ownership &amp; report audit</strong><div style="font-size:12px;color:var(--bw-ink-600);">AE · 30–45 min · No live AI calls</div></td>
+            <td class="mono">shared · mid</td>
+            <td>Scenario</td>
+            <td><span class="pill pill-neutral">not started</span></td>
+            <td><a class="btn-primary" href="./14-structured-scenario-workspace.html">Start</a></td>
+          </tr>
+          <tr data-track="ts" data-type="scenario" data-level="mid" data-locked="true">
+            <td class="mono">inc-06-ts</td>
+            <td><strong>Double-booking incident trace</strong><div style="font-size:12px;color:var(--bw-ink-600);">TR · Level reconciliation pending</div></td>
+            <td class="mono">ts · pending</td>
+            <td>Scenario</td>
+            <td><span class="pill pill-warn">unreviewed</span></td>
+            <td><button type="button" class="btn-disabled" disabled>Blocked (Review)</button></td>
+          </tr>
+          <tr data-track="shared" data-type="scenario" data-level="mid" data-locked="true">
+            <td class="mono">sd-01</td>
+            <td><strong>Small-service boundary &amp; retries</strong><div style="font-size:12px;color:var(--bw-ink-600);">SD · Planned Wave B</div></td>
+            <td class="mono">shared · mid</td>
+            <td>Scenario</td>
+            <td><span class="pill pill-lavender">planned</span></td>
+            <td><button type="button" class="btn-disabled" disabled>Planned</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="empty-box" class="empty-box" hidden>
+      <strong>No cleared exercises match these filters</strong>
+      <p style="margin:8px 0 14px;color:var(--bw-ink-600);">Try widening track or level filters, or inspect the Roadmap for planned Wave B items.</p>
+      <button id="reset-ex-btn" type="button" class="btn-primary">Reset Filters</button>
+    </div>
+
+    <div id="loading-skel" class="table-wrap" style="padding:20px;" hidden aria-label="Loading exercises">
+      <div class="skel" style="width:40%;"></div>
+      <div class="skel" style="width:100%;height:140px;"></div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const stateBtns = document.querySelectorAll('.state-btn');
+      const fTrack = document.getElementById('f-track');
+      const fType = document.getElementById('f-type');
+      const fLevel = document.getElementById('f-level');
+      const rows = document.querySelectorAll('#ex-rows tr');
+      const tableWrap = document.getElementById('table-wrap');
+      const emptyBox = document.getElementById('empty-box');
+      const skel = document.getElementById('loading-skel');
+      const alertEl = document.getElementById('top-alert');
+      const countEl = document.getElementById('ex-count');
+
+      function applyFilters() {
+        let shown = 0;
+        rows.forEach(r => {
+          const ok = (fTrack.value === 'all' || r.dataset.track === fTrack.value)
+            && (fType.value === 'all' || r.dataset.type === fType.value)
+            && (fLevel.value === 'all' || r.dataset.level === fLevel.value);
+          r.hidden = !ok;
+          if (ok) shown++;
+        });
+        tableWrap.hidden = shown === 0;
+        emptyBox.hidden = shown > 0;
+        countEl.textContent = shown + (shown === 1 ? ' exercise' : ' exercises');
+      }
+
+      function setState(state) {
+        stateBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.state === state)));
+        alertEl.innerHTML = '';
+        skel.hidden = true;
+        fTrack.value = 'all'; fType.value = 'all'; fLevel.value = 'all';
+        rows.forEach(r => { r.style.background = ''; });
+        applyFilters();
+
+        if (state === 'loading') {
+          tableWrap.hidden = true;
+          emptyBox.hidden = true;
+          skel.hidden = false;
+          alertEl.innerHTML = '<div class="alert alert-lavender">Loading exercise catalogue via <code class="mono">GET /api/v1/exercises</code>&hellip;</div>';
+        } else if (state === 'empty') {
+          fTrack.value = 'dotnet'; fType.value = 'scenario'; fLevel.value = 'junior';
+          applyFilters();
+        } else if (state === 'locked') {
+          document.querySelectorAll('tr[data-locked="true"]').forEach(r => { r.style.background = '#FFF7ED'; });
+          alertEl.innerHTML = '<div class="alert alert-warn"><strong>Locked / Unreviewed Items Highlighted:</strong> <code class="mono">inc-06-ts</code> (awaiting Junior vs. Mid reconciliation) and <code class="mono">sd-01</code> (planned Wave B) cannot start attempts until published.</div>';
+        } else if (state === 'error') {
+          tableWrap.hidden = true;
+          emptyBox.hidden = true;
+          alertEl.innerHTML = '<div class="alert alert-danger" role="alert"><strong>Error (<span class="mono">503 catalog_unavailable</span>):</strong> Could not load exercise list. <span class="mono">traceId: tr_102d8a</span></div>';
+        }
+      }
+
+      stateBtns.forEach(b => b.addEventListener('click', () => setState(b.dataset.state)));
+      [fTrack, fType, fLevel].forEach(sel => sel.addEventListener('change', applyFilters));
+      document.getElementById('reset-ex-btn').addEventListener('click', () => setState('ready'));
+    })();
+  </script>
+</body>
+</html>

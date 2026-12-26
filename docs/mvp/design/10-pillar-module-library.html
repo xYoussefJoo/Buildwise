@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Buildwise — Frame 10: Pillar Module Library (/app/roadmap/[pillarSlug])</title>
+  <style>
+    :root {
+      --bw-ink-950: #111317;
+      --bw-ink-900: #181B21;
+      --bw-ink-800: #232832;
+      --bw-ink-700: #343A46;
+      --bw-ink-600: #4B5260;
+      --bw-ink-500: #5B6270;
+      --bw-surface-canvas: #F7F7F4;
+      --bw-surface-card: #FFFFFF;
+      --bw-surface-subtle: #EFEEE9;
+      --bw-border-subtle: #DCDCD6;
+      --bw-electric: #22E58B;
+      --bw-electric-hover: #1AD17C;
+      --bw-electric-ink: #0A1610;
+      --bw-electric-tint: #E6FAF0;
+      --bw-electric-text: #085C35;
+      --bw-electric-border: #9CE8C3;
+      --bw-lavender-tint: #F0EEFA;
+      --bw-lavender-text: #473A9E;
+      --bw-lavender-border: #D3CBF3;
+      --bw-danger-tint: #FEF2F2;
+      --bw-danger-text: #A61B1B;
+      --bw-danger-border: #FACAC6;
+      --bw-warn-tint: #FFF7ED;
+      --bw-warn-text: #8F4207;
+      --bw-warn-border: #FAD4A6;
+      --bw-font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --bw-font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Consolas, monospace;
+      --bw-radius-sm: 6px;
+      --bw-radius-md: 10px;
+      --bw-radius-lg: 14px;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    body {
+      margin: 0; background: var(--bw-surface-canvas); color: var(--bw-ink-950);
+      font-family: var(--bw-font-sans); font-size: 15px; line-height: 1.55;
+    }
+    :focus-visible { outline: 2px solid var(--bw-electric); outline-offset: 2px; }
+    .skip-link {
+      position: absolute; left: -9999px; top: 8px; background: var(--bw-electric); color: var(--bw-electric-ink);
+      padding: 8px 14px; border-radius: var(--bw-radius-sm); font-weight: 600; z-index: 100;
+    }
+    .skip-link:focus { left: 16px; }
+    .gate-bar {
+      background: #0B0D10; color: #D1D5DB; border-bottom: 1px solid #252A34;
+      padding: 8px 24px; display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; flex-wrap: wrap; font-size: 12px;
+    }
+    .gate-nav, .gate-states { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .gate-link {
+      color: #E5E7EB; text-decoration: none; padding: 4px 8px; border-radius: 4px;
+      border: 1px solid #343A46; font-family: var(--bw-font-mono); font-size: 11px;
+    }
+    .gate-link:hover { border-color: var(--bw-electric); color: #FFFFFF; }
+    .state-btn {
+      background: #181B21; color: #D1D5DB; border: 1px solid #343A46; border-radius: 5px;
+      padding: 5px 10px; font-size: 12px; font-weight: 500; cursor: pointer; min-height: 30px;
+    }
+    .state-btn[aria-pressed="true"] {
+      background: var(--bw-electric); color: var(--bw-electric-ink); border-color: var(--bw-electric); font-weight: 700;
+    }
+    .app-header {
+      background: var(--bw-ink-950); color: #FFFFFF; border-bottom: 1px solid var(--bw-ink-800);
+      padding: 0 24px; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .nav-left { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #FFFFFF; }
+    .brand-name { font-weight: 700; letter-spacing: 0.05em; font-size: 14px; }
+    .main-nav { display: flex; align-items: center; gap: 2px; flex-wrap: wrap; }
+    .nav-link {
+      color: #C4C9D4; text-decoration: none; font-size: 13px; font-weight: 500;
+      padding: 16px 10px; border-bottom: 2px solid transparent; white-space: nowrap;
+    }
+    .nav-link[aria-current="page"] { color: #FFFFFF; font-weight: 600; border-bottom-color: var(--bw-electric); }
+    .member-chip {
+      background: var(--bw-ink-900); border: 1px solid var(--bw-ink-700); color: #E5E7EB;
+      padding: 5px 10px; border-radius: 999px; font-family: var(--bw-font-mono); font-size: 12px;
+    }
+    .container { max-width: 1240px; margin: 0 auto; padding: 28px 24px 64px; }
+    .mono { font-family: var(--bw-font-mono); font-variant-numeric: tabular-nums; }
+    h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: -0.02em; }
+    .pill {
+      display: inline-flex; align-items: center; font-size: 12px; font-weight: 600;
+      padding: 3px 9px; border-radius: 999px; border: 1px solid transparent; font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .pill-ok { background: var(--bw-electric-tint); border-color: var(--bw-electric-border); color: var(--bw-electric-text); }
+    .pill-lavender { background: var(--bw-lavender-tint); border-color: var(--bw-lavender-border); color: var(--bw-lavender-text); }
+    .pill-warn { background: var(--bw-warn-tint); border-color: var(--bw-warn-border); color: var(--bw-warn-text); }
+    .pill-neutral { background: var(--bw-surface-subtle); border-color: var(--bw-border-subtle); color: var(--bw-ink-600); }
+    .alert {
+      display: flex; gap: 10px; align-items: flex-start; padding: 12px 16px; border-radius: var(--bw-radius-md);
+      border: 1px solid transparent; font-size: 13.5px; margin-bottom: 18px;
+    }
+    .alert-lavender { background: var(--bw-lavender-tint); border-color: var(--bw-lavender-border); color: var(--bw-lavender-text); }
+    .alert-warn { background: var(--bw-warn-tint); border-color: var(--bw-warn-border); color: var(--bw-warn-text); }
+    .alert-danger { background: var(--bw-danger-tint); border-color: var(--bw-danger-border); color: var(--bw-danger-text); }
+    .filter-bar {
+      background: var(--bw-surface-card); border: 1px solid var(--bw-border-subtle);
+      border-radius: var(--bw-radius-md); padding: 14px 16px; margin-bottom: 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .chip-btn {
+      min-height: 36px; padding: 0 12px; border-radius: var(--bw-radius-sm);
+      border: 1px solid var(--bw-border-subtle); background: var(--bw-surface-canvas);
+      color: var(--bw-ink-950); font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .chip-btn[aria-pressed="true"] { background: var(--bw-ink-950); color: #FFFFFF; border-color: var(--bw-ink-950); }
+    .mod-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .mod-card {
+      background: var(--bw-surface-card); border: 1px solid var(--bw-border-subtle);
+      border-radius: var(--bw-radius-lg); padding: 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+    }
+    .mod-card[data-locked="true"] { background: var(--bw-surface-subtle); }
+    .meta-list { margin: 0; padding-left: 18px; font-size: 13.5px; color: var(--bw-ink-600); }
+    .btn-primary {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 16px;
+      border-radius: var(--bw-radius-sm); background: var(--bw-electric); color: var(--bw-electric-ink);
+      border: 1px solid #16B86C; font-weight: 700; font-size: 13.5px; text-decoration: none;
+    }
+    .btn-disabled {
+      min-height: 40px; padding: 0 16px; border-radius: var(--bw-radius-sm);
+      background: #E4E4DF; color: var(--bw-ink-600); border: 1px solid #CFCFC8; font-weight: 600; font-size: 13.5px; cursor: not-allowed;
+    }
+    .empty-box {
+      background: var(--bw-surface-card); border: 1px dashed #BDBDB5; border-radius: var(--bw-radius-lg);
+      padding: 36px 24px; text-align: center;
+    }
+    .skel { height: 14px; border-radius: 5px; background: #EAE9E3; margin-bottom: 12px; }
+    @media (max-width: 900px) {
+      .mod-grid { grid-template-columns: 1fr; }
+      .container, .app-header, .gate-bar { padding-left: 16px; padding-right: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to module library</a>
+
+  <div class="gate-bar" role="region" aria-label="Design gate state inspector">
+    <div class="gate-nav">
+      <a class="gate-link" href="./09-seven-pillar-roadmap.html">&larr; 09 Roadmap</a>
+      <span class="mono">Frame 10 · /app/roadmap/[pillarSlug]</span>
+      <a class="gate-link" href="./11-visual-lesson.html">Next: 11 Visual Lesson &rarr;</a>
+    </div>
+    <div class="gate-states" role="group" aria-label="View states">
+      <span>State:</span>
+      <button type="button" class="state-btn" data-state="ready" aria-pressed="true">Modules Ready</button>
+      <button type="button" class="state-btn" data-state="loading" aria-pressed="false">Loading</button>
+      <button type="button" class="state-btn" data-state="empty" aria-pressed="false">No Matching Modules</button>
+      <button type="button" class="state-btn" data-state="locked" aria-pressed="false">Locked Prerequisite</button>
+      <button type="button" class="state-btn" data-state="error" aria-pressed="false">Error</button>
+    </div>
+  </div>
+
+  <header class="app-header">
+    <div class="nav-left">
+      <a class="brand" href="./index.html" aria-label="Buildwise home">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect width="28" height="28" rx="6" fill="#181B21" stroke="#343A46"/>
+          <path d="M7 9H15V13H11V19H7V9Z" fill="#F7F7F4"/>
+          <path d="M13 15H21V19H13V15Z" fill="#9B8FFF"/>
+          <rect x="17" y="8" width="4" height="4" rx="1" fill="#22E58B"/>
+        </svg>
+        <span class="brand-name">BUILDWISE</span>
+      </a>
+      <nav class="main-nav" aria-label="Member navigation">
+        <a class="nav-link" href="./08-dashboard.html">Dashboard</a>
+        <a class="nav-link" href="./09-seven-pillar-roadmap.html" aria-current="page">Roadmap</a>
+        <a class="nav-link" href="./12-exercise-library.html">Exercises</a>
+        <a class="nav-link" href="./13-daily-diff-workspace.html">Daily Diff</a>
+        <a class="nav-link" href="./14-structured-scenario-workspace.html">Scenarios</a>
+        <a class="nav-link" href="./16-mistake-map.html">Mistakes</a>
+        <a class="nav-link" href="./17-progress.html">Progress</a>
+      </nav>
+    </div>
+    <span class="member-chip">mem_7f3a · TS / Junior</span>
+  </header>
+
+  <main id="main-content" class="container">
+    <div style="margin-bottom:18px;">
+      <div style="font-size:13px;color:var(--bw-ink-600);margin-bottom:4px;"><a href="./09-seven-pillar-roadmap.html" style="color:var(--bw-ink-700);">Roadmap</a> / <span class="mono">code-review</span></div>
+      <h1>CR · Code Review &amp; Software Craftsmanship</h1>
+      <p style="margin:0;color:var(--bw-ink-600);">Modules, prerequisites, estimated study time, and measurable outcomes for <code class="mono">pillarSlug: code-review</code>.</p>
+    </div>
+
+    <div id="top-alert" role="status" aria-live="polite"></div>
+
+    <div class="filter-bar" role="region" aria-label="Level filter">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;" role="group" aria-label="Filter modules by level">
+        <span style="font-size:12.5px;font-weight:700;color:var(--bw-ink-600);">Level:</span>
+        <button type="button" class="chip-btn lvl-btn" data-lvl="all" aria-pressed="true">All Pilot Levels</button>
+        <button type="button" class="chip-btn lvl-btn" data-lvl="junior" aria-pressed="false">Junior</button>
+        <button type="button" class="chip-btn lvl-btn" data-lvl="mid" aria-pressed="false">Mid</button>
+        <button type="button" class="chip-btn lvl-btn" data-lvl="senior" aria-pressed="false">Senior (Deferred)</button>
+      </div>
+      <span id="mod-count" class="pill pill-neutral mono">4 modules</span>
+    </div>
+
+    <section id="mod-grid" class="mod-grid" aria-label="Pillar modules">
+      <article class="mod-card" data-lvl="junior">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+            <span class="mono" style="font-weight:700;">mod_cr_boundaries</span>
+            <span class="pill pill-ok">Junior · 25 min · Cleared</span>
+          </div>
+          <h2 style="margin:0 0 8px;font-size:17px;">Input Validation &amp; Tenant Isolation in PRs</h2>
+          <ul class="meta-list">
+            <li><strong>Prerequisites:</strong> Unseen placement submitted</li>
+            <li><strong>Outcome:</strong> Spot string-interpolated queries, missing auth guards, and unescaped CSV formulas.</li>
+          </ul>
+        </div>
+        <a class="btn-primary" href="./11-visual-lesson.html">Open Visual Lesson</a>
+      </article>
+
+      <article class="mod-card" data-lvl="junior">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+            <span class="mono" style="font-weight:700;">mod_cr_tests</span>
+            <span class="pill pill-ok">Junior · 20 min · Cleared</span>
+          </div>
+          <h2 style="margin:0 0 8px;font-size:17px;">Weak Assertions &amp; Missing Boundary Tests</h2>
+          <ul class="meta-list">
+            <li><strong>Prerequisites:</strong> None</li>
+            <li><strong>Outcome:</strong> Identify mocked-away invariants and propose negative test cases before merge.</li>
+          </ul>
+        </div>
+        <a class="btn-primary" href="./12-exercise-library.html">Practice Matching Diffs</a>
+      </article>
+
+      <article class="mod-card" data-lvl="mid" data-locked="true">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+            <span class="mono" style="font-weight:700;">mod_cr_concurrency</span>
+            <span class="pill pill-warn">Mid · 35 min · Prerequisite Locked</span>
+          </div>
+          <h2 style="margin:0 0 8px;font-size:17px;">Check-Then-Act Races &amp; Cache Invalidation</h2>
+          <ul class="meta-list">
+            <li><strong>Prerequisites:</strong> Complete <span class="mono">mod_cr_boundaries</span> + 2 Junior Daily Diffs</li>
+            <li><strong>Outcome:</strong> Detect non-atomic read-modify-write paths and stale cache windows.</li>
+          </ul>
+        </div>
+        <button type="button" class="btn-disabled" disabled>Locked · Complete Prerequisites</button>
+      </article>
+
+      <article class="mod-card" data-lvl="mid" data-locked="true">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+            <span class="mono" style="font-weight:700;">mod_cr_refactor</span>
+            <span class="pill pill-lavender">Mid · 30 min · Planned Wave B</span>
+          </div>
+          <h2 style="margin:0 0 8px;font-size:17px;">Judging Abstraction Cost Without Over-Engineering</h2>
+          <ul class="meta-list">
+            <li><strong>Prerequisites:</strong> <span class="mono">mod_cr_concurrency</span></li>
+            <li><strong>Outcome:</strong> Decide when Strategy/Adapter removes coupling vs. adds indirection noise.</li>
+          </ul>
+        </div>
+        <button type="button" class="btn-disabled" disabled>Planned · Wave B</button>
+      </article>
+    </section>
+
+    <div id="empty-box" class="empty-box" hidden>
+      <strong>No modules available for the selected level filter</strong>
+      <p style="margin:8px 0 14px;color:var(--bw-ink-600);">Senior-level modules are deferred out of the private pilot. Select Junior or Mid to inspect available curriculum modules.</p>
+      <button id="reset-lvl-btn" type="button" class="chip-btn">Show All Pilot Levels</button>
+    </div>
+
+    <section id="loading-skel" class="mod-grid" hidden aria-label="Loading modules">
+      <div class="mod-card"><div class="skel" style="width:45%;"></div><div class="skel" style="width:100%;height:72px;"></div></div>
+      <div class="mod-card"><div class="skel" style="width:45%;"></div><div class="skel" style="width:100%;height:72px;"></div></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const stateBtns = document.querySelectorAll('.state-btn');
+      const lvlBtns = document.querySelectorAll('.lvl-btn');
+      const cards = document.querySelectorAll('.mod-card');
+      const grid = document.getElementById('mod-grid');
+      const emptyBox = document.getElementById('empty-box');
+      const skel = document.getElementById('loading-skel');
+      const alertEl = document.getElementById('top-alert');
+      const countEl = document.getElementById('mod-count');
+
+      function applyLevel(lvl) {
+        lvlBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lvl === lvl)));
+        let shown = 0;
+        cards.forEach(c => {
+          const match = lvl === 'all' || c.dataset.lvl === lvl;
+          c.hidden = !match;
+          if (match) shown++;
+        });
+        grid.hidden = shown === 0;
+        emptyBox.hidden = shown > 0;
+        countEl.textContent = shown + (shown === 1 ? ' module' : ' modules');
+      }
+
+      function setState(state) {
+        stateBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.state === state)));
+        alertEl.innerHTML = '';
+        skel.hidden = true;
+        cards.forEach(c => { c.style.outline = 'none'; });
+        applyLevel('all');
+
+        if (state === 'loading') {
+          grid.hidden = true;
+          emptyBox.hidden = true;
+          skel.hidden = false;
+          alertEl.innerHTML = '<div class="alert alert-lavender">Fetching pillar modules via <code class="mono">GET /api/v1/catalog</code>&hellip;</div>';
+        } else if (state === 'empty') {
+          applyLevel('senior');
+        } else if (state === 'locked') {
+          document.querySelectorAll('.mod-card[data-locked="true"]').forEach(c => { c.style.outline = '2px solid #8F4207'; });
+          alertEl.innerHTML = '<div class="alert alert-warn"><strong>Prerequisite Guard:</strong> Mid modules remain locked until <span class="mono">mod_cr_boundaries</span> and 2 Junior Daily Diffs are completed.</div>';
+        } else if (state === 'error') {
+          grid.hidden = true;
+          emptyBox.hidden = true;
+          alertEl.innerHTML = '<div class="alert alert-danger" role="alert"><strong>Module load failed (<span class="mono">503 catalog_unavailable</span>):</strong> Unable to load pillar modules. <span class="mono">traceId: tr_668f12</span></div>';
+        }
+      }
+
+      stateBtns.forEach(b => b.addEventListener('click', () => setState(b.dataset.state)));
+      lvlBtns.forEach(b => b.addEventListener('click', () => {
+        stateBtns.forEach(s => s.setAttribute('aria-pressed', String(s.dataset.state === 'ready')));
+        alertEl.innerHTML = '';
+        skel.hidden = true;
+        applyLevel(b.dataset.lvl);
+      }));
+      document.getElementById('reset-lvl-btn').addEventListener('click', () => setState('ready'));
+    })();
+  </script>
+</body>
+</html>

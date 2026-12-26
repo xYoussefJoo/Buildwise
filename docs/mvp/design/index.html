@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Buildwise — Phase 1A Design Gate (18-View Map &amp; First Slice)</title>
+  <style>
+    :root {
+      --bw-ink-950: #111317;
+      --bw-ink-900: #181B21;
+      --bw-ink-800: #232832;
+      --bw-ink-700: #343A46;
+      --bw-ink-500: #5B6270;
+      --bw-ink-600: #4B5260;
+      --bw-surface-canvas: #F7F7F4;
+      --bw-surface-card: #FFFFFF;
+      --bw-surface-subtle: #EFEEE9;
+      --bw-border-subtle: #DCDCD6;
+      --bw-electric: #22E58B;
+      --bw-electric-hover: #1AD17C;
+      --bw-electric-ink: #0A1610;
+      --bw-electric-tint: #E6FAF0;
+      --bw-electric-text: #085C35;
+      --bw-electric-border: #9CE8C3;
+      --bw-lavender-tint: #F0EEFA;
+      --bw-lavender-text: #473A9E;
+      --bw-lavender-border: #D3CBF3;
+      --bw-warn-tint: #FFF7ED;
+      --bw-warn-text: #8F4207;
+      --bw-warn-border: #FAD4A6;
+      --bw-font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --bw-font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Consolas, monospace;
+      --bw-radius-sm: 6px;
+      --bw-radius-md: 10px;
+      --bw-radius-lg: 14px;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    body {
+      margin: 0;
+      background: var(--bw-surface-canvas);
+      color: var(--bw-ink-950);
+      font-family: var(--bw-font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+    }
+    a { color: inherit; }
+    :focus-visible {
+      outline: 2px solid var(--bw-electric);
+      outline-offset: 2px;
+    }
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 8px;
+      background: var(--bw-electric);
+      color: var(--bw-electric-ink);
+      padding: 8px 14px;
+      border-radius: var(--bw-radius-sm);
+      font-weight: 600;
+      z-index: 100;
+    }
+    .skip-link:focus { left: 16px; }
+    .topbar {
+      background: var(--bw-ink-950);
+      color: #F3F4F6;
+      border-bottom: 1px solid var(--bw-ink-800);
+      padding: 14px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+    .brand-wordmark {
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      font-size: 14px;
+      color: #FFFFFF;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: #A7B0C0;
+      border-left: 1px solid var(--bw-ink-700);
+      padding-left: 12px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .pill-dark {
+      background: var(--bw-ink-900);
+      border-color: var(--bw-ink-700);
+      color: #D1D5DB;
+    }
+    .pill-ready {
+      background: var(--bw-electric-tint);
+      border-color: var(--bw-electric-border);
+      color: var(--bw-electric-text);
+    }
+    .pill-planned {
+      background: var(--bw-lavender-tint);
+      border-color: var(--bw-lavender-border);
+      color: var(--bw-lavender-text);
+    }
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 32px 32px 64px;
+    }
+    .hero {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 24px;
+      margin-bottom: 32px;
+      align-items: start;
+    }
+    .panel {
+      background: var(--bw-surface-card);
+      border: 1px solid var(--bw-border-subtle);
+      border-radius: var(--bw-radius-lg);
+      padding: 24px;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: 28px;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      text-wrap: balance;
+    }
+    h2 {
+      margin: 0 0 14px;
+      font-size: 18px;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+    }
+    p {
+      margin: 0 0 12px;
+      color: var(--bw-ink-600);
+      text-wrap: pretty;
+    }
+    .swatches {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .swatch {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: var(--bw-radius-md);
+      border: 1px solid var(--bw-border-subtle);
+      background: var(--bw-surface-canvas);
+    }
+    .swatch-chip {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid rgba(17, 19, 23, 0.14);
+      flex-shrink: 0;
+    }
+    .swatch-label { font-size: 12px; font-weight: 600; color: var(--bw-ink-950); }
+    .swatch-hex { font-family: var(--bw-font-mono); font-size: 11px; color: var(--bw-ink-500); }
+    .slice-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 36px;
+    }
+    .frame-card {
+      background: var(--bw-surface-card);
+      border: 1px solid var(--bw-border-subtle);
+      border-radius: var(--bw-radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      transition-property: border-color, box-shadow;
+      transition-duration: 150ms;
+      transition-timing-function: ease-out;
+    }
+    .frame-card:hover {
+      border-color: var(--bw-ink-700);
+      box-shadow: 0 6px 18px rgba(17, 19, 23, 0.06);
+    }
+    .frame-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .route-code {
+      font-family: var(--bw-font-mono);
+      font-size: 12px;
+      color: var(--bw-ink-600);
+      background: var(--bw-surface-subtle);
+      padding: 2px 8px;
+      border-radius: 5px;
+    }
+    .frame-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0 0 6px;
+      color: var(--bw-ink-950);
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 0 16px;
+      border-radius: var(--bw-radius-sm);
+      background: var(--bw-electric);
+      color: var(--bw-electric-ink);
+      border: 1px solid #16B86C;
+      font-weight: 600;
+      font-size: 13px;
+      text-decoration: none;
+      transition-property: background-color, transform;
+      transition-duration: 150ms;
+      transition-timing-function: ease-out;
+    }
+    .btn-primary:hover { background: var(--bw-electric-hover); }
+    .btn-primary:active { transform: scale(0.98); }
+    .table-wrap {
+      background: var(--bw-surface-card);
+      border: 1px solid var(--bw-border-subtle);
+      border-radius: var(--bw-radius-lg);
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    th, td {
+      text-align: left;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--bw-border-subtle);
+      vertical-align: top;
+    }
+    th {
+      background: var(--bw-surface-subtle);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--bw-ink-600);
+    }
+    tr:last-child td { border-bottom: 0; }
+    .mono { font-family: var(--bw-font-mono); font-size: 12.5px; }
+    .notice-bar {
+      margin-top: 24px;
+      background: var(--bw-warn-tint);
+      border: 1px solid var(--bw-warn-border);
+      color: var(--bw-warn-text);
+      border-radius: var(--bw-radius-md);
+      padding: 14px 18px;
+      font-size: 13.5px;
+    }
+    @media (max-width: 980px) {
+      .hero { grid-template-columns: 1fr; }
+      .slice-grid { grid-template-columns: 1fr; }
+      .container { padding: 20px 16px 48px; }
+      .topbar { padding: 12px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="topbar">
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <rect width="28" height="28" rx="6" fill="#181B21" stroke="#343A46"/>
+        <path d="M7 9H15V13H11V19H7V9Z" fill="#F7F7F4"/>
+        <path d="M13 15H21V19H13V15Z" fill="#9B8FFF"/>
+        <rect x="17" y="8" width="4" height="4" rx="1" fill="#22E58B"/>
+      </svg>
+      <span class="brand-wordmark">BUILDWISE</span>
+      <span class="brand-sub">Phase 1A Design Gate · Complete 18-View Set</span>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <span class="pill pill-dark">Private Invite-Only Pilot</span>
+      <span class="pill pill-ready">18 / 18 Views + Mobile Variant Ready</span>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <section class="hero" aria-labelledby="gate-heading">
+      <div class="panel">
+        <h1 id="gate-heading">Phase 1A Visual Design Gate: Complete 18-View Route Map &amp; Review Frames</h1>
+        <p>Self-contained HTML/CSS review frames for founder sign-off prior to Next.js / frontend route implementation. All 18 desktop routes plus a dedicated 390px responsive Daily Diff workspace use locked <code class="mono">/api/v1</code> DTO shapes, synthetic fixtures only, and explicit loading, empty, error, pending-review, and validation states.</p>
+        <p style="margin-bottom:0;"><strong>Scope boundaries:</strong> TypeScript/Node &amp; C#/.NET active pilot tracks; Junior &amp; Mid levels; Go comparative content deferred from execution; cohort P1/P2 and public DD-001 excluded; live AI scoring disabled pending S2 evidence; no payments or public certification claims.</p>
+      </div>
+      <aside class="panel" aria-label="Brand &amp; accessibility token palette">
+        <h2>Locked Visual Tokens</h2>
+        <div class="swatches">
+          <div class="swatch">
+            <div class="swatch-chip" style="background:#111317;"></div>
+            <div><div class="swatch-label">Graphite Ink</div><div class="swatch-hex">#111317</div></div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-chip" style="background:#F7F7F4;"></div>
+            <div><div class="swatch-label">Off-White Canvas</div><div class="swatch-hex">#F7F7F4</div></div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-chip" style="background:#22E58B;"></div>
+            <div><div class="swatch-label">Electric Green</div><div class="swatch-hex">#22E58B / #085C35</div></div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-chip" style="background:#9B8FFF;"></div>
+            <div><div class="swatch-label">Subtle Lavender</div><div class="swatch-hex">#F0EEFA / #473A9E</div></div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section aria-labelledby="first-slice-heading">
+      <h2 id="first-slice-heading">All 18 Reviewable Frames + Responsive Complex Workspace</h2>
+      <div class="slice-grid">
+        <article class="frame-card">
+          <div>
+            <div class="frame-meta"><span class="route-code">01 · /</span><span class="pill pill-ready">Ready</span></div>
+            <h3 class="frame-title">Public Landing &amp; Safe Preview</h3>
+            <p>Practice outcome, read-only synthetic diff preview without keys, and invite-only request CTA.</p>
+          </div>
+          <a class="btn-primary" href="./01-public-landing.html">Open Frame 01</a>
+        </article>
+
+        <article class="frame-card">
+          <div>
+            <div class="frame-meta"><span class="route-code">02 · /curriculum</span><span class="pill pill-ready">Ready</span></div>
+            <h3 class="frame-title">Public Seven-Pillar Curriculum</h3>
+            <p>Active, planned, and unavailable pillar catalogue with track/level filters and concept previews.</p>
+          </div>
+          <a class="btn-primary" href="./02-public-curriculum.html">Open Frame 02</a>
+        </article>
+
+        <article class="frame-card">
+          <div>
+            <div class="frame-meta"><span class="route-code">03 · /sign-in</span><span class="pill pill-ready">Ready</span></div>
+            <h3 class="frame-title">Invite &amp; Magic-Link Sign-In</h3>
+            <p>Single-use invite link request &amp; consumption without account enumeration.</p>
+          </div>
+          <a class="btn-primary" href="./03-sign-in.html">Open Frame 03</a>
+        </article>
+
+        <article class="frame-card">
+          <div>
+            <div class="frame-meta"><span class="route-code">04 · /onboarding</span><span class="pill pill-ready">Ready</span></div>
+            <h3 class="frame-title">Onboarding &amp; Consent</h3>
+            <p>TS/.NET track choice (Go deferred), practice goal, level preference, and append-only consent.</p>
+          </div>
+          <a class="btn-primary" href="./04-onboarding.html">Open Frame 04</a>
+        </article>
+
+        <article class="frame-card">
+          <div>
+            <div class="frame-meta"><span class="route-code">05 · /placement</span><span class="pill pill-ready">Ready</span></div>
+            <h3 class="frame-title">Unseen Placement Brief</h3>
+            <p>Human-reviewed fresh A/B placement rules, track confirmation, and unavailability states.</p>
+          </div>
+          <a class="btn-primary" href="./05-placement-brief.html">Open Frame 05</a>
+        </article>
+
+        <article class="frame-card">
+          <div>
+            <div class="frame-meta"><span class="route-code">06 · /placement/[attemptId]</span><span class="pill pill-ready">Ready</span></div>
+            <h3 class="frame-title">Placement Workspace</h3>
+            <p>Unseen PR diff, structured findings draft, design response (20k cap), and one-way submit.</p>
+          </div>
+          <a class="btn-primary" href="./06-placement-workspace.html">Open Frame 06</a>
+        </article>
+
+        <article class="frame-card">
+          <div>
+            <div class="frame-meta"><span class="route-code">07 · /placement/[attemptId]/result</span><span class="pill pill-ready">Ready</span></div>
+            <h3 class="frame-title">Placement Report</h3>
+            <p>Separates deterministic catch/miss from pending human design score (0–10) and override.</p>
+          </div>
+          <a class="btn-primary" href="./07-placement-report.html">Open Frame 07</a>
+        </article>
+
+        <article class="frame-card">
+          <div>
+            <div class="frame-meta"><span class="route-code">08 · /app</span><span class="pill pill-ready">Ready</span></div>
+            <h3 class="frame-title">Learner Dashboard</h3>
+            <p>Next practice recommendation, honest catch/design snapshot, and recent activity statuses.</p>
+          </div>
+          <a class="btn-primary" href="./08-dashboard.html">Open Frame 08</a>
+        </article>
+
+        <article class="frame-card">
+          <div>
+            <div class="frame-meta"><span class="route-code">09 · /app/roadmap</span><span class="pill pill-ready">Ready</span></div>
+            <h3 class="frame-title">Seven-Pillar Roadmap</h3>
+            <p>Original SVG dependency map and pillar cards with visibly locked/planned states.</p>
+          </div>
+          <a class="btn-primary" href="./09-seven-pillar-roadmap.html">Open Frame 09</a>
+        </article>
+
+        <article class="frame-card">
+          <div>
+            <div class="frame-meta"><span class="route-code">10 · /app/roadmap/[pillarSlug]</span><span class="pill pill-ready">Ready</span></div>
+            <h3 class="frame-title">Pillar Module Library</h3>
+            <p>Level filters, module prerequisites, outcomes, time estimates, and locked prerequisite states.</p>
+          </div>
+          <a class="btn-primary" href="./10-pillar-module-library.html">Open Frame 10</a>
+        </article>
+
+        <article class="frame-card">
+          <div>
+            <div class="frame-meta"><span class="route-code">11 · /app/modules/[moduleSlug]</span><span class="pill pill-ready">Ready</span></div>
+            <h3 class="frame-title">Visual Lesson</h3>
+            <p>Original SVG transaction/idempotency flow diagram, accessible text alternative, and checklist.</p>
+          </div>
+          <a class="btn-primary" href="./11-visual-lesson.html">Open Frame 11</a>
+        </article>
+
+        <article class="frame-card">
+          <div>
+            <div class="frame-meta"><span class="route-code">12 · /app/exercises</span><span class="pill pill-ready">Ready</span></div>
+            <h3 class="frame-title">Cleared Exercise Library</h3>
+            <p>Track/type/level filters, attempt status history, and unreviewed/planned exercise guards.</p>
+          </div>
+          <a class="btn-primary" href="./12-exercise-library.html">Open Frame 12</a>
+        </article>
+
+        <article class="frame-card">
+          <div>
+            <div class="frame-meta"><span class="route-code">13 · /app/reviews/[attemptId]</span><span class="pill pill-ready">Ready</span></div>
+            <h3 class="frame-title">Daily Diff Workspace (Desktop)</h3>
+            <p>File navigator, line-selectable diff, 8-category finding builder, autosave, and submit.</p>
+          </div>
+          <a class="btn-primary" href="./13-daily-diff-workspace.html">Open Frame 13</a>
+        </article>
+
+        <article class="frame-card">
+          <div>
+            <div class="frame-meta"><span class="route-code">13m · 390px Mobile Variant</span><span class="pill pill-ready">Ready</span></div>
+            <h3 class="frame-title">Daily Diff Workspace (Mobile)</h3>
+            <p>Narrow 390px tabbed pane switcher (Files/Diff/Builder) and sticky 44px action bar.</p>
+          </div>
+          <a class="btn-primary" href="./13-daily-diff-workspace-mobile.html">Open Frame 13m</a>
+        </article>
+
+        <article class="frame-card">
+          <div>
+            <div class="frame-meta"><span class="route-code">14 · /app/scenarios/[attemptId]</span><span class="pill pill-ready">Ready</span></div>
+            <h3 class="frame-title">Structured Scenario Workspace</h3>
+            <p>Covers DE-01, TD-01, SD-01, INC-06, AE-01, and CAP-01 evidence capture &amp; validation.</p>
+          </div>
+          <a class="btn-primary" href="./14-structured-scenario-workspace.html">Open Frame 14</a>
+        </article>
+
+        <article class="frame-card">
+          <div>
+            <div class="frame-meta"><span class="route-code">15 · /app/attempts/[attemptId]/result</span><span class="pill pill-ready">Ready</span></div>
+            <h3 class="frame-title">Exercise Feedback &amp; Reflection</h3>
+            <p>Finalized findings, explanation score (0/1/2), dispute drawer, and reflection form.</p>
+          </div>
+          <a class="btn-primary" href="./15-results.html">Open Frame 15</a>
+        </article>
+
+        <article class="frame-card">
+          <div>
+            <div class="frame-meta"><span class="route-code">16 · /app/mistakes</span><span class="pill pill-ready">Ready</span></div>
+            <h3 class="frame-title">Eight-Category Mistake Map</h3>
+            <p>Mistake frequencies with denominators, linked reflections, and suggested next practice.</p>
+          </div>
+          <a class="btn-primary" href="./16-mistake-map.html">Open Frame 16</a>
+        </article>
+
+        <article class="frame-card">
+          <div>
+            <div class="frame-meta"><span class="route-code">17 · /app/progress</span><span class="pill pill-ready">Ready</span></div>
+            <h3 class="frame-title">Progress &amp; Baseline Retest</h3>
+            <p>Separate catch-rate and design-score SVG trends, unseen retest comparison, and denominators.</p>
+          </div>
+          <a class="btn-primary" href="./17-progress.html">Open Frame 17</a>
+        </article>
+
+        <article class="frame-card">
+          <div>
+            <div class="frame-meta"><span class="route-code">18 · /admin</span><span class="pill pill-ready">Ready</span></div>
+            <h3 class="frame-title">Founder / Admin / Reviewer Console</h3>
+            <p>Import validation, assigned human scoring queue, disputes, invites, and 403 member guard.</p>
+          </div>
+          <a class="btn-primary" href="./18-admin.html">Open Frame 18</a>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="full-map-heading">
+      <h2 id="full-map-heading">Complete 18-View Design Gate Status</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Route</th>
+              <th>Role</th>
+              <th>Wave</th>
+              <th>Purpose</th>
+              <th>Gate Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="mono">01</td><td class="mono">/</td><td>Public</td><td>Wave A</td><td>Practice outcome, safe preview, invite CTA</td><td><a class="pill pill-ready" href="./01-public-landing.html">Ready · Frame 01</a></td></tr>
+            <tr><td class="mono">02</td><td class="mono">/curriculum</td><td>Public</td><td>Wave A</td><td>Seven-pillar catalogue with active/planned labels</td><td><a class="pill pill-ready" href="./02-public-curriculum.html">Ready · Frame 02</a></td></tr>
+            <tr><td class="mono">03</td><td class="mono">/sign-in</td><td>Invitee / Member</td><td>Wave A</td><td>Invite &amp; email magic-link authentication</td><td><a class="pill pill-ready" href="./03-sign-in.html">Ready · Frame 03</a></td></tr>
+            <tr><td class="mono">04</td><td class="mono">/onboarding</td><td>Member</td><td>Wave A</td><td>Track selection (TS/.NET), goal, consent capture</td><td><a class="pill pill-ready" href="./04-onboarding.html">Ready · Frame 04</a></td></tr>
+            <tr><td class="mono">05</td><td class="mono">/placement</td><td>Member</td><td>Wave A</td><td>Human-reviewed unseen placement brief &amp; start</td><td><a class="pill pill-ready" href="./05-placement-brief.html">Ready · Frame 05</a></td></tr>
+            <tr><td class="mono">06</td><td class="mono">/placement/[attemptId]</td><td>Member</td><td>Wave A</td><td>Unseen diff + short design prompt workspace</td><td><a class="pill pill-ready" href="./06-placement-workspace.html">Ready · Frame 06</a></td></tr>
+            <tr><td class="mono">07</td><td class="mono">/placement/[attemptId]/result</td><td>Member</td><td>Wave A</td><td>Separate catch/design metrics &amp; level recommendation</td><td><a class="pill pill-ready" href="./07-placement-report.html">Ready · Frame 07</a></td></tr>
+            <tr><td class="mono">08</td><td class="mono">/app</td><td>Member</td><td>Wave B</td><td>Learner dashboard &amp; next recommended practice</td><td><a class="pill pill-ready" href="./08-dashboard.html">Ready · Frame 08</a></td></tr>
+            <tr><td class="mono">09</td><td class="mono">/app/roadmap</td><td>Member</td><td>Wave B</td><td>Seven connected pillars &amp; availability</td><td><a class="pill pill-ready" href="./09-seven-pillar-roadmap.html">Ready · Frame 09</a></td></tr>
+            <tr><td class="mono">10</td><td class="mono">/app/roadmap/[pillarSlug]</td><td>Member</td><td>Wave B</td><td>Module library with prerequisites &amp; time</td><td><a class="pill pill-ready" href="./10-pillar-module-library.html">Ready · Frame 10</a></td></tr>
+            <tr><td class="mono">11</td><td class="mono">/app/modules/[moduleSlug]</td><td>Member</td><td>Wave B</td><td>Original visual lesson diagrams + text alternatives</td><td><a class="pill pill-ready" href="./11-visual-lesson.html">Ready · Frame 11</a></td></tr>
+            <tr><td class="mono">12</td><td class="mono">/app/exercises</td><td>Member</td><td>Wave B</td><td>Filtered cleared exercises &amp; history</td><td><a class="pill pill-ready" href="./12-exercise-library.html">Ready · Frame 12</a></td></tr>
+            <tr><td class="mono">13</td><td class="mono">/app/reviews/[attemptId]</td><td>Member</td><td>Wave B</td><td>Daily Diff file navigator, diff, line picker, findings (<a href="./13-daily-diff-workspace-mobile.html">390px mobile</a>)</td><td><a class="pill pill-ready" href="./13-daily-diff-workspace.html">Ready · Frame 13</a></td></tr>
+            <tr><td class="mono">14</td><td class="mono">/app/scenarios/[attemptId]</td><td>Member</td><td>Wave B</td><td>Structured data/tech/design/incident/AE/capstone workspace</td><td><a class="pill pill-ready" href="./14-structured-scenario-workspace.html">Ready · Frame 14</a></td></tr>
+            <tr><td class="mono">15</td><td class="mono">/app/attempts/[attemptId]/result</td><td>Member</td><td>Wave B</td><td>Finalized feedback, explanation score, dispute &amp; reflect</td><td><a class="pill pill-ready" href="./15-results.html">Ready · Frame 15</a></td></tr>
+            <tr><td class="mono">16</td><td class="mono">/app/mistakes</td><td>Member</td><td>Wave C</td><td>Mistake Map across the 8 fixed categories</td><td><a class="pill pill-ready" href="./16-mistake-map.html">Ready · Frame 16</a></td></tr>
+            <tr><td class="mono">17</td><td class="mono">/app/progress</td><td>Member</td><td>Wave C</td><td>Catch trend, design scores, paired retest denominators</td><td><a class="pill pill-ready" href="./17-progress.html">Ready · Frame 17</a></td></tr>
+            <tr><td class="mono">18</td><td class="mono">/admin</td><td>Founder / Admin / Reviewer</td><td>Wave C</td><td>Content import/approval, review queue, disputes, invites</td><td><a class="pill pill-ready" href="./18-admin.html">Ready · Frame 18</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="notice-bar" role="note">
+        <strong>Design Gate Notice:</strong> These static HTML frames contain synthetic examples only and do not bundle private answer keys, cohort P1/P2 material, public DD-001 baseline claims, or production frontend application routes.
+      </div>
+    </section>
+  </main>
+</body>
+</html>
