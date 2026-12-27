@@ -1,4 +1,4 @@
-﻿using Buildwise.Application.Identity;
+using Buildwise.Application.Identity;
 namespace Buildwise.Application.Reflections;
 public sealed record SaveReflectionCommand(string AttemptId, string MissedCategory, string Why, string NextAction);
 public sealed record ReflectionDto(string AttemptId, string MemberId, string MissedCategory, string Why, string NextAction, DateTimeOffset SavedAt);
@@ -15,7 +15,10 @@ public sealed class ReflectionHandler(IReflectionStore store, ICurrentMember cur
     {
         if (string.IsNullOrWhiteSpace(command.AttemptId) || string.IsNullOrWhiteSpace(command.MissedCategory) || string.IsNullOrWhiteSpace(command.Why) || string.IsNullOrWhiteSpace(command.NextAction))
             throw new ArgumentException("Reflection fields are required.");
-        attempts.GetOwned(command.AttemptId, currentMember.MemberId);
+        var attempt = attempts.GetOwned(command.AttemptId, currentMember.MemberId);
+        if (attempt.SubmittedAt is null) throw new ResultUnavailableException();
+        if (command.MissedCategory.Length > 100 || command.Why.Length > 4000 || command.NextAction.Length > 1000)
+            throw new ArgumentException("Reflection is too long.");
         var reflection = new ReflectionDto(command.AttemptId, currentMember.MemberId, command.MissedCategory, command.Why, command.NextAction, DateTimeOffset.UtcNow);
         store.Save(reflection);
         return reflection;

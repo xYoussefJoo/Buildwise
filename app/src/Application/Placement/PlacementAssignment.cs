@@ -15,10 +15,14 @@ public sealed class InMemoryPlacementAssignmentService(IEnumerable<PlacementForm
         if (string.IsNullOrWhiteSpace(memberId)) throw new ArgumentException("Member is required.");
         var candidates = forms.Where(f => f.Track.Equals(track, StringComparison.OrdinalIgnoreCase) && f.Level.Equals(level, StringComparison.OrdinalIgnoreCase)).ToArray();
         if (candidates.Length == 0) throw new InvalidOperationException("No placement forms are available.");
-        exposures.TryGetValue(memberId, out var seen);
-        seen ??= exposures[memberId] = [];
-        var form = candidates.FirstOrDefault(f => !seen.Contains(f.FormId)) ?? candidates[seen.Count % candidates.Length];
-        seen.Add(form.FormId);
-        return new PlacementAssignment(Guid.NewGuid().ToString(), memberId, form.FormId, form.Track, form.Level, DateTimeOffset.UtcNow, "assigned");
+        lock (exposures)
+        {
+            exposures.TryGetValue(memberId, out var seen);
+            seen ??= exposures[memberId] = [];
+            var form = candidates.FirstOrDefault(f => !seen.Contains(f.FormId))
+                ?? throw new InvalidOperationException("No unseen placement forms remain.");
+            seen.Add(form.FormId);
+            return new PlacementAssignment(Guid.NewGuid().ToString(), memberId, form.FormId, form.Track, form.Level, DateTimeOffset.UtcNow, "assigned");
+        }
     }
 }

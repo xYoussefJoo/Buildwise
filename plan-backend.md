@@ -7,3 +7,29 @@ Completed. See report-backend.md for verification. Tasks 9–12 correspond to ve
 4. Run failing two-account HTTP scenarios before API wiring, verify the same database after process restart. Review security, standards and task compliance. Run API build, every console suite, Node contracts, PowerShell guard and git diff --check. Record evidence and deviations in both report copies.
 
 No founder decisions, real content, shared documentation, frontend changes, network restore or commit. Use Round 2 field names and leave qualitative and explanation scores null. Claude Security lacks the requested entry, so apply local ECC security-review guidance.
+
+## BW-001 | 2026-12-27 | Synthetic workspace contract
+
+Founder approved the sample v1 contract and Codex ownership of content retrieval and draft discovery. Round 2 remains complete. This follow-up covers contracts only.
+
+1. Add failing public contract tests for owner reads, exact response fields, pin consistency, empty discovery and safe failures.
+2. Document the two reads, synthetic examples and unknown-pin handling in docs/mvp/api-contracts.md. Preserve existing draft and submit behavior.
+3. Run public checks and record evidence. Leave application implementation, real content and rollout behind their separate gates.
+
+## BW-001 implementation | 2026-12-27
+
+User authorized backend implementation using subagents. Extend Round 2 without replacing existing work.
+1. Run red HTTP tests against the baseline using an isolated temporary database.
+2. Split content validation, draft repository queries and API integration by file. Use owner-bound keyset pagination and exact learner projections.
+3. Rebuild offline, run all seven suites sequentially, public contracts, projection guards and diff checks. Record results and deviations. No frontend, private content, deployment or production migrations.
+
+## BW-00X | 2026-12-27 | Remaining synthetic learner loop
+
+Only BW-001 was formally numbered. Use working IDs for the remaining backend work in the user's first learning experience.
+- BW-002 lesson, track variants, catalog, exercise selection and workspace integration.
+- BW-003 deterministic matching, draft reconciliation and immutable submission.
+- BW-004 feedback, reflection, progress and next action.
+- BW-005 invitation eligibility, profile and consent.
+- BW-006 fresh placement, resume and pending review.
+- BW-007 integration and privacy regression gate plus frontend handoff.
+Workers own disjoint files. Write failing tests first, then implement and verify via isolated SQLite and public contract checks. No external delivery, private imports, reviewer/admin role rollout, frontend edits or deployment.

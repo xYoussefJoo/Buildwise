@@ -1,7 +1,9 @@
 using Buildwise.Application.Auth;
 using Buildwise.Infrastructure.Auth;
+using Buildwise.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
 var sender = new FakeSender();
-var service = new InMemoryAuthService(sender);
+var service = new InMemoryAuthService(sender, new InMemorySessionStore(), invites: new InvitePolicy(["missing@example.com"]));
 var safe = service.RequestLink(new RequestLinkCommand("missing@example.com"));
 if (!safe.Accepted) throw new Exception("request must be non-enumerating");
 var first = service.ConsumeLink(new ConsumeLinkCommand(sender.Token));
@@ -13,7 +15,7 @@ if (first.SessionId.Length != 64 || first.SessionId == sender.Token)
 
 var clock = new TestClock();
 ISessionStore sessions = new InMemorySessionStore(clock);
-IAuthService auth = new InMemoryAuthService(sender, sessions);
+IAuthService auth = new InMemoryAuthService(sender, sessions, invites: new InvitePolicy(["member@example.test", "second@example.test"]));
 var email = "member@example.test";
 if (auth.RequestLink(new("invalid")) != auth.RequestLink(new(email)))
     throw new Exception("request response discloses email validity");
@@ -37,6 +39,50 @@ if (sessions.Resolve(session.SessionId) != session.MemberId) throw new Exception
 clock.Now = session.ExpiresAt;
 if (sessions.Resolve(session.SessionId) != null) throw new Exception("expired session accepted");
 Console.WriteLine("PASS issued sessions resolve independently, expire at eight hours and support revocation");
+
+var gateSender = new FakeSender();
+var denied = new InMemoryAuthService(gateSender, sessions).RequestLink(new(email));
+if (gateSender.Token != "") throw new Exception("missing allowlist accepted");
+var gate = new InMemoryAuthService(gateSender, sessions, invites: new InvitePolicy([email]), timeProvider: clock);
+if (gate.RequestLink(new("other@example.test")) != denied || gateSender.Token != "") throw new Exception("uninvited address");
+for (var i = 0; i < 3; i++)
+{
+    var previous = gateSender.Token;
+    if (gate.RequestLink(new(email.ToUpperInvariant())) != denied || previous == gateSender.Token)
+        throw new Exception("eligible request rejected");
+}
+var last = gateSender.Token;
+if (gate.RequestLink(new(email)) != denied || last != gateSender.Token) throw new Exception("throttle failed");
+clock.Now = clock.Now.AddMinutes(15);
+try { gate.ConsumeLink(new(last)); throw new Exception("expired link accepted"); } catch (InvalidOperationException) { }
+gate.RequestLink(new(email));
+if (last == gateSender.Token || gate.ConsumeLink(new(gateSender.Token)).Email != email)
+    throw new Exception("throttle did not recover");
+Console.WriteLine("PASS default-deny invite eligibility, non-enumerating throttle and link expiry");
+
+var path = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.db");
+try
+{
+    using (var db = new BuildwiseDb(path)) db.Database.Migrate();
+    var profile = new SqliteOnboarding(path);
+    profile.Update("one", new("ts", "junior", "Practice"));
+    profile.Update("one", new(null, "mid", null));
+    profile.Record("one", new("contentReuse", "v1", true));
+    profile.Record("one", new("contentReuse", "v1", false));
+    if (profile.Read("one").Status != "onboarding") throw new Exception("missing consent ignored");
+    profile.Record("one", new("claudeScoring", "v1", true));
+    var restored = new SqliteOnboarding(path).Read("one");
+    if (restored is not { Role: "member", Status: "active", Goal: "Practice", Track: "ts", Level: "mid", AiScoringEnabled: false }
+        || restored.Consents.Count != 2 || restored.Consents.Single(x => x.Purpose == "contentReuse").Granted
+        || profile.Read("two") is not { Track: null, Consents.Count: 0 }) throw new Exception("profile or consent state");
+    try { profile.Update("one", new("go", "senior", null)); throw new Exception("unsupported preferences"); } catch (ArgumentException) {}
+    try { profile.Record("one", new("claudeScoring", "bogus", true)); throw new Exception("unknown policy version"); } catch (ArgumentException) {}
+    using var check = new BuildwiseDb(path);
+    if (check.Database.SqlQueryRaw<int>("SELECT count(*) AS Value FROM ConsentEvents").Single() != 3)
+        throw new Exception("consent was not append only");
+    Console.WriteLine("PASS SQLite onboarding, preference validation, consent history, AI disabled and owner isolation");
+}
+finally { File.Delete(path); }
 
 sealed class TestClock : TimeProvider
 {

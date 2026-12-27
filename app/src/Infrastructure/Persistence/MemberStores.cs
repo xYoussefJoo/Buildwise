@@ -22,6 +22,7 @@ internal static class MemberStores
         model.Entity<ReflectionDto>().ToTable("Reflections").HasKey(x => new { x.MemberId, x.AttemptId });
         model.Entity<ExposureRow>().ToTable("Exposures").HasKey(x => x.AssignmentId);
         model.Entity<ExposureRow>().HasIndex(x => x.MemberId);
+        model.Entity<PlacementRow>().ToTable("Placements").HasKey(x => x.PlacementId);
     }
 
     public const string Sql = """
@@ -127,7 +128,8 @@ public sealed class SqlitePlacementAssignmentService(string path, IEnumerable<Pl
         using var db = new BuildwiseDb(path);
         using var transaction = db.Database.BeginTransaction();
         var seen = db.Set<ExposureRow>().Where(x => x.MemberId == memberId).Select(x => x.FormId).ToList();
-        var form = candidates.FirstOrDefault(f => !seen.Contains(f.FormId)) ?? candidates[seen.Count % candidates.Length];
+        var form = candidates.FirstOrDefault(f => !seen.Contains(f.FormId))
+            ?? throw new InvalidOperationException("No unseen placement forms remain.");
         var assignment = new PlacementAssignment(Guid.NewGuid().ToString(), memberId, form.FormId, form.Track,
             form.Level, DateTimeOffset.UtcNow, "assigned");
         db.Add(new ExposureRow(assignment.AssignmentId, memberId, form.FormId));

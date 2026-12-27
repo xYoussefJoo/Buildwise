@@ -1,4 +1,4 @@
-﻿# Phase 1A API and domain contract gate
+# Phase 1A API and domain contract gate
 
 Status: draft under gate review; founder direction approved, contract acceptance pending
 Date: 2026-12-17
@@ -127,8 +127,13 @@ Includes separate catch-rate and design-score series, denominator/sample size, r
 | `GET /api/v1/exercises` | member | Filtered published exercises by active track/level/type |
 | `POST /api/v1/placements/start` | member | Server selects unseen fresh A/B form, pins version, records exposure |
 | `GET /api/v1/placements/{id}` | owner/reviewer/admin | Placement brief/status; no answers; reviewer sees assigned work only |
+| `PUT /api/v1/placements/{id}/draft` | owner | Save placement findings and design response |
+| `POST /api/v1/placements/{id}/submit` | owner | Freeze the placement response and return pending review |
+| `GET /api/v1/placements/{id}/result` | owner | Read counts without answers or a provisional recommendation |
 | `POST /api/v1/attempts` | member | Creates pinned attempt with idempotency and ownership |
 | `GET /api/v1/attempts/{id}` | owner/assigned reviewer/admin | Owner-safe draft/submission; reviewer scope enforced |
+| `GET /api/v1/attempts/{id}/content` | owner | BW-001 pinned learner content |
+| `GET /api/v1/me/attempts?status=draft` | owner | BW-001 resumable draft summaries |
 | `PUT /api/v1/attempts/{id}/draft` | owner | Validates draft fields and ranges; idempotent |
 | `POST /api/v1/attempts/{id}/submit` | owner | One-way submission; deterministic scoring pipeline starts |
 | `GET /api/v1/attempts/{id}/result` | owner/assigned reviewer/admin | Pending/final result according to reveal policy |
@@ -147,7 +152,93 @@ Includes separate catch-rate and design-score series, denominator/sample size, r
 | `POST /api/v1/admin/invites` | founder/admin | Creates bounded invite with expiry and audit |
 | `GET /api/v1/admin/analytics` | founder/admin | Aggregate activation, retention, improvement, disputes and review time; no unnecessary member export |
 
-## Command and response schemas
+## BW-001 synthetic workspace
+
+Founder approved the synthetic contract scope on 2026-12-27. Codex owns both reads, implemented for the local synthetic API. The local fixture represents a published item only within the demonstration. It conveys no publication approval.
+
+### Open a review
+
+For the synthetic slice, `POST /api/v1/attempts` accepts the original stable ID `sample` and the four BW-002 variants below, integer version 1 and the name `dailyDiff` (case-insensitive). Reject unknown combinations and numeric or composite kind names with `400 invalid_request` before inserting a row. Preserve the existing 201 AttemptDto and its kind spelling.
+
+Use the returned attempt GUID for both `GET /api/v1/attempts/{id}` (saved findings and state) and `GET /api/v1/attempts/{id}/content` (200 LearnerContentDto). Check ownership before resolving the stored stable ID, version and kind. The content read works after submission too. Serve both workspace reads with `Cache-Control: no-store`. The examples below define the complete field allowlists, including nested records.
+
+Content response
+
+```json
+{
+  "stableId": "sample",
+  "version": 1,
+  "type": "dailyDiff",
+  "track": "ts",
+  "level": "junior",
+  "moduleSlug": "sample",
+  "title": "Synthetic review practice",
+  "brief": "Review the proposed changes to a small basket calculator.",
+  "files": [
+    {"path": "a.ts", "language": "ts", "diff": "+export const subtotal = (unit: number, count: number) => unit + count;"},
+    {"path": "b.ts", "language": "ts", "diff": "+export function total(amount: number, shipping: number) {\n+  return amount - shipping;\n+}"}
+  ],
+  "estimatedMinutes": [5],
+  "status": "published"
+}
+```
+
+### Resume a review
+
+`GET /api/v1/me/attempts?status=draft` returns 200. Derive the owner from the session. Select only that owner's unsubmitted drafts before pagination. Omit finding text, identities and private metadata. Order by newest startedAt first, breaking ties by ascending canonical GUID string. Return up to 20 items. Use the opaque nextCursor as the optional cursor query parameter while hasMore is true. Bind the cursor to the actor and filter. A terminal page has a null cursor and hasMore false.
+
+Draft response
+
+```json
+{
+  "items": [{
+    "id": "10000000-0000-4000-8000-000000000001",
+    "contentStableId": "sample",
+    "contentVersion": 1,
+    "kind": "DailyDiff",
+    "status": "draft",
+    "startedAt": "2026-12-27T09:00:00Z"
+  }],
+  "nextCursor": null,
+  "hasMore": false
+}
+```
+
+Empty response
+
+```json
+{"items": [], "nextCursor": null, "hasMore": false}
+```
+
+The local API protects cursors with a process-local key. After a restart, discard any previous cursor and start discovery from page one. Saved drafts remain in SQLite. Fetch both reads by ID and recheck current status before enabling edits. If another tab submitted it, open the existing result. Never resend restored findings in append mode. Submission removes the draft from discovery and retains the existing replay behavior.
+
+### Failure contract
+
+Use the problem details envelope defined above. Resolve authentication first.
+
+| Condition | Response |
+|---|---|
+| Missing, expired or revoked session | `401 unauthenticated` |
+| Foreign attempt | `403 forbidden` |
+| Unknown attempt GUID | `404 not_found` |
+| Existing owned pin cannot be resolved | `409 content_unavailable` on content read. Preserve saved work without substitution. Existing submit retains `409 result_unavailable`. |
+| Missing or unsupported status, invalid cursor or caller-supplied owner filter | `400 invalid_request` |
+
+## BW-002 through BW-007 local API handoff
+
+These working IDs describe the synthetic backend. Use this section for the running API where the broader proposed schemas below differ. All paths use `/api/v1`. Use same-origin session cookies. The learner APIs require authentication, including catalog and modules. The onboarding and placement sequence is a client flow. Direct practice remains available to authenticated synthetic accounts.
+
+1. **Invite and sign in.** Configure `BUILDWISE_TEST_INVITES` with comma-separated synthetic addresses. Unset means deny all new link requests. Only eligible addresses receive a link via the temporary `BUILDWISE_TEST_LINK_SINK` file, at most three per address per 15 minutes per process. The sink holds only the latest token. The existing consume route sets the session cookie. Keep credentials out of client storage and logs.
+2. **Onboard.** Read `GET /api/v1/me`. Send `PATCH /api/v1/me/preferences` with `{"track":"ts","level":"junior","goal":"Review code"}`. Record both `contentReuse` and `claudeScoring` using `POST /api/v1/me/consents` with `{"purpose":"contentReuse","policyVersion":"v1","granted":false}`. Both decisions can be false. Track and level plus both decisions yield `active`. AI scoring stays disabled.
+3. **Place.** Send `POST /api/v1/placements/start` with track and level. Use the returned `placementId` for all placement operations. Repeating start resumes an unfinished assessment for that track. The owner can reload the workspace with `GET /api/v1/placements/{id}`. Send the complete `findings` array and `designResponse` to `PUT /api/v1/placements/{id}/draft`. Use the returned file path and category `correctness`. Submit with an empty POST to `POST /api/v1/placements/{id}/submit`. A design response is required. Read `GET /api/v1/placements/{id}/result`. A pending result has null design score and recommendation. Local fixtures balance unseen forms by exposure, randomize ties and return 422 before 28 days or after exhaustion. This timing is provisional.
+4. **Learn.** Read `GET /api/v1/catalog`, then `GET /api/v1/modules/how-senior-engineers-review-code`. Render steps with their diagram text and prompts. Filter `GET /api/v1/exercises?type=dailyDiff&track=ts&level=junior` by the chosen track and level. The four local version 1 IDs follow `pagination-{ts|dotnet}-{junior|mid}`. They have no real publication clearance.
+5. **Review.** Create an attempt using the returned stable ID and version. Read content and findings through BW-001. For full edits send `PUT /api/v1/attempts/{id}/draft` with `{"revision":0,"replace":true,"findings":[]}`, using the latest integer revision. Each save increments it. Without replace the API appends. Use inclusive 1-based diff lines and category bug, correctness, reliability, performance, security, maintainability or other. Keep the proposed regression test in the explanation. Submit with `{"idempotencyKey":"unique-per-submit","revision":1}`. Reload after 409 and reconcile local edits. Legacy append and submit calls without revision lack stale-client detection. A successful submission is immutable.
+6. **Reflect.** Read `GET /api/v1/attempts/{id}/result` for caught, missed, falseAlarms and pending review. Unlisted observations do not count as distractors. Qualitative scores remain null. Send `POST /api/v1/reflections` with attemptId, missedCategory, why and nextAction after submission. Read the learner's self-reported categories and next actions via `GET /api/v1/mistakes`.
+7. **Resume.** Read `GET /api/v1/progress` for nextAction, attempts, placements, reflectionCount and first-attempt aggregates. Catch rate is a fraction or null without evidence. Attempt ordinals are assigned at creation per owner, stable ID and version. Only submitted ordinal 1 contributes to sampleSize and catch rate. Retries remain visible in history. Placement scores stay separate.
+
+The API integration suite runs this flow against temporary SQLite databases. Browser rendering, keyboard/mobile acceptance, final human grading and real invite rollout remain separate work.
+
+## Proposed command and response schemas
 
 All command bodies are JSON objects and all mutating routes require `Idempotency-Key`.
 

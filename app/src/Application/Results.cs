@@ -16,7 +16,7 @@ public interface IAttemptStore : IAttemptRepository
 {
     ResultDto? Result(string id);
     // Compare against the draft loaded before editing. Submission and score commit together.
-    bool TrySave(Attempt attempt, int priorCount, string? key, ResultDto? score);
+    bool TrySave(Attempt attempt, int priorRevision, string? key, ResultDto? score);
 }
 
 public sealed class ResultUnavailableException : Exception;

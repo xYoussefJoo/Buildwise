@@ -14,6 +14,7 @@ var start = new ProcessStartInfo("dotnet")
     RedirectStandardOutput = true
 };
 start.Environment["BUILDWISE_TEST_LINK_SINK"] = sink;
+start.Environment["BUILDWISE_TEST_INVITES"] = "one@example.invalid,two@example.invalid";
 start.Environment["BUILDWISE_DB_PATH"] = database;
 start.Environment["Logging__LogLevel__Microsoft.Hosting.Lifetime"] = "Information";
 Process? server = null;
@@ -75,22 +76,67 @@ try
         return await Field(result, "sessionId");
     }
 
+    await Expect(guest.PostAsJsonAsync(auth + "/request-link", new { email = "outside@example.invalid" }), 200);
+    Check(File.ReadAllText(sink).Length == 0, "uninvited link issued");
     var session = await Login(owner, "one@example.invalid");
     var second = await Login(other, "two@example.invalid");
     guest.DefaultRequestHeaders.Authorization = new("Bearer", second);
-    async Task<string> Form(HttpClient client) => await Field(await Expect(client.PostAsJsonAsync(placements, placement), 200), "formId");
+    async Task<JsonElement> Json(Task<HttpResponseMessage> request) =>
+        await (await Expect(request, 200)).Content.ReadFromJsonAsync<JsonElement>();
+    var preferences = new { track = "ts", level = "junior", goal = "Practice review" };
+    await Expect(owner.PatchAsJsonAsync(root + "/me/preferences", preferences), 200);
+    foreach (var purpose in new[] { "contentReuse", "claudeScoring" })
+        await Expect(owner.PostAsJsonAsync(root + "/me/consents", new { purpose, policyVersion = "v1", granted = false }), 200);
+    Check((await Json(owner.GetAsync(root + "/me"))).GetProperty("status").GetString() == "active", "profile incomplete");
+    Check((await Json(other.GetAsync(root + "/me"))).GetProperty("status").GetString() == "onboarding", "foreign profile");
+    async Task<string> Form(HttpClient client) => await Field(await Expect(client.PostAsJsonAsync(placements, placement), 200), "placementId");
     var first = await Form(owner);
-    Check(first == await Form(guest) && first != await Form(owner), "independent placement exposure");
+    var independent = await Form(guest);
+    Check(first != independent && first == await Form(owner), "independent placement resume");
+    var baseline = $"{root}/placements/{first}";
+    await Expect(other.GetAsync(baseline), 403);
+    await Expect(owner.GetAsync(baseline + "/result"), 409);
+    await Expect(owner.PutAsJsonAsync(baseline + "/draft", new { findings = Array.Empty<object>(), designResponse = "Check product behavior." }), 200);
+    await Expect(owner.PostAsync(baseline + "/submit", null), 200);
+    var placementResult = await Json(owner.GetAsync(baseline + "/result"));
+    Check(placementResult.GetProperty("status").GetString() == "pending_design_review" &&
+        placementResult.GetProperty("designScore").ValueKind == JsonValueKind.Null &&
+        placementResult.GetProperty("recommendation").ValueKind == JsonValueKind.Null, "premature recommendation");
+    await Expect(owner.PostAsJsonAsync(placements, placement), 422);
+    await Expect(owner.GetAsync(root + "/catalog"), 200);
+    await Expect(owner.GetAsync(root + "/modules/how-senior-engineers-review-code"), 200);
+    await Expect(owner.GetAsync(root + "/exercises?track=go"), 400);
+    Check((await Json(owner.GetAsync(root + "/progress"))).GetProperty("sampleSize").GetInt32() == 0, "fabricated progress");
     var sample = new { contentStableId = "sample", contentVersion = 1, kind = "DailyDiff" };
     var created = await Expect(owner.PostAsJsonAsync(attempts, sample), 201);
     var id = await Field(created, "id");
     var path = $"{attempts}/{id}";
     var resultPath = path + "/result";
+    const string drafts = root + "/me/attempts?status=draft";
+    async Task<JsonElement> ReadWorkspace(HttpClient client, string url)
+    {
+        var response = await Expect(client.GetAsync(url), 200);
+        Check(response.Headers.CacheControl?.NoStore == true, "workspace cache policy");
+        return await response.Content.ReadFromJsonAsync<JsonElement>();
+    }
+    var content = await ReadWorkspace(owner, path + "/content");
+    CheckFields(content, "stableId", "version", "type", "track", "level", "moduleSlug",
+        "title", "brief", "files", "estimatedMinutes", "status");
+    Check(content.GetProperty("stableId").GetString() == "sample" &&
+        content.GetProperty("version").GetInt32() == 1 && content.GetProperty("files").GetArrayLength() == 2, "pin");
+    foreach (var file in content.GetProperty("files").EnumerateArray()) CheckFields(file, "path", "language", "diff");
+    await Expect(other.GetAsync(path + "/content"), 403);
+    await Expect(owner.GetAsync($"{attempts}/{Guid.NewGuid()}/content"), 404);
+    Check((await ReadWorkspace(other, drafts)).GetProperty("items").GetArrayLength() == 0, "foreign draft listed");
+    foreach (var query in new[] { "", "?status=submitted", "?status=draft&ownerId=x", "?status=draft&cursor=bad" })
+        await Expect(owner.GetAsync(root + "/me/attempts" + query), 400);
+    await Expect(owner.PostAsJsonAsync(attempts, sample with { contentVersion = 2 }), 400);
+    await Expect(owner.PostAsJsonAsync(attempts, sample with { kind = "0" }), 400);
     await Expect(owner.GetAsync(resultPath), 409);
     var draft = new { findings = new[]
     {
         new { file = "a.ts", fromLine = 1, toLine = 1, category = "bug", explanation = "sample" },
-        new { file = "unrelated.ts", fromLine = 7, toLine = 7, category = "other", explanation = "extra" }
+        new { file = "b.ts", fromLine = 1, toLine = 1, category = "other", explanation = "extra" }
     } };
     var submit = new { idempotencyKey = "test" };
     Task<HttpResponseMessage> Reflect(HttpClient client, string attemptId) =>
@@ -107,7 +153,14 @@ try
     await Expect(owner.GetAsync(path), 401);
     owner.DefaultRequestHeaders.Authorization = null;
     await Expect(owner.GetAsync(path), 200);
-    await Expect(owner.PutAsJsonAsync(path + "/draft", draft), 200);
+    await Expect(Reflect(owner, id), 409);
+    await Expect(owner.PutAsJsonAsync(path + "/draft", new { findings = new[] { draft.findings[0] with { file = "unknown" } } }), 400);
+    var savedDraft = await Json(owner.PutAsJsonAsync(path + "/draft", draft));
+    var revision = savedDraft.GetProperty("revision").GetInt32();
+    var replacement = new { findings = draft.findings, revision, replace = true };
+    await Expect(owner.PutAsJsonAsync(path + "/draft", replacement), 200);
+    await Expect(owner.PutAsJsonAsync(path + "/draft", replacement), 409);
+    await Expect(owner.PostAsJsonAsync(path + "/submit", new { idempotencyKey = "stale", revision }), 409);
     async Task<string> Submit(HttpClient client) =>
         await (await Expect(client.PostAsJsonAsync(path + "/submit", submit), 200)).Content.ReadAsStringAsync();
     async Task<string> Result(HttpClient client) =>
@@ -122,12 +175,21 @@ try
         && score.GetProperty("qualitativeScores").ValueKind == JsonValueKind.Null
         && score.GetProperty("explanationScores").ValueKind == JsonValueKind.Null, "deterministic pending result");
     Check(await Submit(owner) == submitted && await Result(owner) == scored, "submit replay");
+    Check((await ReadWorkspace(owner, drafts)).GetProperty("items").GetArrayLength() == 0, "submitted draft listed");
+    Check((await ReadWorkspace(owner, path + "/content")).GetRawText() == content.GetRawText(), "pin changed");
     await Expect(other.GetAsync(resultPath), 403);
     await Expect(other.PostAsJsonAsync(path + "/submit", submit), 403);
     var receipt = await (await Expect(Reflect(owner, id), 200)).Content.ReadFromJsonAsync<JsonElement>();
     CheckFields(receipt, "attemptId", "savedAt");
     Check(receipt.GetProperty("attemptId").GetString() == id, "reflection receipt");
     await Expect(Reflect(other, id), 403);
+    var progress = await Json(owner.GetAsync(root + "/progress"));
+    Check(progress.GetProperty("sampleSize").GetInt32() == 1 && progress.GetProperty("reflectionCount").GetInt32() == 1, "missing progress");
+    Check(progress.GetProperty("placements").EnumerateArray().Single().GetProperty("designScore").ValueKind == JsonValueKind.Null, "fabricated design");
+    var mistake = (await Json(owner.GetAsync(root + "/mistakes"))).GetProperty("items").EnumerateArray().Single();
+    CheckFields(mistake, "attemptId", "category", "nextAction", "savedAt");
+    Check((await Json(other.GetAsync(root + "/mistakes"))).GetProperty("items").GetArrayLength() == 0, "foreign reflection");
+    Check((await Json(other.GetAsync(root + "/progress"))).GetProperty("sampleSize").GetInt32() == 0, "foreign progress");
     var otherId = await Field(await Expect(other.PostAsJsonAsync(attempts, sample), 201), "id");
     var otherPath = $"{attempts}/{otherId}";
     await Expect(other.PostAsJsonAsync(otherPath + "/submit", submit), 200);
@@ -139,6 +201,8 @@ try
     await Expect(Reflect(owner, otherId), 403);
     guest.DefaultRequestHeaders.Authorization = new("Bearer", session);
     await Expect(guest.GetAsync(path), 200);
+    var savedId = await Field(await Expect(owner.PostAsJsonAsync(attempts, sample), 201), "id");
+    await Expect(owner.PutAsJsonAsync($"{attempts}/{savedId}/draft", draft), 200);
     await StopServer();
     Check(File.Exists(database), "SQLite database missing");
     address = await StartServer();
@@ -146,8 +210,55 @@ try
     using var resumedOther = Client(otherCookies);
     using var resumedGuest = Client();
     await Expect(resumedGuest.GetAsync(resultPath), 401);
+    await Expect(resumedGuest.GetAsync(drafts), 401);
+    await Expect(resumedGuest.GetAsync(path + "/content"), 401);
+    var page = await ReadWorkspace(resumedOwner, drafts);
+    CheckFields(page, "items", "nextCursor", "hasMore");
+    var item = page.GetProperty("items").EnumerateArray().Single();
+    CheckFields(item, "id", "contentStableId", "contentVersion", "kind", "status", "startedAt");
+    Check(item.GetProperty("id").GetString() == savedId, "lost draft on restart");
+    var restored = await ReadWorkspace(resumedOwner, $"{attempts}/{savedId}");
+    Check(restored.GetProperty("findings").GetArrayLength() == 2, "lost findings");
+    Check((await ReadWorkspace(resumedOwner, $"{attempts}/{savedId}/content")).GetRawText() ==
+        content.GetRawText(), "lost pinned content");
+    Console.WriteLine("PASS owner-only content and draft discovery, pin validation, SQLite draft recovery");
+    var createdIds = new HashSet<string> { savedId };
+    for (var i = 0; i < 20; i++)
+        createdIds.Add(await Field(await Expect(resumedOwner.PostAsJsonAsync(attempts, sample), 201), "id"));
+    var firstPage = await ReadWorkspace(resumedOwner, drafts);
+    Check(firstPage.GetProperty("items").GetArrayLength() == 20 && firstPage.GetProperty("hasMore").GetBoolean(), "page limit");
+    var next = drafts + "&cursor=" + Uri.EscapeDataString(firstPage.GetProperty("nextCursor").GetString()!);
+    await Expect(resumedOther.GetAsync(next), 400);
+    await Expect(resumedOwner.GetAsync(next + "XX"), 400);
+    var lastPage = await ReadWorkspace(resumedOwner, next);
+    Check(!lastPage.GetProperty("hasMore").GetBoolean() && lastPage.GetProperty("nextCursor").ValueKind == JsonValueKind.Null,
+        "terminal cursor");
+    foreach (var part in new[] { firstPage, lastPage })
+        foreach (var row in part.GetProperty("items").EnumerateArray())
+            Check(createdIds.Remove(row.GetProperty("id").GetString()!), "unexpected or duplicate draft");
+    Check(createdIds.Count == 0, "missing paged draft");
+    Console.WriteLine("PASS owner-bound pagination across 21 drafts and invalid cursor rejection");
     Check(await Result(resumedOwner) == scored && await Submit(resumedOwner) == submitted, "restart result and submit replay");
-    Check(await Form(resumedOther) != first, "restart placement exposure");
+    Check(await Form(resumedOther) == independent, "restart placement exposure");
+    Check((await Json(resumedOwner.GetAsync(root + "/me"))).GetProperty("track").GetString() == "ts", "lost preferences");
+    await Expect(resumedOwner.GetAsync(baseline + "/result"), 200);
+    foreach (var track in new[] { "ts", "dotnet" })
+    foreach (var level in new[] { "junior", "mid" })
+    {
+        var list = await Json(resumedOwner.GetAsync($"{root}/exercises?track={track}&level={level}"));
+        var pin = list.GetProperty("items").EnumerateArray().Single().GetProperty("stableId").GetString();
+        var practice = await Field(await Expect(resumedOwner.PostAsJsonAsync(attempts,
+            new { contentStableId = pin, contentVersion = 1, kind = "dailyDiff" }), 201), "id");
+        var url = $"{attempts}/{practice}";
+        var exercise = await ReadWorkspace(resumedOwner, url + "/content");
+        Check(exercise.GetProperty("track").GetString() == track && exercise.GetProperty("level").GetString() == level, "variant");
+        var file = exercise.GetProperty("files")[0].GetProperty("path").GetString();
+        await Expect(resumedOwner.PutAsJsonAsync(url + "/draft", new { findings = new[] {
+            new { file, fromLine = 2, toLine = 3, category = "bug", explanation = "Test equal prices across pages." } } }), 200);
+        await Expect(resumedOwner.PostAsJsonAsync(url + "/submit", submit), 200);
+        Check((await Json(resumedOwner.GetAsync(url + "/result"))).GetProperty("caught").GetInt32() == 1, "variant scoring");
+    }
+    Console.WriteLine("PASS invite, profile, placement resume, pending result, four lesson variants, draft revisions, reflection and progress");
     await Expect(resumedOther.GetAsync(resultPath), 403);
     await Expect(Reflect(resumedOther, id), 403);
     resumedGuest.DefaultRequestHeaders.Authorization = new("Bearer", session);

@@ -85,3 +85,62 @@ Git emitted line-ending conversion warnings on backend Markdown copies. The base
 Standards and spec review prompted typed nullable score arrays and in-memory adapter coverage for atomic draft batches. Security review covered owner checks, replay, credential storage, projection boundaries and synthetic fixtures. Applied local Superpowers TDD, debugging and verification, code-review, .NET, API and migration guidance. The installed Claude Security plugin lacks claude-security:security-review. Used local ECC security-review guidance and manual review. No Claude scan ran.
 
 Round 2 supersedes broader plan steps for admin roles, shared traceability edits and commits. Founder decisions remain BLOCKED with the founder. No protected documents, real keys, shared contract files or frontend work changed. No staging, commit or push.
+
+## BW-001 | 2026-12-27 | Contract complete, application pending
+
+Founder approval covers the sample v1 workspace contract and Codex ownership. Updated plan-backend.md, docs/mvp/api-contracts.md, tools/mvp-contract/workspace.test.mjs and report-backend.md. Appended shared team plan, decision and report records.
+
+- Red before documenting the reads. node --test tools/mvp-contract/workspace.test.mjs returned 3 tests, 0 pass, 3 fail.
+- Green. node --test --test-name-pattern="BW-001|content and discovery|no owned drafts|all documented API routes|learner projection contract" tools/mvp-contract/contracts.test.mjs tools/mvp-contract/workspace.test.mjs returned 5 tests, 5 pass, 0 fail.
+- git diff --check exited 0 with line-ending warnings. Checks cover contract text and synthetic JSON shapes only. No private inputs, runtime tests or migrations.
+- Proposed 20-item owner-bound cursor pages and 409 content_unavailable for unresolved existing pins. Preserve the submit error and replay semantics. At implementation, seed the legacy unsupported version directly in app/tests/Infrastructure/Program.cs so create validation cannot invalidate the submit test. Adapt unit fixture pins independently. Test restart before submission as well as after.
+- No application changes. Remaining Phase 1A approvals are separate. No real exercise clearance, frontend authorization or rollout inferred.
+
+## BW-001 backend implementation | 2026-12-27 | Done locally
+
+Authorized follow-up to the contract. Two workers handled content validation and repository queries. Codex integrated routes, cursor protection, HTTP tests and verification. Only sample v1 DailyDiff can start. Ownership precedes content lookup. Submitted attempts leave discovery but retain pinned content and replay. SQLite rows survive restart. Process-local owner-bound cursors expire on restart, so resume discovery from page one.
+
+Files under app/src: Api/{Program,DraftDiscovery}.cs, Application/{Contracts,DraftQueries,GetAttemptContentHandler}.cs, Infrastructure/{SyntheticLearnerContent,InMemoryAttemptRepository,Persistence/SqliteAttemptRepository}.cs. Tests under app/tests/{Api.Integration,Application,Application/Identity,Infrastructure}/Program.cs. Updated docs/mvp/api-contracts.md, plan-backend.md, report-backend.md and team records.
+
+Red from dotnet run --project app/tests/Api.Integration --no-restore before implementation: GET /api/v1/attempts/{id}/content expected 200, got 404.
+Green from dotnet build app/src/Api --no-restore --nologo: Build succeeded. 0 Warning(s), 0 Error(s).
+Sequential dotnet run --project app/tests/<suite> --no-restore exited 0 for Api.Integration, Infrastructure, Application, Application/Identity, Application/Auth, PlacementScoring and Domain. Selected output:
+
+    PASS owner-only content and draft discovery, pin validation, SQLite draft recovery
+    PASS owner-bound pagination across 21 drafts and invalid cursor rejection
+    PASS API HTTP two-member placement, 401/403/404/409, result and reflection privacy, deterministic scoring, SQLite restart, submit and logout replay
+    PASS SqliteAttemptRepository owner draft isolation, precision, tie order and paging after submit
+    PASS creation rejects unsupported pins before insert and content checks ownership before lookup
+
+Public Node selection above passed 5/5. PASS learner projection guard (9 DTOs, log calls and fixtures). PASS static learner guard positive and negative controls. git diff --check exited 0 with line-ending warnings.
+
+Legacy unavailable pins tested at handler level via seeded attempts. No new schema, private materials, real learner data, UI changes, commits or deployment. Migrations ran on temporary test databases only. Pilot gates remain independent.
+
+## BW-002 through BW-007 | 2026-12-27 | Local synthetic backend complete
+
+These are working IDs derived from the first learning loop. Three workers handled lesson/scoring, onboarding/progress and placement. Codex integrated the API, revisions and migration, reflection gate, tests and contract handoff. The original BW-001 changes remain in the tree.
+
+- BW-002: Api/LearningEndpoints.cs, Infrastructure/SyntheticLearnerContent.cs. Authenticated catalog, four-step module and four synthetic pagination variants linked to the review API.
+- BW-003: Application/{Scoring/DeterministicFindingScorer,AttemptHandlers,Contracts,Results}, Domain/Domain, Infrastructure/{SyntheticExpectedFindings,InMemoryAttemptRepository,Persistence/BuildwiseDb,Persistence/SqliteAttemptRepository}. Maximum overlap matching, distinct distractors, pinned input checks, replacement with revision and ordinal migration.
+- BW-004: Application/Reflections/Reflection, Api/ProgressEndpoints, Infrastructure/Persistence/Progress. Reject reflection on drafts. Owner history, separate placement, next action and first-attempt totals.
+- BW-005: Api/OnboardingEndpoints, Application/Onboarding, Infrastructure/{Auth/InMemoryAuthService,Persistence/SqliteOnboarding}. Default deny, three requests per invited address per 15 minutes per process, persisted preferences and consent events.
+- BW-006: Api/PlacementEndpoints, Application/Placement/PlacementAssignment, Infrastructure/Persistence/{MemberStores,PlacementMigration,PlacementWorkspace}. Owner resume, synthetic unseen A/B, immutable submission, provisional 28-day interval and pending design review.
+- BW-007: Api/Program.cs, app/tests/{Api.Integration,Application,Application/Auth,Application/Identity,Infrastructure,PlacementScoring}, docs/mvp/api-contracts.md and backend plan/report. See local API handoff for exact request sequence.
+
+Red evidence: Expected ResultUnavailableException on premature reflection. CS1501 No overload for method Handle takes 5 arguments. Scorer Expected 0, got 1. Missing pagination-ts-junior. PlacementWorkspace and InvitePolicy CS0246. Documentation prefix guard caught shortened routes, now corrected.
+
+Green: dotnet build app/src/Api --no-restore --nologo succeeded, 0 warnings and 0 errors. Sequential dotnet run --project app/tests/<suite> --no-restore passed Api.Integration, Infrastructure, Application, Application/Identity, Application/Auth, PlacementScoring and Domain. Infrastructure rerun passed with the additional upgrade case. Selected output:
+
+    PASS invite, profile, placement resume, pending result, four lesson variants, draft revisions, reflection and progress
+    PASS owner-bound pagination across 21 drafts and invalid cursor rejection
+    PASS API HTTP two-member placement, 401/403/404/409, result and reflection privacy, deterministic scoring, SQLite restart, submit and logout replay
+    PASS BW-001 SQLite upgrade preserves draft order and excludes retries from progress
+    PASS placement ownership, draft recovery, pending review, immutable replay, 28-day retest and exhaustion
+    PASS maximum overlap matching, alternative categories, distinct distractors and unlisted findings
+    PASS SQLite onboarding, preference validation, consent history, AI disabled and owner isolation
+    PASS learner projection guard (17 DTOs, log calls and fixtures)
+    PASS static learner guard positive and negative controls
+
+Public Node selection above passed 5/5. git diff --check exit 0. Private-source test excluded. No deployment, commits or production database run. Tests migrated isolated temporary SQLite files. Normal API startup migrates its configured database.
+
+Boundaries: synthetic invites require BUILDWISE_TEST_INVITES and the existing temporary link sink. Placement timing and content IDs remain provisional. Practice is directly available to signed-in members. Legacy append/submit without revision lacks stale-client detection. Human scores stay pending. UI implementation, device/keyboard testing, reviewer administration, live delivery and beta authorization remain outside this backend scope.

@@ -18,6 +18,29 @@ public sealed class BuildwiseDb(string path) : DbContext
 }
 
 [DbContext(typeof(BuildwiseDb))]
+[Migration("20261227000300_AttemptRevisions")]
+public sealed class AttemptRevisions : Migration
+{
+    protected override void Up(MigrationBuilder migration) => migration.Sql("""
+        ALTER TABLE Attempts ADD COLUMN Revision INTEGER NOT NULL DEFAULT 0;
+        ALTER TABLE Attempts ADD COLUMN Ordinal INTEGER NOT NULL DEFAULT 1;
+        WITH ranked AS (
+            SELECT Id, ROW_NUMBER() OVER (
+                PARTITION BY OwnerId, StableId, Version ORDER BY StartedAt, Id
+            ) AS position FROM Attempts
+        )
+        UPDATE Attempts SET Ordinal = (SELECT position FROM ranked WHERE ranked.Id = Attempts.Id);
+        CREATE UNIQUE INDEX IX_AttemptOrdinal ON Attempts(OwnerId, StableId, Version, Ordinal);
+        """);
+
+    protected override void Down(MigrationBuilder migration) => migration.Sql("""
+        DROP INDEX IX_AttemptOrdinal;
+        ALTER TABLE Attempts DROP COLUMN Ordinal;
+        ALTER TABLE Attempts DROP COLUMN Revision;
+        """);
+}
+
+[DbContext(typeof(BuildwiseDb))]
 [Migration("20261226000100_InitialSlice")]
 public sealed class InitialSlice : Migration
 {

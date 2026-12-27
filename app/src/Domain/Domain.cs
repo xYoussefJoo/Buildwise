@@ -31,11 +31,23 @@ public sealed class Attempt
         return copy;
     }
 
+    public int Revision { get; private set; }
+    public int Ordinal { get; private set; } = 1;
+    public void SetOrdinal(int ordinal) => Ordinal = ordinal;
+    public void BeginEdit(bool replace)
+    {
+        if (Status != AttemptStatus.Draft) throw new DomainRuleException("Attempt is locked.");
+        if (replace) findings.Clear();
+        Revision++;
+    }
+
     public static Attempt Restore(string id, string ownerId, ContentVersion content, DateTimeOffset startedAt,
-        IEnumerable<FindingInput> savedFindings, DateTimeOffset? submittedAt)
+        IEnumerable<FindingInput> savedFindings, DateTimeOffset? submittedAt, int revision = 0, int ordinal = 1)
     {
         var attempt = Start(id, ownerId, content);
         attempt.StartedAt = startedAt;
+        attempt.Revision = revision;
+        attempt.Ordinal = ordinal;
         foreach (var finding in savedFindings) attempt.SaveDraft(finding);
         if (submittedAt.HasValue)
         {

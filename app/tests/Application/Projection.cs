@@ -17,7 +17,7 @@ internal static class Projection
             Guid.Empty, "sample", 1, "DailyDiff", "draft", default, null, 1,
             [new FindingDto("0", "a.ts", 1, 1, "bug", "sample")]), JsonSerializerOptions.Web);
         Fields(attempt, "id", "contentStableId", "contentVersion", "kind", "status",
-            "startedAt", "submittedAt", "attemptOrdinal", "findings");
+            "startedAt", "submittedAt", "attemptOrdinal", "findings", "revision");
         Fields(attempt.GetProperty("findings")[0], "findingId", "file", "fromLine", "toLine",
             "category", "explanation");
 
