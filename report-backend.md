@@ -148,3 +148,11 @@ Boundaries: synthetic invites require BUILDWISE_TEST_INVITES and the existing te
 ## BW-008 to BW-013 verification addendum | 2026-12-28
 
 Frontend implementation under app/src/Web is present with Next.js routes for sign-in, onboarding, placement, lessons, workspace, results, progress, mistakes, and admin. Report-frontend.md records page/frame and browser evidence. Coordinator checks rerun: npm run typecheck passed, npm run lint passed, npm run build passed and generated all 20 routes. API HTTP suite passed through role authorization, grading and publication state. App/src/Web remains local until coordinated commit.
+
+## BW-008 to BW-013 backend completion | 2026-12-28
+
+Verified against the committed Next.js client. The complete API integration passed. It covers two learners, reviewer/admin roles, placement persistence and recommendation, exercise variants, optimistic draft revisions, feedback privacy and publication transitions. All seven test suites passed: Api.Integration, Infrastructure (including publication, review, analytics and upgrade checks), Application, Application/Identity, Application/Auth, PlacementScoring and Domain. API build: 0 warnings, 0 errors. Static learner projection guard passed for 21 DTOs. Positive and negative privacy controls passed. Five selected public Node contract tests passed. Frontend npm typecheck and lint passed.
+
+Local end-to-end smoke test: API /health returned 200, frontend pages /, /sign-in, /curriculum, /onboarding, /placement, /app, /app/roadmap, /app/progress, /app/mistakes and /admin returned 200, and /api/v1/health proxy returned 200. App uses a temporary SQLite database and synthetic invitation allowlist.
+
+The API validation under this section consists of local synthetic fixtures. Role membership comes from BUILDWISE_TEST_* environment variables. Reviewer assignment is deterministic from the configured test roster. Content publication applies to synthetic instances only. These values are not evidence of founder-approved real content, real reviewer roster, privacy retention, production hosting or beta readiness.

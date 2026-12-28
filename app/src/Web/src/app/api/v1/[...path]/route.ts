@@ -40,7 +40,14 @@ async function proxyRequest(
 ): Promise<Response> {
   const { path } = await context.params;
   const origin = resolveApiOrigin();
-  const targetUrl = new URL(`/api/v1/${path.map(encodeURIComponent).join("/")}`, origin);
+  const isHealthCheck =
+    path.length === 1 &&
+    path[0] === "health" &&
+    (request.method === "GET" || request.method === "HEAD");
+  const upstreamPath = isHealthCheck
+    ? "/health"
+    : `/api/v1/${path.map(encodeURIComponent).join("/")}`;
+  const targetUrl = new URL(upstreamPath, origin);
   targetUrl.search = request.nextUrl.search;
 
   const headers = new Headers();
