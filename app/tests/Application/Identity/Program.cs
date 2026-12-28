@@ -16,7 +16,7 @@ var command = new SaveReflectionCommand(own.Id.ToString(), "correctness", "Misse
 AssertRejected<UnauthorizedAccessException>(foreign.Id);
 AssertRejected<KeyNotFoundException>(Guid.NewGuid());
 AssertRejected<ResultUnavailableException>(own.Id);
-new SubmitAttemptHandler(attempts, new SyntheticExpectedFindings()).Handle(own.Id, identity.MemberId, "submit");
+new SubmitAttemptHandler(attempts, new SyntheticExpectedFindings()).Handle(own.Id, identity.MemberId, "submit", 0);
 var saved = handler.Save(command);
 if (saved.MemberId != identity.MemberId || saved.AttemptId != command.AttemptId) throw new Exception("reflection ownership was not recorded");
 if (store.Get(identity.MemberId, command.AttemptId) != saved) throw new Exception("reflection was not persisted");

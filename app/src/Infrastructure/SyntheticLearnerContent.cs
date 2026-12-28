@@ -1,5 +1,6 @@
 using Buildwise.Application;
 using Buildwise.Domain;
+using System.Text.Json;
 
 namespace Buildwise.Infrastructure;
 
@@ -10,6 +11,10 @@ public sealed class SyntheticLearnerContent : ILearnerContentProvider
     {
         "pagination-ts-junior", "pagination-ts-mid", "pagination-dotnet-junior", "pagination-dotnet-mid"
     });
+    private readonly IPublishedModuleProvider modules;
+
+    public SyntheticLearnerContent(IPublishedModuleProvider? modules = null) =>
+        this.modules = modules ?? new EmbeddedPublishedModuleProvider();
 
     internal static LearnerFileDto Products(bool ts) => ts
         ? new("src/products.ts", "ts", """
@@ -48,6 +53,7 @@ public sealed class SyntheticLearnerContent : ILearnerContentProvider
                 junior ? "junior" : "mid", ModuleSlug, "Product catalog pagination", brief + prompt,
                 [Products(ts)], [15, 20], "published"));
         }
+        if (ResolveChallenge(stableId, version, kind) is { } challenge) return challenge;
         if (stableId != "sample") return null;
 
         var pin = new ContentVersion(stableId, version, kind, Track.TypeScript, Level.Junior);
@@ -58,5 +64,50 @@ public sealed class SyntheticLearnerContent : ILearnerContentProvider
                 new("b.ts", "ts", "+export function total(amount: number, shipping: number) {\n+  return amount - shipping;\n+}")
             ], [5], "published");
         return new LearnerContent(pin, projection);
+    }
+
+    public static IReadOnlyList<(string StableId, int Version, string Track, string Level, string Path, string Language)> Challenges()
+    {
+        var published = new EmbeddedPublishedModuleProvider().Current("clean-code");
+        if (published is null) return [];
+        using var document = JsonDocument.Parse(published.Json);
+        var challenge = document.RootElement.GetProperty("finalChallenge");
+        var result = new List<(string, int, string, string, string, string)>();
+        foreach (var (trackName, trackValue) in new[]
+        {
+            ("typescript", "ts"), ("csharp", "dotnet")
+        })
+        {
+            var track = challenge.GetProperty("tracks").GetProperty(trackName);
+            foreach (var (variantName, level) in new[] { ("juniorVariant", "junior"), ("midVariant", "mid") })
+            {
+                var variant = track.GetProperty(variantName);
+                result.Add((variant.GetProperty("stableId").GetString()!, variant.GetProperty("version").GetInt32(),
+                    trackValue, level, track.GetProperty("file").GetString()!, track.GetProperty("language").GetString()!));
+            }
+        }
+        return result;
+    }
+
+    private LearnerContent? ResolveChallenge(string stableId, int version, ContentKind kind)
+    {
+        if (kind != ContentKind.DailyDiff) return null;
+        var challenge = Challenges().FirstOrDefault(item => item.StableId == stableId && item.Version == version);
+        if (challenge.StableId is null) return null;
+        using var document = JsonDocument.Parse(modules.Current("clean-code")?.Json ?? "{}");
+        var root = document.RootElement;
+        var final = root.GetProperty("finalChallenge");
+        var trackKey = challenge.Track == "ts" ? "typescript" : "csharp";
+        var variantKey = challenge.Level == "junior" ? "juniorVariant" : "midVariant";
+        var variant = final.GetProperty("tracks").GetProperty(trackKey).GetProperty(variantKey);
+        var sampleDiff = final.GetProperty("sampleDiffs").GetProperty(trackKey).GetString()!.Replace("\\n", "\n", StringComparison.Ordinal);
+        var brief = final.GetProperty("brief").GetString() + " " + variant.GetProperty("brief").GetString();
+        var pin = new ContentVersion(stableId, version, kind,
+            challenge.Track == "ts" ? Track.TypeScript : Track.DotNet,
+            challenge.Level == "junior" ? Level.Junior : Level.Mid);
+        var projection = new LearnerContentDto(stableId, version, "dailyDiff", challenge.Track, challenge.Level,
+            "clean-code", "Order discount review", brief!, [new(challenge.Path, challenge.Language, sampleDiff)],
+            final.GetProperty("estimatedMinutes").EnumerateArray().Select(item => item.GetInt32()).ToArray(), "published");
+        return new(pin, projection);
     }
 }

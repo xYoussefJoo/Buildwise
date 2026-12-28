@@ -185,17 +185,93 @@ export interface LessonStepDto {
 }
 
 export interface ModuleDetailDto {
-  slug: string;
+  slug?: string;
+  moduleSlug?: string;
   title: string;
   synthetic?: boolean;
-  status: string;
-  estimatedMinutes: number[];
+  status?: string;
+  estimatedMinutes: number[] | number;
   prerequisites: string[];
   objectives: string[];
   steps: LessonStepDto[];
   exampleComment: string;
   reflection: string;
   practice: string;
+  schemaVersion?: number;
+  version?: number;
+  lessons?: CleanCodeLessonDto[];
+  finalChallenge?: CleanCodeFinalChallengeDto;
+}
+
+export interface CleanCodeLessonBlockDto {
+  kind: "explanation" | "worked-example" | "diagram" | string;
+  text: string;
+  diagramText?: string | null;
+}
+
+export interface CleanCodeExampleDto {
+  scenario: string;
+  typescript: string;
+  csharp: string;
+}
+
+export interface CleanCodeCheckDto {
+  question: string;
+  feedback: string;
+}
+
+export interface CleanCodeExerciseReferenceDto {
+  stableId: string;
+  version: number;
+  type: "dailyDiff" | string;
+  track?: Track | string;
+  level?: Level | string;
+}
+
+export interface CleanCodeLessonDto {
+  lessonId: string;
+  order: number;
+  title: string;
+  objective: string;
+  blocks: CleanCodeLessonBlockDto[];
+  example: CleanCodeExampleDto;
+  tradeoff: string;
+  check: CleanCodeCheckDto;
+  exerciseReference?: Record<"typescript" | "csharp", Record<"junior" | "mid", string>> | CleanCodeExerciseReferenceDto | string | null;
+}
+
+export interface CleanCodeFinalVariantDto {
+  stableId: string;
+  version: number;
+  type: string;
+  brief: string;
+}
+
+export interface CleanCodeFinalTrackDto {
+  file: string;
+  language: string;
+  juniorVariant: CleanCodeFinalVariantDto;
+  midVariant: CleanCodeFinalVariantDto;
+}
+
+export interface CleanCodeFinalChallengeDto {
+  estimatedMinutes: number[];
+  brief: string;
+  tracks: { typescript: CleanCodeFinalTrackDto; csharp: CleanCodeFinalTrackDto };
+  assessment: {
+    junior: string;
+    mid: string;
+    correctness: string;
+    preference: string;
+    feedback: string;
+  };
+  sampleDiffs: { typescript: string; csharp: string };
+}
+
+export interface ModuleProgressDto {
+  moduleSlug: string;
+  version: number;
+  completedLessonIds: string[];
 }
 
 export interface ExerciseSummaryDto {

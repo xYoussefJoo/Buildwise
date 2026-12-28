@@ -111,6 +111,19 @@ try
     await Expect(owner.PostAsJsonAsync(placements, placement), 422);
     await Expect(owner.GetAsync(root + "/catalog"), 200);
     await Expect(owner.GetAsync(root + "/modules/how-senior-engineers-review-code"), 200);
+    using var anonymous = Client();
+    await Expect(anonymous.GetAsync(root + "/modules/clean-code/progress?version=1"), 401);
+    var cleanCode = await Json(owner.GetAsync(root + "/modules/clean-code"));
+    Check(cleanCode.GetProperty("schemaVersion").GetInt32() == 1 &&
+        cleanCode.GetProperty("moduleSlug").GetString() == "clean-code" &&
+        cleanCode.GetProperty("lessons").GetArrayLength() == 10, "published clean-code module contract");
+    await Expect(owner.GetAsync(root + "/modules/clean-code/progress?version=2"), 404);
+    await Expect(owner.PutAsJsonAsync(root + "/modules/clean-code/lessons/unknown/completion", new { version = 1, completed = true }), 404);
+    var moduleProgressPath = root + "/modules/clean-code/progress?version=1";
+    var emptyModuleProgress = await Json(owner.GetAsync(moduleProgressPath));
+    Check(emptyModuleProgress.GetProperty("completedLessonIds").GetArrayLength() == 0, "empty lesson progress");
+    await Expect(owner.PutAsJsonAsync(root + "/modules/clean-code/lessons/clean-code-01/completion", new { version = 1, completed = true }), 200);
+    Check((await Json(other.GetAsync(moduleProgressPath))).GetProperty("completedLessonIds").GetArrayLength() == 0, "foreign module progress");
     await Expect(owner.GetAsync(root + "/exercises?track=go"), 400);
     Check((await Json(owner.GetAsync(root + "/progress"))).GetProperty("sampleSize").GetInt32() == 0, "fabricated progress");
     var sample = new { contentStableId = "sample", contentVersion = 1, kind = "DailyDiff" };
@@ -152,23 +165,36 @@ try
     await Expect(owner.GetAsync($"{attempts}/{missing}/result"), 404);
     await Expect(Reflect(owner, missing), 404);
     await Expect(guest.GetAsync(path), 403);
-    await Expect(other.PutAsJsonAsync(path + "/draft", draft), 403);
-    await Expect(other.PostAsJsonAsync(path + "/submit", submit), 403);
+    await Expect(other.PutAsJsonAsync(path + "/draft", new { draft.findings, revision = 0 }), 403);
+    await Expect(other.PostAsJsonAsync(path + "/submit", new { submit.idempotencyKey, revision = 0 }), 403);
     await Expect(Reflect(other, id), 403);
     owner.DefaultRequestHeaders.Authorization = new("Bearer", "invalid");
     await Expect(owner.GetAsync(path), 401);
     owner.DefaultRequestHeaders.Authorization = null;
     await Expect(owner.GetAsync(path), 200);
     await Expect(Reflect(owner, id), 409);
-    await Expect(owner.PutAsJsonAsync(path + "/draft", new { findings = new[] { draft.findings[0] with { file = "unknown" } } }), 400);
-    var savedDraft = await Json(owner.PutAsJsonAsync(path + "/draft", draft));
+    await Expect(owner.PutAsJsonAsync(path + "/draft", new { findings = draft.findings, revision = (int?)null }), 400);
+    await Expect(owner.PostAsJsonAsync(path + "/submit", new { idempotencyKey = "missing" }), 400);
+    await Expect(owner.PostAsJsonAsync(path + "/submit", new { idempotencyKey = "null", revision = (int?)null }), 400);
+    await Expect(owner.PutAsJsonAsync(path + "/draft", new { findings = new[] { draft.findings[0] }, revision = 0 }), 200);
+    var currentForReplace = (await ReadWorkspace(owner, path)).GetProperty("revision").GetInt32();
+    Check(currentForReplace == 1, "revision zero save");
+    await Expect(owner.PutAsJsonAsync(path + "/draft", new { findings = new[] { draft.findings[1] }, revision = 0 }), 409);
+    currentForReplace = (await Json(owner.PutAsJsonAsync(path + "/draft", new { findings = new[] { draft.findings[1] }, revision = currentForReplace }))).GetProperty("revision").GetInt32();
+    await Expect(owner.PutAsJsonAsync(path + "/draft", new { findings = new[] { draft.findings[0] with { file = "unknown" }, draft.findings[1] }, revision = currentForReplace }), 400);
+    var savedDraft = await Json(owner.PutAsJsonAsync(path + "/draft", new { draft.findings, revision = currentForReplace, replace = true }));
     var revision = savedDraft.GetProperty("revision").GetInt32();
+    Check(revision == currentForReplace + 1, "replacement revision");
     var replacement = new { findings = draft.findings, revision, replace = true };
     await Expect(owner.PutAsJsonAsync(path + "/draft", replacement), 200);
     await Expect(owner.PutAsJsonAsync(path + "/draft", replacement), 409);
     await Expect(owner.PostAsJsonAsync(path + "/submit", new { idempotencyKey = "stale", revision }), 409);
+    var current = await ReadWorkspace(owner, path);
+    var latestRevision = current.GetProperty("revision").GetInt32();
+    Check(latestRevision == revision + 1, "revision increment");
+    await Expect(other.PostAsJsonAsync(path + "/submit", new { idempotencyKey = "foreign", revision = latestRevision }), 403);
     async Task<string> Submit(HttpClient client) =>
-        await (await Expect(client.PostAsJsonAsync(path + "/submit", submit), 200)).Content.ReadAsStringAsync();
+        await (await Expect(client.PostAsJsonAsync(path + "/submit", new { submit.idempotencyKey, revision = latestRevision }), 200)).Content.ReadAsStringAsync();
     async Task<string> Result(HttpClient client) =>
         await (await Expect(client.GetAsync(resultPath), 200)).Content.ReadAsStringAsync();
     var submitted = await Submit(owner);
@@ -181,10 +207,13 @@ try
         && score.GetProperty("qualitativeScores").ValueKind == JsonValueKind.Null
         && score.GetProperty("explanationScores").ValueKind == JsonValueKind.Null, "deterministic pending result");
     Check(await Submit(owner) == submitted && await Result(owner) == scored, "submit replay");
+    await Expect(owner.PutAsJsonAsync(path + "/draft", new { findings = draft.findings }), 400);
+    await Expect(owner.PostAsJsonAsync(path + "/submit", submit), 400);
+    await Expect(owner.PostAsJsonAsync(path + "/submit", new { submit.idempotencyKey, revision = latestRevision - 1 }), 200);
     Check((await ReadWorkspace(owner, drafts)).GetProperty("items").GetArrayLength() == 0, "submitted draft listed");
     Check((await ReadWorkspace(owner, path + "/content")).GetRawText() == content.GetRawText(), "pin changed");
     await Expect(other.GetAsync(resultPath), 403);
-    await Expect(other.PostAsJsonAsync(path + "/submit", submit), 403);
+    await Expect(other.PostAsJsonAsync(path + "/submit", new { submit.idempotencyKey, revision = latestRevision }), 403);
     var receipt = await (await Expect(Reflect(owner, id), 200)).Content.ReadFromJsonAsync<JsonElement>();
     CheckFields(receipt, "attemptId", "savedAt");
     Check(receipt.GetProperty("attemptId").GetString() == id, "reflection receipt");
@@ -198,7 +227,7 @@ try
     Check((await Json(other.GetAsync(root + "/progress"))).GetProperty("sampleSize").GetInt32() == 0, "foreign progress");
     var otherId = await Field(await Expect(other.PostAsJsonAsync(attempts, sample), 201), "id");
     var otherPath = $"{attempts}/{otherId}";
-    await Expect(other.PostAsJsonAsync(otherPath + "/submit", submit), 200);
+    await Expect(other.PostAsJsonAsync(otherPath + "/submit", new { submit.idempotencyKey, revision = 0 }), 200);
     var otherResult = await Expect(other.GetAsync(otherPath + "/result"), 200);
     var emptyScore = await otherResult.Content.ReadFromJsonAsync<JsonElement>();
     Check(emptyScore.GetProperty("caught").GetInt32() == 0 && emptyScore.GetProperty("missed").GetInt32() == 2
@@ -208,7 +237,7 @@ try
     guest.DefaultRequestHeaders.Authorization = new("Bearer", session);
     await Expect(guest.GetAsync(path), 200);
     var savedId = await Field(await Expect(owner.PostAsJsonAsync(attempts, sample), 201), "id");
-    await Expect(owner.PutAsJsonAsync($"{attempts}/{savedId}/draft", draft), 200);
+    await Expect(owner.PutAsJsonAsync($"{attempts}/{savedId}/draft", new { draft.findings, revision = 0 }), 200);
     await StopServer();
     Check(File.Exists(database), "SQLite database missing");
     address = await StartServer();
@@ -218,6 +247,8 @@ try
     await Expect(resumedGuest.GetAsync(resultPath), 401);
     await Expect(resumedGuest.GetAsync(drafts), 401);
     await Expect(resumedGuest.GetAsync(path + "/content"), 401);
+    Check((await Json(resumedOwner.GetAsync(moduleProgressPath))).GetProperty("completedLessonIds").EnumerateArray()
+        .Single().GetString() == "clean-code-01", "lost module progress on restart");
     var page = await ReadWorkspace(resumedOwner, drafts);
     CheckFields(page, "items", "nextCursor", "hasMore");
     var item = page.GetProperty("items").EnumerateArray().Single();
@@ -259,10 +290,33 @@ try
         var exercise = await ReadWorkspace(resumedOwner, url + "/content");
         Check(exercise.GetProperty("track").GetString() == track && exercise.GetProperty("level").GetString() == level, "variant");
         var file = exercise.GetProperty("files")[0].GetProperty("path").GetString();
-        await Expect(resumedOwner.PutAsJsonAsync(url + "/draft", new { findings = new[] {
-            new { file, fromLine = 2, toLine = 3, category = "bug", explanation = "Test equal prices across pages." } } }), 200);
-        await Expect(resumedOwner.PostAsJsonAsync(url + "/submit", submit), 200);
+        var variantDraft = await Json(resumedOwner.PutAsJsonAsync(url + "/draft", new { findings = new[] {
+            new { file, fromLine = 2, toLine = 3, category = "bug", explanation = "Test equal prices across pages." } }, revision = 0 }));
+        var variantRevision = variantDraft.GetProperty("revision").GetInt32();
+        await Expect(resumedOwner.PostAsJsonAsync(url + "/submit", new { submit.idempotencyKey, revision = variantRevision }), 200);
         Check((await Json(resumedOwner.GetAsync(url + "/result"))).GetProperty("caught").GetInt32() == 1, "variant scoring");
+    }
+    foreach (var (stableId, track, level, file) in new[]
+    {
+        ("clean-code-order-discount-ts-junior", "ts", "junior", "src/discount.ts"),
+        ("clean-code-order-discount-ts-mid", "ts", "mid", "src/discount.ts"),
+        ("clean-code-order-discount-dotnet-junior", "dotnet", "junior", "src/Discount.cs"),
+        ("clean-code-order-discount-dotnet-mid", "dotnet", "mid", "src/Discount.cs")
+    })
+    {
+        var challengeId = await Field(await Expect(resumedOwner.PostAsJsonAsync(attempts,
+            new { contentStableId = stableId, contentVersion = 1, kind = "dailyDiff" }), 201), "id");
+        var challengeUrl = $"{attempts}/{challengeId}";
+        var challengeContent = await ReadWorkspace(resumedOwner, challengeUrl + "/content");
+        Check(challengeContent.GetProperty("track").GetString() == track &&
+            challengeContent.GetProperty("level").GetString() == level &&
+            challengeContent.GetProperty("files")[0].GetProperty("path").GetString() == file,
+            "versioned module challenge variant");
+        var saved = await Json(resumedOwner.PutAsJsonAsync(challengeUrl + "/draft", new { findings = new[] {
+            new { file, fromLine = 2, toLine = 2, category = "bug", explanation = "The threshold excludes exactly $100." } }, revision = 0 }));
+        await Expect(resumedOwner.PostAsJsonAsync(challengeUrl + "/submit", new { idempotencyKey = submit.idempotencyKey, revision = saved.GetProperty("revision").GetInt32() }), 200);
+        Check((await Json(resumedOwner.GetAsync(challengeUrl + "/result"))).GetProperty("caught").GetInt32() == 1,
+            "module challenge expected finding remains server-side and scores");
     }
     Console.WriteLine("PASS invite, profile, placement resume, pending result, four lesson variants, draft revisions, reflection and progress");
     using var reviewer = Client();

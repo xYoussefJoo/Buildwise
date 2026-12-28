@@ -1,4 +1,4 @@
-﻿# Buildwise backend report | Round 2 | 2026-12-26
+# Buildwise backend report | Round 2 | 2026-12-26
 
 **Done** for tasks 9–12 and backend vertical slice 3–6. Local synthetic scope only.
 
@@ -156,3 +156,44 @@ Verified against the committed Next.js client. The complete API integration pass
 Local end-to-end smoke test: API /health returned 200, frontend pages /, /sign-in, /curriculum, /onboarding, /placement, /app, /app/roadmap, /app/progress, /app/mistakes and /admin returned 200, and /api/v1/health proxy returned 200. App uses a temporary SQLite database and synthetic invitation allowlist.
 
 The API validation under this section consists of local synthetic fixtures. Role membership comes from BUILDWISE_TEST_* environment variables. Reviewer assignment is deterministic from the configured test roster. Content publication applies to synthetic instances only. These values are not evidence of founder-approved real content, real reviewer roster, privacy retention, production hosting or beta readiness.
+
+# Backend implementation report: BW-014–018
+
+Date: 2026-12-28
+Status: **Implemented and verified locally; not committed or pushed.**
+
+## Summary
+
+- BW-014 now requires a non-null draft revision for draft updates and submissions. Ownership is resolved before revision validation, so foreign attempts remain forbidden. Missing revision is a 400 even for an already submitted owned attempt; a stale supplied revision is 409. Successful submission is immutable and replayable.
+- BW-016 serves the synthetic Clean Code v1 module, returns four track/level-pinned challenge variants, and stores lesson completion by member, module slug, and version in SQLite. Unknown module versions and lesson IDs fail safely.
+- BW-017 now renders the ten-step module, language examples, check feedback, and final challenge; its URL tracks the selected lesson and completion calls the versioned progress API. The browser journey exposed and fixed a payload-shape mismatch (`moduleSlug` vs `slug`, scalar vs array `estimatedMinutes`, and absent legacy `steps`).
+- BW-018 adds ten ordered lessons with TypeScript and C# examples and a 15–20 minute capstone with Junior/Mid variants. Scoring keys remain server-side.
+- BW-015 has an isolated browser runner and a passing synthetic learner journey covering onboarding, placement draft recovery, course completion persistence, capstone review, stale two-tab edits, reflection, retry progress, responsive layouts, keyboard interaction, and a second member’s access denial.
+
+## Files changed
+
+- **API and application:** `app/src/Api/LearningEndpoints.cs`, `app/src/Api/Program.cs`, `app/src/Application/AttemptHandlers.cs`, `app/src/Application/Contracts.cs`.
+- **Infrastructure and persistence:** `app/src/Infrastructure/EmbeddedPublishedModuleProvider.cs`, `app/src/Infrastructure/Persistence/ModuleProgress.cs`, `app/src/Infrastructure/Persistence/BuildwiseDb.cs`, `app/src/Infrastructure/Persistence/SyntheticPublications.cs`, `app/src/Infrastructure/SyntheticLearnerContent.cs`, `app/src/Infrastructure/SyntheticExpectedFindings.cs`, and the infrastructure project file.
+- **Tests:** API integration, Application, Identity, Infrastructure, Publishing, and Review test programs; new `tools/mvp-contract/clean-code.test.mjs`.
+- **Web:** Clean Code module route, API client/types, and course styles.
+- **Content and contracts:** `docs/mvp/clean-code/module.json`, `docs/mvp/api-contracts.md`, `plan-backend.md`.
+- **Browser QA:** `tools/browser-qa/README.md`, `flow.template.js`, `run-bw15.ps1`.
+
+## Verification evidence
+
+- `dotnet build app/src/Api --no-restore --nologo` — passed, 0 warnings and 0 errors.
+- Serial `dotnet run --project app/tests/<suite> --no-restore` for `Api.Integration`, `Infrastructure`, `Application`, `Application/Identity`, `Application/Auth`, `PlacementScoring`, and `Domain` — all passed. Output includes revision/ownership/replay coverage, SQLite progress persistence, four challenge pins, and the submitted-attempt missing-revision case.
+- `node --test tools/mvp-contract/clean-code.test.mjs tools/mvp-contract/contracts.test.mjs tools/exercise-spec/*.test.mjs tools/scoring-eval/*.test.mjs` — 14 passed, 0 failed.
+- `powershell -NoProfile -File tools/mvp-contract/check-learner-projection.test.ps1` — passed, including positive and negative controls.
+- In `app/src/Web`: `npm run typecheck`, `npm run lint`, and `npm run build` — all passed.
+- `powershell -NoProfile -File tools/browser-qa/run-bw15.ps1` — passed. The runner used isolated ports 3188/5188, a fresh temporary SQLite database, and synthetic accounts. Result: first attempt `77ab1bc0-3d25-477f-8553-6aa279b83b98`, retry `c5d4e5f3-4d84-49b2-b1be-e6e783237f0d`, foreign-member response 403. Screenshots and sanitized logs: `C:\Users\Youssef Gamal\AppData\Local\Temp\buildwise-bw15-b356c931b48a4b0683c74ea7d22e9c1e`.
+- `git diff --check` — passed.
+
+## Review and deviations
+
+- A fresh read-only review found a missing-revision ordering mismatch and stale lesson copy. Both were corrected and covered by the regression run. The reviewer found no concrete cross-member/privacy leak.
+- Owner isolation returns 403 in the running API; the browser check asserts that status and verifies the other member cannot read the attempt.
+- The implemented Clean Code publication is v1. Unknown versions are rejected; the repository contains no v2 publication to exercise a future-version migration in this scope.
+- The QA runner’s initial checks exposed rendering and timing defects. These were fixed before the green browser run. Browser session files are removed by runner cleanup; screenshots remain in the reported temp directory.
+- Shared workspace instructions were followed. The local skills inventory was consulted; TDD and browser QA guidance were applied. No unlisted skill, external service, live account, or protected content was used.
+- No commit, push, deployment, or external publication was performed.

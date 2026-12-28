@@ -18,13 +18,13 @@ var memory = new CreateAttemptHandler(repository, provider).Handle(new("sample",
 var editor = new UpdateDraftHandler(repository, new SyntheticLearnerContent());
 try
 {
-    editor.Handle(memory.Id, "owner", [new("a.ts",1,1,"bug","sample"), new("",2,2,"bug","invalid")]);
+    editor.Handle(memory.Id, "owner", [new("a.ts",1,1,"bug","sample"), new("",2,2,"bug","invalid")], 0);
     throw new Exception("invalid batch accepted");
 }
 catch (ArgumentException) { }
 if (repository.Get(memory.Id.ToString())!.Findings.Count != 0) throw new Exception("partial draft saved");
 var submit = new SubmitAttemptHandler(repository, new SyntheticExpectedFindings());
-submit.Handle(memory.Id, "owner", "first");
+submit.Handle(memory.Id, "owner", "first", 0);
 if (new GetAttemptResultHandler(repository).Handle(memory.Id, "owner").Missed != 2)
     throw new Exception("memory result missing");
 // Existing rows may predate pin validation. They must remain editable and never fall back to v1.
@@ -39,7 +39,7 @@ try
 catch (ContentUnavailableException) { }
 try
 {
-    submit.Handle(unknown, "owner", "first");
+    submit.Handle(unknown, "owner", "first", 0);
     throw new Exception("unknown version scored");
 }
 catch (ResultUnavailableException) { }
@@ -68,7 +68,7 @@ try
     if (old.Count != 2 || store.Get(old[0].Id.ToString())!.Ordinal != 2 ||
         store.Get(old[1].Id.ToString())!.Ordinal != 1) throw new Exception("upgrade lost attempt order");
     var submitLegacy = new SubmitAttemptHandler(store, new SyntheticExpectedFindings());
-    foreach (var saved in old) submitLegacy.Handle(saved.Id, "legacy", "legacy");
+    foreach (var saved in old) submitLegacy.Handle(saved.Id, "legacy", "legacy", 0);
     var progress = new Progress(path).Read("legacy");
     if (progress.Attempts.Count != 2 || progress.SampleSize != 1 || progress.Total != 2)
         throw new Exception("retry inflated first-attempt evidence");
@@ -76,17 +76,17 @@ try
     CheckDrafts(store);
     var created = new CreateAttemptHandler(store, provider).Handle(new("sample", 1, "DailyDiff"), "owner");
     var stale = store.Get(created.Id.ToString())!;
-    new UpdateDraftHandler(store, new SyntheticLearnerContent()).Handle(created.Id, "owner", [new("a.ts",1,1,"bug","example")]);
+    new UpdateDraftHandler(store, new SyntheticLearnerContent()).Handle(created.Id, "owner", [new("a.ts",1,1,"bug","example")], 0);
     var recovered = new SqliteAttemptRepository(path);
     var summary = recovered.ListDrafts("owner", null, 20).Single();
     if (summary.Id != created.Id || recovered.Get(summary.Id.ToString())!.Findings.Single().Explanation != "example")
         throw new Exception("saved draft not recoverable after reopen");
     if (store.TrySave(stale, 0, null, null)) throw new Exception("stale draft overwrote changes");
     var keys = new SyntheticExpectedFindings();
-    var first = new SubmitAttemptHandler(store, keys).Handle(created.Id, "owner", "retry");
+    var first = new SubmitAttemptHandler(store, keys).Handle(created.Id, "owner", "retry", 1);
     var reopened = new SqliteAttemptRepository(path);
     if (reopened.ListDrafts("owner", null, 20).Count != 0) throw new Exception("submitted attempt listed as draft");
-    var replay = new SubmitAttemptHandler(reopened, keys).Handle(created.Id, "owner", "retry");
+    var replay = new SubmitAttemptHandler(reopened, keys).Handle(created.Id, "owner", "retry", 1);
     if (first.SubmittedAt != replay.SubmittedAt || first.StartedAt != created.StartedAt ||
         replay.Findings.Count != 1 || reopened.Result(created.Id.ToString()) != new ResultDto("review_pending",1,1,0,true,null,null))
         throw new Exception("submission failed to round trip");
@@ -122,7 +122,7 @@ static void CheckDrafts<T>(T store) where T : IAttemptStore, IDraftQueries
         page[1] != new DraftSummaryDto(first, "sample", 1, "DailyDiff", "draft", time))
         throw new Exception("draft ordering, projection or isolation incorrect");
     var cursor = new DraftPosition(page[1].StartedAt, page[1].Id);
-    new SubmitAttemptHandler(store, new SyntheticExpectedFindings()).Handle(first, owner, "key");
+    new SubmitAttemptHandler(store, new SyntheticExpectedFindings()).Handle(first, owner, "key", 0);
     if (!store.ListDrafts(owner, cursor, 2).Select(x => x.Id).SequenceEqual([last, older]) ||
         !store.ListDrafts(owner, null, 5).Select(x => x.Id).SequenceEqual([newer, last, older]))
         throw new Exception("cursor lost its position or exposed a submission");

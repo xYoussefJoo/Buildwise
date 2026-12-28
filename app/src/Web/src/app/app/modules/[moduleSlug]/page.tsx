@@ -2,13 +2,177 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { Banner } from "@/components/Banner";
 import { AuthRequiredState, useMemberProfile } from "@/components/MemberGate";
 import { StatusPill } from "@/components/StatusPill";
 import { api } from "@/lib/api";
-import type { ModuleDetailDto } from "@/lib/types";
+import type { ModuleDetailDto, ModuleProgressDto } from "@/lib/types";
+
+function SequencedModule({ lesson, level, track }: { lesson: ModuleDetailDto; level?: string | null; track?: string | null }) {
+  const router = useRouter();
+  const search = useSearchParams();
+  const moduleSlug = lesson.moduleSlug ?? lesson.slug;
+  const items = useMemo(() => [...(lesson.lessons ?? [])].sort((a, b) => a.order - b.order), [lesson.lessons]);
+  const requested = items.findIndex((item) => item.lessonId === search.get("lesson"));
+  const [active, setActive] = useState(Math.max(0, requested));
+  const [language, setLanguage] = useState<"typescript" | "csharp">("typescript");
+  const [answer, setAnswer] = useState<"yes" | "no" | null>(null);
+  const [progress, setProgress] = useState<ModuleProgressDto | null>(null);
+  const [progressError, setProgressError] = useState<string | null>(null);
+  const [starting, setStarting] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const current = items[active];
+  const done = current ? Boolean(progress?.completedLessonIds.includes(current.lessonId)) : false;
+
+  useEffect(() => {
+    const index = items.findIndex((item) => item.lessonId === search.get("lesson"));
+    if (index >= 0) setActive(index);
+  }, [lesson.version, search, items]);
+
+  useEffect(() => {
+    if (!lesson.version || !moduleSlug) return;
+    let activeRequest = true;
+    api.moduleProgress(moduleSlug, lesson.version)
+      .then((value) => {
+        if (!activeRequest) return;
+        setProgress(value);
+        setProgressError(null);
+        if (!search.get("lesson")) {
+          const firstIncomplete = items.findIndex((item) => !value.completedLessonIds.includes(item.lessonId));
+          if (firstIncomplete >= 0) setActive(firstIncomplete);
+        }
+      })
+      .catch((error) => { if (activeRequest) setProgressError(error instanceof Error ? error.message : "Progress unavailable."); });
+    return () => { activeRequest = false; };
+  }, [moduleSlug, lesson.version, items, search]);
+
+  if (items.length === 0 || !current) {
+    return <div className="empty-box">This lesson has no published learning blocks yet.</div>;
+  }
+
+  function selectLesson(index: number) {
+    const next = items[index];
+    setActive(index);
+    setAnswer(null);
+    if (!moduleSlug) return;
+    router.replace(`/app/modules/${encodeURIComponent(moduleSlug)}?lesson=${encodeURIComponent(next.lessonId)}`, { scroll: false });
+  }
+
+  async function completeAndContinue() {
+    if (!lesson.version || !moduleSlug || !progress) return;
+    try {
+      const updated = await api.completeModuleLesson(moduleSlug, current.lessonId, lesson.version, true);
+      setProgress(updated);
+      setProgressError(null);
+      const nextIncomplete = items.findIndex((item) => !updated.completedLessonIds.includes(item.lessonId));
+      if (nextIncomplete >= 0) selectLesson(nextIncomplete);
+    } catch (error) {
+      setProgressError(error instanceof Error ? error.message : "Could not save lesson progress.");
+    }
+  }
+
+  const languageKey = track === "dotnet" ? "csharp" : "typescript";
+  const finalTrack = lesson.finalChallenge?.tracks[languageKey];
+  const challengeLevel = level === "mid" ? "midVariant" : "juniorVariant";
+  const finalVariant = finalTrack?.[challengeLevel];
+  const exerciseReference = current.exerciseReference;
+  const exerciseId = typeof exerciseReference === "string"
+    ? exerciseReference
+    : exerciseReference && "stableId" in exerciseReference
+      ? exerciseReference.stableId
+      : exerciseReference && track && (level === "junior" || level === "mid")
+        ? exerciseReference[languageKey]?.[level]
+        : null;
+
+  async function startChallenge() {
+    if (!lesson.finalChallenge) return;
+    setStarting(true);
+    setActionError(null);
+    try {
+      if (track !== "ts" && track !== "dotnet") throw new Error("Choose a supported track before starting this challenge.");
+      if (!finalVariant) throw new Error("No challenge is available for the selected learner track and level.");
+      const attempt = await api.createAttempt(finalVariant.stableId, finalVariant.version, finalVariant.type, {
+        track,
+        level: level === "mid" ? "mid" : "junior",
+      });
+      router.push(`/app/reviews/${attempt.id}`);
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : "Could not start the final challenge.");
+      setStarting(false);
+    }
+  }
+
+  return (
+    <div className="clean-course">
+      <section className="card">
+        <div className="page-header" style={{ marginBottom: 14 }}>
+          <div>
+            <p className="small muted" style={{ margin: 0 }}>Lesson {current.order} of {items.length}</p>
+            <h2 style={{ margin: "4px 0" }}>{current.title}</h2>
+          </div>
+          <StatusPill tone={done ? "ok" : "lavender"}>{done ? "Completed" : "In progress"}</StatusPill>
+        </div>
+        <p><strong>Objective:</strong> {current.objective}</p>
+        <nav className="clean-course__lessons" aria-label="Module lessons">
+          {items.map((item, index) => (
+            <button key={item.lessonId} type="button" className={index === active ? "btn-primary" : "btn-secondary"}
+              aria-current={index === active ? "step" : undefined} onClick={() => selectLesson(index)}>
+              {item.order}. {item.title}{progress?.completedLessonIds.includes(item.lessonId) ? " · Completed" : ""}
+            </button>
+          ))}
+        </nav>
+        {current.blocks.map((block, index) => (
+          <article className="card-subtle" key={`${current.lessonId}-${index}`}>
+            {block.kind === "diagram" ? <><p>{block.text}</p><p className="mono small">{block.diagramText}</p></> : <p>{block.text}</p>}
+          </article>
+        ))}
+        <section aria-labelledby="clean-example">
+          <h3 id="clean-example">Worked example</h3>
+          <p>{current.example.scenario}</p>
+          <div className="clean-course__language" role="group" aria-label="Example language">
+            <button type="button" className={language === "typescript" ? "btn-primary" : "btn-secondary"} aria-pressed={language === "typescript"} onClick={() => setLanguage("typescript")}>TypeScript</button>
+            <button type="button" className={language === "csharp" ? "btn-primary" : "btn-secondary"} aria-pressed={language === "csharp"} onClick={() => setLanguage("csharp")}>C#</button>
+          </div>
+          <pre className="clean-course__code"><code>{current.example[language]}</code></pre>
+        </section>
+        <aside className="card-subtle"><h3>Trade-off</h3><p>{current.tradeoff}</p></aside>
+        <section className="card-subtle" aria-labelledby="clean-check">
+          <h3 id="clean-check">Check your understanding</h3>
+          <p>{current.check.question}</p>
+          <div className="clean-course__language">
+            <button type="button" className={answer === "yes" ? "btn-primary" : "btn-secondary"} aria-pressed={answer === "yes"} onClick={() => setAnswer("yes")}>This is a behavior risk</button>
+            <button type="button" className={answer === "no" ? "btn-primary" : "btn-secondary"} aria-pressed={answer === "no"} onClick={() => setAnswer("no")}>This is a preference</button>
+          </div>
+          {answer && <p role="status"><strong>Feedback:</strong> {current.check.feedback}</p>}
+        </section>
+        {progressError && <Banner tone="danger" title="Progress not saved">{progressError}</Banner>}
+        {!progress && !progressError && <div className="small muted" role="status">Restoring lesson progress…</div>}
+        {!(progress?.completedLessonIds.includes(current.lessonId)) && <button type="button" className="btn-primary" onClick={() => void completeAndContinue()} disabled={answer === null || !progress}>
+          Complete lesson
+        </button>}
+        {progress?.completedLessonIds.length === items.length && lesson.finalChallenge && finalVariant && (
+          <aside className="card-subtle" aria-label="Final review challenge">
+            <h3>Practical code review challenge</h3>
+            <p>{lesson.finalChallenge.brief}</p>
+            <p><strong>Your challenge:</strong> {finalVariant.brief}</p>
+            <p className="small muted">Review file <code>{finalTrack?.file}</code> in {finalTrack?.language === "csharp" ? "C#" : "TypeScript"}.</p>
+            {actionError && <Banner tone="danger" title="Challenge unavailable">{actionError}</Banner>}
+            <button className="btn-primary" type="button" disabled={starting} onClick={() => void startChallenge()}>
+              {starting ? "Opening…" : "Open final challenge"}
+            </button>
+          </aside>
+        )}
+        {exerciseId && (
+          <p><Link className="btn-secondary" href={`/app/exercises?exercise=${encodeURIComponent(exerciseId)}`}>Practice this lesson</Link></p>
+        )}
+        <p className="small muted" aria-live="polite">Lesson position is kept in this page URL. Completed lessons are saved to your learning progress.</p>
+      </section>
+    </div>
+  );
+}
 
 export default function VisualLessonPage() {
   const { moduleSlug } = useParams<{ moduleSlug: string }>();
@@ -52,7 +216,7 @@ export default function VisualLessonPage() {
     return <AuthRequiredState error={meError} onRetry={reloadMe} />;
   }
 
-  const currentStep = lesson?.steps[activeStep] ?? null;
+  const currentStep = lesson?.steps?.[activeStep] ?? null;
 
   function toggleStepDone(idx: number) {
     setCompletedSteps((prev) => (prev.includes(idx) ? prev.filter((x) => x !== idx) : [...prev, idx]));
@@ -74,8 +238,8 @@ export default function VisualLessonPage() {
           </div>
           {lesson ? (
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-              <StatusPill tone="ok">{lesson.estimatedMinutes.join("–")} min</StatusPill>
-              <StatusPill tone="lavender">{lesson.status}</StatusPill>
+              <StatusPill tone="ok">{Array.isArray(lesson.estimatedMinutes) ? lesson.estimatedMinutes.join("–") : lesson.estimatedMinutes} min</StatusPill>
+              <StatusPill tone="lavender">{lesson.status ?? "published"}</StatusPill>
             </div>
           ) : null}
         </div>
@@ -100,7 +264,7 @@ export default function VisualLessonPage() {
             .
           </div>
         ) : (
-          <div className="grid-dash" style={{ alignItems: "start" }}>
+          lesson.lessons?.length ? <SequencedModule lesson={lesson} level={profile.level} track={profile.track} /> : <div className="grid-dash" style={{ alignItems: "start" }}>
             <section style={{ display: "grid", gap: 16 }}>
               <article className="card" aria-labelledby="flow-diagram-head">
                 <div

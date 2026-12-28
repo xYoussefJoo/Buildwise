@@ -13,6 +13,7 @@ import type {
   MemberProfileDto,
   MistakeListDto,
   ModuleDetailDto,
+  ModuleProgressDto,
   PlacementResultDto,
   PlacementWorkspaceDto,
   ProgressDto,
@@ -128,6 +129,19 @@ export const api = {
     return apiFetch<ModuleDetailDto>(`/api/v1/modules/${encodeURIComponent(slug)}`);
   },
 
+  moduleProgress(slug: string, version: number): Promise<ModuleProgressDto> {
+    return apiFetch<ModuleProgressDto>(
+      `/api/v1/modules/${encodeURIComponent(slug)}/progress?version=${version}`,
+    );
+  },
+
+  completeModuleLesson(slug: string, lessonId: string, version: number, completed: boolean): Promise<ModuleProgressDto> {
+    return apiFetch<ModuleProgressDto>(
+      `/api/v1/modules/${encodeURIComponent(slug)}/lessons/${encodeURIComponent(lessonId)}/completion`,
+      { method: "PUT", body: JSON.stringify({ version, completed }) },
+    );
+  },
+
   exercises(filters?: { track?: Track; level?: Level; type?: "dailyDiff" }): Promise<ExerciseListDto> {
     const params = new URLSearchParams();
     if (filters?.type) params.set("type", filters.type);
@@ -165,10 +179,11 @@ export const api = {
     return apiFetch<PlacementResultDto>(`/api/v1/placements/${encodeURIComponent(id)}/result`);
   },
 
-  createAttempt(contentStableId: string, contentVersion = 1, kind = "dailyDiff"): Promise<AttemptDto> {
+  createAttempt(contentStableId: string, contentVersion = 1, kind = "dailyDiff",
+    variant?: { track: Track; level: Level }): Promise<AttemptDto> {
     return apiFetch<AttemptDto>("/api/v1/attempts", {
       method: "POST",
-      body: JSON.stringify({ contentStableId, contentVersion, kind }),
+      body: JSON.stringify({ contentStableId, contentVersion, kind, ...variant }),
     });
   },
 

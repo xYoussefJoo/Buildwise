@@ -13,8 +13,27 @@ public sealed class BuildwiseDb(string path) : DbContext
     protected override void OnModelCreating(ModelBuilder model)
     {
         model.Entity<AttemptRow>().ToTable("Attempts").HasKey(x => x.Id);
+        model.Entity<ModuleLessonCompletionRow>().ToTable("ModuleLessonCompletions")
+            .HasKey(x => new { x.MemberId, x.ModuleSlug, x.Version, x.LessonId });
         MemberStores.Configure(model);
     }
+}
+
+[DbContext(typeof(BuildwiseDb))]
+[Migration("20261228001200_ModuleLessonProgress")]
+public sealed class ModuleLessonProgressMigration : Migration
+{
+    protected override void Up(MigrationBuilder migration) => migration.Sql("""
+        CREATE TABLE ModuleLessonCompletions (
+            MemberId TEXT NOT NULL,
+            ModuleSlug TEXT NOT NULL,
+            Version INTEGER NOT NULL CHECK (Version > 0),
+            LessonId TEXT NOT NULL,
+            PRIMARY KEY (MemberId, ModuleSlug, Version, LessonId)
+        );
+        """);
+
+    protected override void Down(MigrationBuilder migration) => migration.DropTable("ModuleLessonCompletions");
 }
 
 [DbContext(typeof(BuildwiseDb))]

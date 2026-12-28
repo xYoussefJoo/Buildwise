@@ -1,0 +1,341 @@
+{
+  "schemaVersion": 1,
+  "moduleSlug": "clean-code",
+  "version": 1,
+  "title": "Clean Code: Order Discounts",
+  "estimatedMinutes": 20,
+  "scenario": "Fictional Northstar Shop. Loyalty orders with subtotal of $100 or more receive 10% off. Examples use USD and focus on readable, behavior-preserving code.",
+  "lessons": [
+    {
+      "lessonId": "clean-code-01",
+      "order": 1,
+      "title": "What makes code clean?",
+      "objective": "Given a policy and two implementations, identify one whose behavior and intent are easy to verify.",
+      "blocks": [
+        {
+          "kind": "explanation",
+          "text": "Make the rule visible before making it clever."
+        },
+        {
+          "kind": "worked-example",
+          "text": "Which implementation is easiest to compare with the policy?"
+        }
+      ],
+      "example": {
+        "scenario": "Which implementation is easiest to compare with the policy?",
+        "typescript": "export function discount(subtotal: number): number { return subtotal >= 100 ? subtotal * 0.1 : 0; }",
+        "csharp": "static decimal Discount(decimal subtotal) => subtotal >= 100m ? subtotal * 0.10m : 0m;"
+      },
+      "tradeoff": "Make the rule visible before making it clever.",
+      "check": {
+        "question": "Which implementation is easiest to compare with the policy?",
+        "feedback": "Choose the version that names the rule and exposes one decision."
+      },
+      "exerciseReference": null
+    },
+    {
+      "lessonId": "clean-code-02",
+      "order": 2,
+      "title": "Meaningful naming",
+      "objective": "Rename three ambiguous values so a reader can infer their business meaning.",
+      "blocks": [
+        {
+          "kind": "explanation",
+          "text": "A value of 100 may mean subtotal, tax, or final total."
+        },
+        {
+          "kind": "worked-example",
+          "text": "What does eligibleSubtotal tell a reviewer?"
+        }
+      ],
+      "example": {
+        "scenario": "What does eligibleSubtotal tell a reviewer?",
+        "typescript": "const eligibleSubtotal = 100; const discountRate = 0.1;",
+        "csharp": "const decimal eligibleSubtotal = 100m; const decimal discountRate = 0.10m;"
+      },
+      "tradeoff": "A value of 100 may mean subtotal, tax, or final total.",
+      "check": {
+        "question": "What does eligibleSubtotal tell a reviewer?",
+        "feedback": "It names the business value being checked."
+      },
+      "exerciseReference": null
+    },
+    {
+      "lessonId": "clean-code-03",
+      "order": 3,
+      "title": "Functions and responsibilities",
+      "objective": "Separate discount eligibility from receipt formatting while preserving returned amounts.",
+      "blocks": [
+        {
+          "kind": "explanation",
+          "text": "Calculation and presentation change for different reasons."
+        },
+        {
+          "kind": "worked-example",
+          "text": "What input and output suit the policy function?"
+        }
+      ],
+      "example": {
+        "scenario": "What input and output suit the policy function?",
+        "typescript": "function discountForEligibleOrder(subtotal: number): number { return subtotal * 0.1; }",
+        "csharp": "static decimal DiscountForEligibleOrder(decimal subtotal) => subtotal * 0.10m;"
+      },
+      "tradeoff": "Calculation and presentation change for different reasons.",
+      "check": {
+        "question": "What input and output suit the policy function?",
+        "feedback": "Give it order facts and return a monetary discount."
+      },
+      "exerciseReference": null
+    },
+    {
+      "lessonId": "clean-code-04",
+      "order": 4,
+      "title": "Readability and control flow",
+      "objective": "Trace the inclusive $100 boundary and select branches matching the policy.",
+      "blocks": [
+        {
+          "kind": "explanation",
+          "text": "Eligible means subtotal is at least $100."
+        },
+        {
+          "kind": "worked-example",
+          "text": "Does exactly $100 qualify?"
+        }
+      ],
+      "example": {
+        "scenario": "Does exactly $100 qualify?",
+        "typescript": "const qualifies = subtotal >= 100;",
+        "csharp": "bool qualifies = subtotal >= 100m;"
+      },
+      "tradeoff": "Eligible means subtotal is at least $100.",
+      "check": {
+        "question": "Does exactly $100 qualify?",
+        "feedback": "Yes, equality is part of the rule, so test the boundary."
+      },
+      "exerciseReference": null
+    },
+    {
+      "lessonId": "clean-code-05",
+      "order": 5,
+      "title": "Duplication and abstraction",
+      "objective": "Decide whether repeated conditions share meaning before extracting a helper.",
+      "blocks": [
+        {
+          "kind": "explanation",
+          "text": "Loyalty and seasonal rules can use the same threshold and differ elsewhere."
+        },
+        {
+          "kind": "worked-example",
+          "text": "When should these conditions share an abstraction?"
+        }
+      ],
+      "example": {
+        "scenario": "When should these conditions share an abstraction?",
+        "typescript": "function loyaltyDiscount(subtotal: number): number { return subtotal >= 100 ? subtotal * 0.1 : 0; }",
+        "csharp": "static decimal LoyaltyDiscount(decimal subtotal) => subtotal >= 100m ? subtotal * 0.10m : 0m;"
+      },
+      "tradeoff": "Loyalty and seasonal rules can use the same threshold and differ elsewhere.",
+      "check": {
+        "question": "When should these conditions share an abstraction?",
+        "feedback": "When they represent the same rule and change together, not merely similar syntax."
+      },
+      "exerciseReference": null
+    },
+    {
+      "lessonId": "clean-code-06",
+      "order": 6,
+      "title": "Error handling",
+      "objective": "Choose a distinct result for negative subtotal and missing currency.",
+      "blocks": [
+        {
+          "kind": "explanation",
+          "text": "Invalid input should not accidentally become a valid zero discount."
+        },
+        {
+          "kind": "worked-example",
+          "text": "Should invalid input look like a valid no-discount order?"
+        }
+      ],
+      "example": {
+        "scenario": "Should invalid input look like a valid no-discount order?",
+        "typescript": "function validSubtotal(value: number): boolean { return Number.isFinite(value) && value >= 0; }",
+        "csharp": "static bool IsValidSubtotal(decimal value) => value >= 0m;"
+      },
+      "tradeoff": "Invalid input should not accidentally become a valid zero discount.",
+      "check": {
+        "question": "Should invalid input look like a valid no-discount order?",
+        "feedback": "No. Preserve the distinction so callers handle invalid orders safely."
+      },
+      "exerciseReference": null
+    },
+    {
+      "lessonId": "clean-code-07",
+      "order": 7,
+      "title": "Comments and documentation",
+      "objective": "Replace a comment that repeats code with one explaining policy source or change timing.",
+      "blocks": [
+        {
+          "kind": "explanation",
+          "text": "A comment saying 'compare to 100' adds little."
+        },
+        {
+          "kind": "worked-example",
+          "text": "Which comment helps future reviewers?"
+        }
+      ],
+      "example": {
+        "scenario": "Which comment helps future reviewers?",
+        "typescript": "const loyaltyThreshold = 100; // Policy threshold reviewed quarterly.",
+        "csharp": "const decimal LoyaltyThreshold = 100m; // Policy threshold reviewed quarterly."
+      },
+      "tradeoff": "A comment saying 'compare to 100' adds little.",
+      "check": {
+        "question": "Which comment helps future reviewers?",
+        "feedback": "A note about why the threshold is 100 or when it changes."
+      },
+      "exerciseReference": null
+    },
+    {
+      "lessonId": "clean-code-08",
+      "order": 8,
+      "title": "Overengineering",
+      "objective": "Choose the simplest design that supports one current policy and a stated likely change.",
+      "blocks": [
+        {
+          "kind": "explanation",
+          "text": "A registry for one rule adds indirection before there is evidence it helps."
+        },
+        {
+          "kind": "worked-example",
+          "text": "What evidence justifies a rule registry?"
+        }
+      ],
+      "example": {
+        "scenario": "What evidence justifies a rule registry?",
+        "typescript": "function discount(subtotal: number): number { return subtotal >= 100 ? subtotal * 0.1 : 0; }",
+        "csharp": "static decimal Discount(decimal subtotal) => subtotal >= 100m ? subtotal * 0.10m : 0m;"
+      },
+      "tradeoff": "A registry for one rule adds indirection before there is evidence it helps.",
+      "check": {
+        "question": "What evidence justifies a rule registry?",
+        "feedback": "Multiple independently configured policies or concrete difficulty extending the current code."
+      },
+      "exerciseReference": null
+    },
+    {
+      "lessonId": "clean-code-09",
+      "order": 9,
+      "title": "Refactoring production code safely",
+      "objective": "Refactor in small steps while preserving covered customer totals.",
+      "blocks": [
+        {
+          "kind": "explanation",
+          "text": "Protect $99.99, $100 and $100.01 before changing structure."
+        },
+        {
+          "kind": "worked-example",
+          "text": "What stays stable in a behavior-preserving refactor?"
+        }
+      ],
+      "example": {
+        "scenario": "What stays stable in a behavior-preserving refactor?",
+        "typescript": "function discount(subtotal: number): number { return subtotal >= 100 ? subtotal * 0.1 : 0; }",
+        "csharp": "static decimal Discount(decimal subtotal) => subtotal >= 100m ? subtotal * 0.10m : 0m;"
+      },
+      "tradeoff": "Protect $99.99, $100 and $100.01 before changing structure.",
+      "check": {
+        "question": "What stays stable in a behavior-preserving refactor?",
+        "feedback": "Observable totals for the same inputs, verified before and after."
+      },
+      "exerciseReference": null
+    },
+    {
+      "lessonId": "clean-code-10",
+      "order": 10,
+      "title": "Practical code review challenge",
+      "objective": "Write an evidence-backed review finding and regression-test proposal within 20 minutes.",
+      "blocks": [
+        {
+          "kind": "explanation",
+          "text": "A separate synthetic pull request implements the discount policy and leaves one design trade-off open."
+        },
+        {
+          "kind": "worked-example",
+          "text": "What makes a comment blocking?"
+        }
+      ],
+      "example": {
+        "scenario": "What makes a comment blocking?",
+        "typescript": "const shouldDiscount = (subtotal: number) => subtotal >= 100;",
+        "csharp": "static bool ShouldDiscount(decimal subtotal) => subtotal >= 100m;"
+      },
+      "tradeoff": "A separate synthetic pull request implements the discount policy and leaves one design trade-off open.",
+      "check": {
+        "question": "What makes a comment blocking?",
+        "feedback": "A concrete requirement failure and impact. A style preference alone is a suggestion."
+      },
+      "exerciseReference": {
+        "typescript": {
+          "junior": "clean-code-order-discount-ts-junior",
+          "mid": "clean-code-order-discount-ts-mid"
+        },
+        "csharp": {
+          "junior": "clean-code-order-discount-dotnet-junior",
+          "mid": "clean-code-order-discount-dotnet-mid"
+        }
+      }
+    }
+  ],
+  "finalChallenge": {
+    "estimatedMinutes": [
+      15,
+      20
+    ],
+    "brief": "Review a fictional AI-written discount change. Policy: eligible loyalty orders with subtotal at least $100 receive 10% off. Identify a blocking behavior risk, its customer impact, a correction and a regression test. State assumptions where requirements are incomplete. Style preferences alone are non-blocking.",
+    "tracks": {
+      "typescript": {
+        "file": "src/discount.ts",
+        "language": "typescript",
+        "juniorVariant": {
+          "stableId": "clean-code-order-discount-ts-junior",
+          "version": 1,
+          "type": "dailyDiff",
+          "brief": "Trace $99.99 and $100.00. Identify one behavior risk and propose an assertion that distinguishes expected and actual behavior."
+        },
+        "midVariant": {
+          "stableId": "clean-code-order-discount-ts-mid",
+          "version": 1,
+          "type": "dailyDiff",
+          "brief": "Evaluate the boundary and choose a design that separates eligibility, rounding and presentation. Defend a trade-off and a behavior-preserving refactor plan."
+        }
+      },
+      "csharp": {
+        "file": "src/Discount.cs",
+        "language": "csharp",
+        "juniorVariant": {
+          "stableId": "clean-code-order-discount-dotnet-junior",
+          "version": 1,
+          "type": "dailyDiff",
+          "brief": "Trace $99.99 and $100.00. Identify one behavior risk and propose an assertion that distinguishes expected and actual behavior."
+        },
+        "midVariant": {
+          "stableId": "clean-code-order-discount-dotnet-mid",
+          "version": 1,
+          "type": "dailyDiff",
+          "brief": "Evaluate the boundary and choose a design that separates eligibility, rounding and presentation. Defend a trade-off and a behavior-preserving refactor plan."
+        }
+      }
+    },
+    "assessment": {
+      "junior": "Identify correctness risk, customer impact and a test input with expected result.",
+      "mid": "Meet Junior criteria and compare designs, state assumptions and preserve behavior during refactoring.",
+      "correctness": "A verified observable policy violation can block merge.",
+      "preference": "Naming or abstraction preference without a demonstrated behavior failure is non-blocking.",
+      "feedback": "Qualitative review remains pending until a reviewer responds."
+    },
+    "sampleDiffs": {
+      "typescript": "+export function discount(subtotal: number): number {\\n+  if (subtotal > 100) return subtotal * 0.1;\\n+  return 0;\\n+}",
+      "csharp": "+public static decimal Discount(decimal subtotal) {\\n+    if (subtotal > 100m) return subtotal * 0.10m;\\n+    return 0m;\\n+}"
+    }
+  }
+}

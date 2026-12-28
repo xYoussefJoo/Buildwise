@@ -10,7 +10,7 @@ internal static class PublishingTests
         const string id = "pagination-dotnet-mid";
         var inventory = new SyntheticPublications(path);
         var items = inventory.List();
-        if (items.Count != 5 || items.Any(x => x.Status != "published" || x.Version != 1))
+        if (items.Count != 9 || items.Any(x => x.Status != "published" || x.Version != 1))
             throw new Exception("Unexpected synthetic inventory");
 
         var attempts = new InMemoryAttemptRepository();
