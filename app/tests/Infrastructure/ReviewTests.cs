@@ -25,10 +25,10 @@ internal static class ReviewTests
         var submit = new SubmitAttemptHandler(attempts, new SyntheticExpectedFindings());
         var grade = new ReviewScore(2, "Strong test case", "Reviewed rationale");
         Reject<ReviewConflictException>(() => reviews.Grade("admin", draft.Id, grade));
-        new UpdateDraftHandler(attempts, provider).Handle(draft.Id, "author", [new("a.ts", 1, 1, "bug", "Example")]);
-        var initial = submit.Handle(draft.Id, "author", "final");
+        new UpdateDraftHandler(attempts, provider).Handle(draft.Id, "author", [new("a.ts", 1, 1, "bug", "Example")], 0);
+        var initial = submit.Handle(draft.Id, "author", "final", 1);
         var own = create.Handle(new("sample", 1, "DailyDiff"), "reviewer");
-        submit.Handle(own.Id, "reviewer", "own");
+        submit.Handle(own.Id, "reviewer", "own", 0);
         Reject<UnauthorizedAccessException>(() => reviews.List("author"));
         Reject<UnauthorizedAccessException>(() => reviews.Grade("author", draft.Id, grade));
         Reject<UnauthorizedAccessException>(() => reviews.Grade("unassigned", draft.Id, grade));
@@ -46,7 +46,7 @@ internal static class ReviewTests
         var result = new GetAttemptResultHandler(attempts).Handle(draft.Id, "author");
         if (result is not { Status: "scored", Caught: 1, Missed: 1, HumanReviewPending: false,
             ExplanationScores: [1], Feedback: "Strong test case" } ||
-            submit.Handle(draft.Id, "author", "final").SubmittedAt != initial.SubmittedAt)
+            submit.Handle(draft.Id, "author", "final", 1).SubmittedAt != initial.SubmittedAt)
             throw new Exception("Review changed submission or deterministic scores");
 
         var placements = new PlacementWorkspace(path, TimeProvider.System);

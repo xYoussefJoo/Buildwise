@@ -2,6 +2,18 @@ using Buildwise.Domain;
 namespace Buildwise.Application;
 public sealed record LearnerContentDto(string StableId,int Version,string Type,string Track,string Level,string ModuleSlug,string Title,string Brief,IReadOnlyList<LearnerFileDto> Files,int[] EstimatedMinutes,string Status);
 public sealed record LearnerFileDto(string Path,string Language,string Diff);
+public sealed record PublishedModule(string ModuleSlug, int Version, string Json, IReadOnlySet<string> LessonIds);
+public interface IPublishedModuleProvider
+{
+    PublishedModule? Get(string moduleSlug, int version);
+    PublishedModule? Current(string moduleSlug);
+}
+public sealed record ModuleProgressDto(string ModuleSlug, int Version, IReadOnlyList<string> CompletedLessonIds);
+public interface IModuleProgressStore
+{
+    ModuleProgressDto Get(string memberId, PublishedModule module);
+    ModuleProgressDto Set(string memberId, PublishedModule module, string lessonId, bool completed);
+}
 public sealed record CreateAttemptRequest(string ContentStableId,int ContentVersion,string Kind);
 public sealed record AttemptDto(Guid Id,string ContentStableId,int ContentVersion,string Kind,string Status,DateTimeOffset StartedAt,DateTimeOffset? SubmittedAt,int AttemptOrdinal,IReadOnlyList<FindingDto> Findings,int Revision = 0);
 public sealed record FindingDto(string FindingId,string File,int FromLine,int ToLine,string Category,string Explanation);

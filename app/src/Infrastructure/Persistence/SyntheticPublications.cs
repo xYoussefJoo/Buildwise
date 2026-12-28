@@ -28,7 +28,8 @@ public sealed class PublicationConflictException : Exception;
 public sealed class SyntheticPublications(string path) : ILearnerContentProvider
 {
     private readonly SyntheticLearnerContent source = new();
-    private static readonly string[] Inventory = [.. SyntheticLearnerContent.PracticeIds, "sample"];
+    private static readonly string[] Inventory = [.. SyntheticLearnerContent.PracticeIds,
+        .. SyntheticLearnerContent.Challenges().Select(challenge => challenge.StableId), "sample"];
 
     public LearnerContent? Resolve(string stableId, int version, ContentKind kind)
     {

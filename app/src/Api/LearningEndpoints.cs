@@ -2,13 +2,14 @@ using Buildwise.Api.Auth;
 using Buildwise.Application;
 using Buildwise.Domain;
 using Buildwise.Infrastructure;
+using Buildwise.Application.Identity;
 
 internal static class LearningEndpoints
 {
     private const string Title = "How Senior Engineers Review Code";
     private const string Slug = SyntheticLearnerContent.ModuleSlug;
 
-    public static void MapLearningEndpoints(this IEndpointRouteBuilder app)
+    public static void MapLearningEndpoints(this IEndpointRouteBuilder app, string databasePath)
     {
         app.MapGet("/api/v1/catalog", () => new
         {
@@ -20,7 +21,11 @@ internal static class LearningEndpoints
             } },
             nextCursor = (string?)null, hasMore = false
         });
-        app.MapGet("/api/v1/modules/{slug}", (string slug) => slug == Slug
+        app.MapGet("/api/v1/modules/{slug}", (string slug, IPublishedModuleProvider modules) => slug == "clean-code"
+            ? modules.Current(slug) is { } published
+                ? Results.Content(published.Json, "application/json")
+                : AccessProblem.Create(404, "not_found", "Module unavailable.")
+            : slug == Slug
             ? Results.Ok(new
             {
                 slug, title = Title, synthetic = true, status = "published", estimatedMinutes = new[] { 15, 20 },
@@ -44,8 +49,29 @@ internal static class LearningEndpoints
                 practice = "/api/v1/exercises?type=dailyDiff"
             })
             : AccessProblem.Create(404, "not_found", "Module unavailable."));
+        app.MapGet("/api/v1/modules/{slug}/progress", (string slug, HttpRequest request,
+            IPublishedModuleProvider modules, IModuleProgressStore progress, ICurrentMember member) =>
+        {
+            if (!int.TryParse(request.Query["version"], out var version) || version < 1)
+                return AccessProblem.Create(400, "invalid_request", "A positive module version is required.");
+            var published = modules.Get(slug, version);
+            if (published is null) return AccessProblem.Create(404, "not_found", "Module version unavailable.");
+            request.HttpContext.Response.Headers.CacheControl = "no-store";
+            return Results.Ok(progress.Get(member.MemberId, published));
+        });
+        app.MapPut("/api/v1/modules/{slug}/lessons/{lessonId}/completion", (string slug, string lessonId,
+            ModuleLessonCompletionRequest request, IPublishedModuleProvider modules, IModuleProgressStore progress,
+            ICurrentMember member) =>
+        {
+            var published = modules.Get(slug, request.Version);
+            if (published is null) return AccessProblem.Create(404, "not_found", "Module version unavailable.");
+            try { return Results.Ok(progress.Set(member.MemberId, published, lessonId, request.Completed)); }
+            catch (ArgumentException) { return AccessProblem.Create(404, "not_found", "Lesson unavailable."); }
+        });
         app.MapGet("/api/v1/exercises", Exercises);
     }
+
+    private sealed record ModuleLessonCompletionRequest(int Version, bool Completed);
 
     private sealed record Step(string Title, string Prompt, string Explanation, string DiagramText);
 

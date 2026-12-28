@@ -37,3 +37,18 @@ Workers own disjoint files. Write failing tests first, then implement and verify
 ## BW-008 to BW-013 | User approved design, application, reviewer/admin development and commit
 
 Antigravity owns Next.js frontend (008–010 and UI for 011–013). Codex owns server access, review and publishing contracts, progression and verification. Start with denied and allowed synthetic account tests. Isolate roles through server-only configuration, persist reviews and publication events, retain historical content and scores. Run isolated SQLite and contract gates, inspect staged files, commit. No rollout, push, real materials or email delivery.
+
+## BW-014–018 execution | 2026-12-28
+
+Starting HEAD 2696d2a on main, tracking origin/main. Pre-existing unstaged edits: app/src/Api/Program.cs requires revision on attempt draft/submit; app/tests/Api.Integration/Program.cs has a partial foreign-draft request update. Preserve these and fix only with matching tests.
+
+Owners / writes:
+- Lead: plan-backend.md, report-backend.md, docs/mvp/api-contracts.md, cross-layer wiring and verification commands.
+- A (.NET): app/src/Api/Program.cs and app/tests/Api.Integration/Program.cs (preserve existing edits), app/src/Application/**, app/src/Infrastructure/** and assigned app/tests/Application/**, app/tests/Infrastructure/** for BW-014/016. Work first on revision validation and authenticated content version retrieval.
+- B (Next.js): read-only contract gap first, then app/src/Web/** only for BW-017. Agree on versioned module payload with A and C before editing.
+- C (curriculum): new docs/mvp/clean-code/** content only for BW-018. Ten ordered lessons, TS/C# parity, learner-safe examples; no scoring keys.
+- QA, after C handoff: browser specs/config/package files and app/src/Web/**/__tests__ only for BW-015. Owns browser journey, keyboard, viewport, retry and two-tab cases.
+
+Dependencies: BW-014 regression tests gate integration. C and B inspection proceed independently. C defines curriculum payload with lead/A/B. A then implements versioned published content. B integrates lesson UI after contract. QA runs after route and payload exist. A final independent reviewer audits integrated authorization/privacy.
+
+Acceptance: BW-014 missing/null revision 400, valid zero/current accepted, stale 409, anonymous 401, valid foreign member 403, immutable replay. BW-015 complete synthetic journey with persistence, reviewer feedback, retry progress, keyboard and 1440x900/390x844. BW-016 immutable version pins, unknown/unpublished rejection, historical retrieval, all four pagination IDs. BW-017 accessible lesson states and real API use. BW-018 ten ordered, bilingual-by-language lesson variants and final challenge with Junior/Mid distinction. No private content, real invites, external publication, deployment, commit or push.

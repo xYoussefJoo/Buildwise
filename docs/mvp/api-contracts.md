@@ -238,6 +238,14 @@ These working IDs describe the synthetic backend. Use this section for the runni
 
 The API integration suite runs this flow against temporary SQLite databases. Browser rendering, keyboard/mobile acceptance, final human grading and real invite rollout remain separate work.
 
+## BW-014–018 Clean Code and revision contract
+
+`PUT /api/v1/attempts/{id}/draft` and `POST /api/v1/attempts/{id}/submit` require an integer `revision`, including initial revision 0. Missing or null revision returns `400 invalid_request`. Resolve session and resource ownership first. A valid revision for a foreign attempt returns `403 forbidden`. A stale revision on an owned draft returns `409 attempt_conflict`. A successful save increments and returns the revision. Submit accepts only the latest revision, freezes the attempt, and repeated submission returns the immutable original response. Placement draft and submit routes use their separate placement contract.
+
+The published synthetic Clean Code v1 module is served at `GET /api/v1/modules/clean-code`. Its allowlisted response has `schemaVersion`, `moduleSlug`, `version`, `title`, `estimatedMinutes`, `scenario`, ordered `lessons` with learning blocks and TypeScript/C# examples, plus a final challenge with four stable IDs for TS/.NET Junior/Mid. Expected findings and scoring stay server-side. The authored payload is `docs/mvp/clean-code/module.json`.
+
+`GET /api/v1/modules/clean-code/progress?version=1` returns owner-scoped `{moduleSlug,version,completedLessonIds}`. `PUT /api/v1/modules/clean-code/lessons/{lessonId}/completion` accepts `{version,completed}` and returns the same projection. Completion is scoped to the immutable module version and must survive SQLite restart. Unknown lesson IDs and versions fail safely. A prior module version remains available to attempts pinned to that version.
+
 ## Proposed command and response schemas
 
 All command bodies are JSON objects and all mutating routes require `Idempotency-Key`.

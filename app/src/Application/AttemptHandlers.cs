@@ -17,9 +17,9 @@ public sealed class UpdateDraftHandler(IAttemptStore repository, ILearnerContent
     {
         var attempt = repository.GetOwned(id.ToString(), ownerId).Copy();
         var priorRevision = attempt.Revision;
+        if (!revision.HasValue) throw new ArgumentException("Draft revision is required.");
         if (attempt.SubmittedAt != null || (revision.HasValue && revision != priorRevision))
             throw new AttemptConflictException();
-        if (replace && !revision.HasValue) throw new ArgumentException("Replacement requires a draft revision.");
         if (findings is null) throw new ArgumentException("Findings are required.");
         var content = provider.Resolve(attempt.ContentStableId, attempt.ContentVersion, attempt.Kind)?.Projection
             ?? throw new ContentUnavailableException();
@@ -49,8 +49,9 @@ public sealed class SubmitAttemptHandler(IAttemptStore repository, IExpectedFind
     {
         if (string.IsNullOrWhiteSpace(idempotencyKey)) throw new ArgumentException("Idempotency key is required.");
         var attempt = repository.GetOwned(id.ToString(), ownerId).Copy();
+        if (!revision.HasValue) throw new ArgumentException("Draft revision is required.");
         if (attempt.SubmittedAt != null) return CreateAttemptHandler.ToDto(attempt);
-        if (revision.HasValue && revision != attempt.Revision) throw new AttemptConflictException();
+        if (revision != attempt.Revision) throw new AttemptConflictException();
 
         var expected = keys.Read(attempt.ContentStableId, attempt.ContentVersion, attempt.Kind);
         var submitted = attempt.Findings.Select(f => new SubmittedFinding(f.File, f.FromLine, f.ToLine, f.Category)).ToArray();
