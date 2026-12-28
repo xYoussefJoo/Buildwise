@@ -4,6 +4,7 @@ import Link from "next/link";
 import React, { useCallback, useEffect, useState } from "react";
 import { AppShell, isStaffRole } from "@/components/AppShell";
 import { Banner } from "@/components/Banner";
+import { Glyph } from "@/components/BrandMark";
 import { AuthRequiredState, useMemberProfile } from "@/components/MemberGate";
 import { StatusPill } from "@/components/StatusPill";
 import { api, ApiError } from "@/lib/api";
@@ -96,13 +97,13 @@ export default function AdminConsolePage() {
             reviewer scoring or content governance routes.
           </Banner>
           <div className="card">
-            <h1 style={{ marginBottom: 8 }}>Reviewer &amp; Admin Access Required</h1>
-            <p className="muted" style={{ marginTop: 0, marginBottom: 16 }}>
-              Admin controls never render in standard member navigation. Sign in with a reviewer, admin, or founder test
-              token to inspect human review queues or content publishing.
+            <h1 style={{ marginBottom: 8 }}>Staff access required</h1>
+            <p className="muted" style={{ marginTop: 0, marginBottom: 18 }}>
+              Staff roles are server-configured and cannot be selected from the learner profile menu.
             </p>
             <Link href="/app" className="btn-primary">
-              Return to Member Dashboard
+              <span>Return to Home</span>
+              <Glyph name="right" />
             </Link>
           </div>
         </main>
@@ -119,7 +120,8 @@ export default function AdminConsolePage() {
     setScoreError(null);
     setActionBanner(null);
 
-    const parsed = Number(scoreValue);
+    const trimmedScore = scoreValue.trim();
+    const parsed = trimmedScore === "" ? Number.NaN : Number(trimmedScore);
     if (!Number.isFinite(parsed) || !Number.isInteger(parsed) || parsed < 0 || parsed > maxScore) {
       setScoreError(
         selectedReview.kind === "placement"
@@ -164,7 +166,7 @@ export default function AdminConsolePage() {
       await api.importContent(id);
       setActionBanner({
         tone: "ok",
-        text: `Staged synthetic exercise "${id}" via POST /api/v1/admin/import.`,
+        text: `Staged synthetic exercise "${id}".`,
       });
       await loadAdminData();
     } catch (err) {
@@ -203,10 +205,9 @@ export default function AdminConsolePage() {
       <main id="main-content" className="container">
         <div className="page-header">
           <div>
-            <h1>Reviewer Queue &amp; Content Governance</h1>
-            <p className="muted" style={{ margin: "6px 0 0" }}>
-              Role-scoped workspace (<code className="mono">role: {profile.role}</code>). All scoring and publish
-              transitions require an audit reason or explicit approval.
+            <h1>Staff workspace</h1>
+            <p className="muted">
+              Role-scoped review queue and publishing (<code className="mono">role: {profile.role}</code>).
             </p>
           </div>
           <button type="button" className="btn-secondary" onClick={() => void loadAdminData()} disabled={loadingData}>
@@ -217,19 +218,10 @@ export default function AdminConsolePage() {
         {dataError ? <Banner tone="danger">{dataError}</Banner> : null}
         {actionBanner ? <Banner tone={actionBanner.tone}>{actionBanner.text}</Banner> : null}
 
-        {/* Human Review Queue */}
-        <section className="grid-dash" style={{ marginBottom: 20, alignItems: "start" }} aria-label="Human review queue">
+        <section className="grid-dash" style={{ marginBottom: 22, alignItems: "start" }} aria-label="Human review queue">
           <div className="card">
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                gap: 8,
-                marginBottom: 12,
-              }}
-            >
-              <h2>Review Queue ({reviews.length})</h2>
+            <div className="academy-row" style={{ flexWrap: "wrap", marginBottom: 14 }}>
+              <h2>Review queue ({reviews.length})</h2>
               <StatusPill tone="lavender">0–2 dailyDiff · 0–10 placement</StatusPill>
             </div>
 
@@ -241,7 +233,7 @@ export default function AdminConsolePage() {
             ) : reviews.length === 0 ? (
               <div className="empty-box">No pending or historical submissions in the review queue.</div>
             ) : (
-              <div style={{ display: "grid", gap: 10 }}>
+              <div style={{ display: "grid", gap: 6 }}>
                 {reviews.map((item) => {
                   const active = selectedReview?.id === item.id;
                   return (
@@ -253,33 +245,18 @@ export default function AdminConsolePage() {
                         setScoreValue(item.kind === "placement" ? "6" : "1");
                         setScoreError(null);
                       }}
-                      className="card-subtle"
-                      style={{
-                        textAlign: "left",
-                        cursor: "pointer",
-                        borderColor: active ? "var(--bw-electric-text)" : undefined,
-                        background: active ? "var(--bw-electric-tint)" : undefined,
-                      }}
+                      className={`list-row${active ? " active" : ""}`}
                     >
-                      <div
-                        style={{
-                          display: "flex",
-                          justifyContent: "space-between",
-                          alignItems: "center",
-                          gap: 8,
-                          flexWrap: "wrap",
-                          marginBottom: 4,
-                        }}
-                      >
-                        <strong className="mono small">{item.title}</strong>
-                        <StatusPill tone={item.status === "scored" ? "ok" : "warn"} mono>
-                          {item.kind} · {item.status}
-                        </StatusPill>
-                      </div>
-                      <div className="small muted mono">
-                        id: {item.id.slice(0, 12)}… · findings: {item.findings.length}
-                        {item.designResponse ? " · includes designResponse" : ""}
-                      </div>
+                      <span className="list-row__num">
+                        <Glyph name="edit" />
+                      </span>
+                      <span className="list-row__grow">
+                        {item.title}
+                        <small className="mono">
+                          {item.kind} · {item.status} · {item.findings.length} findings
+                        </small>
+                      </span>
+                      <Glyph name="next" />
                     </button>
                   );
                 })}
@@ -288,21 +265,13 @@ export default function AdminConsolePage() {
           </div>
 
           <div className="card">
-            <h2 style={{ marginBottom: 10 }}>Inspect &amp; Score Submission</h2>
+            <h2 style={{ marginBottom: 12 }}>Inspect &amp; score submission</h2>
             {!selectedReview ? (
               <div className="empty-box">Select a submission from the queue to inspect findings and score.</div>
             ) : (
               <>
-                <div className="card-subtle" style={{ marginBottom: 14 }}>
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      gap: 8,
-                      marginBottom: 8,
-                    }}
-                  >
+                <div className="tip-box" style={{ marginBottom: 16 }}>
+                  <div className="academy-row" style={{ flexWrap: "wrap", marginBottom: 10 }}>
                     <strong className="mono">{selectedReview.title}</strong>
                     <StatusPill tone="lavender" mono>
                       {selectedReview.kind} (0–{maxScore})
@@ -317,17 +286,9 @@ export default function AdminConsolePage() {
                       No findings submitted.
                     </p>
                   ) : (
-                    <div style={{ display: "grid", gap: 6, marginBottom: 10 }}>
+                    <div style={{ display: "grid", gap: 8, marginBottom: 10 }}>
                       {selectedReview.findings.map((f, idx) => (
-                        <div
-                          key={`${f.file}-${f.fromLine}-${idx}`}
-                          style={{
-                            padding: "8px 10px",
-                            background: "#FFFFFF",
-                            border: "1px solid var(--bw-border-subtle)",
-                            borderRadius: 6,
-                          }}
-                        >
+                        <div key={`${f.file}-${f.fromLine}-${idx}`} className="card-subtle">
                           <div className="mono small" style={{ fontWeight: 700 }}>
                             {f.file} L{f.fromLine}
                             {f.toLine !== f.fromLine ? `–${f.toLine}` : ""} · {f.category}
@@ -345,17 +306,7 @@ export default function AdminConsolePage() {
                       <h3 className="small" style={{ marginBottom: 4 }}>
                         Design Response
                       </h3>
-                      <p
-                        className="small"
-                        style={{
-                          margin: 0,
-                          padding: "8px 10px",
-                          background: "#FFFFFF",
-                          border: "1px solid var(--bw-border-subtle)",
-                          borderRadius: 6,
-                          whiteSpace: "pre-wrap",
-                        }}
-                      >
+                      <p className="card-subtle small" style={{ margin: 0, whiteSpace: "pre-wrap" }}>
                         {selectedReview.designResponse}
                       </p>
                     </div>
@@ -410,7 +361,7 @@ export default function AdminConsolePage() {
                     ) : null}
                   </div>
                   <button type="submit" className="btn-primary" disabled={submittingScore}>
-                    {submittingScore ? "Submitting score..." : "Submit Final Score"}
+                    {submittingScore ? "Submitting score…" : "Submit Final Score"}
                   </button>
                 </form>
               </>
@@ -418,21 +369,11 @@ export default function AdminConsolePage() {
           </div>
         </section>
 
-        {/* Admin Content Governance & Import */}
         {isAdminOrFounder ? (
           <section className="card" aria-labelledby="content-gov-head">
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "flex-end",
-                gap: 12,
-                flexWrap: "wrap",
-                marginBottom: 16,
-              }}
-            >
+            <div className="academy-row" style={{ flexWrap: "wrap", alignItems: "flex-end", marginBottom: 16 }}>
               <div>
-                <h2 id="content-gov-head">Synthetic Exercise Import &amp; Publication Lifecycle</h2>
+                <h2 id="content-gov-head">Course &amp; exercise publishing</h2>
                 <p className="small muted" style={{ margin: "4px 0 0" }}>
                   Stage synthetic content via <code className="mono">POST /api/v1/admin/import</code>, then approve,
                   publish, or unpublish.
@@ -457,7 +398,7 @@ export default function AdminConsolePage() {
                   ))}
                 </datalist>
                 <button type="submit" className="btn-primary" disabled={importing}>
-                  {importing ? "Staging..." : "Stage Synthetic Import"}
+                  {importing ? "Staging…" : "Stage Synthetic Import"}
                 </button>
               </form>
             </div>

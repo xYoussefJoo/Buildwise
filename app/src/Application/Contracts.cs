@@ -2,11 +2,14 @@ using Buildwise.Domain;
 namespace Buildwise.Application;
 public sealed record LearnerContentDto(string StableId,int Version,string Type,string Track,string Level,string ModuleSlug,string Title,string Brief,IReadOnlyList<LearnerFileDto> Files,int[] EstimatedMinutes,string Status);
 public sealed record LearnerFileDto(string Path,string Language,string Diff);
-public sealed record PublishedModule(string ModuleSlug, int Version, string Json, IReadOnlySet<string> LessonIds);
+public sealed record PublishedModule(string ModuleSlug, int Version, string Title, string Status,
+    bool Synthetic, string Json, IReadOnlySet<string> LessonIds);
 public interface IPublishedModuleProvider
 {
     PublishedModule? Get(string moduleSlug, int version);
     PublishedModule? Current(string moduleSlug);
+    IReadOnlyList<PublishedModule> Published();
+    IReadOnlyList<PublishedModule> PublishedVersions();
 }
 public sealed record ModuleProgressDto(string ModuleSlug, int Version, IReadOnlyList<string> CompletedLessonIds);
 public interface IModuleProgressStore

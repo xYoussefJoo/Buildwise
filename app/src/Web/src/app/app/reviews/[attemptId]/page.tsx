@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { Banner } from "@/components/Banner";
+import { Glyph } from "@/components/BrandMark";
 import { DiffLineViewer, parseDiffLines } from "@/components/DiffLineViewer";
 import { AuthRequiredState, useMemberProfile } from "@/components/MemberGate";
 import { StatusPill } from "@/components/StatusPill";
@@ -43,6 +44,8 @@ export default function DailyDiffReviewPage() {
   const [mobilePane, setMobilePane] = useState<MobilePane>("diff");
 
   const [findings, setFindings] = useState<FindingInput[]>([]);
+  const findingsRef = useRef<FindingInput[]>([]);
+  findingsRef.current = findings;
   const [revision, setRevision] = useState(0);
   const [dirty, setDirty] = useState(false);
 
@@ -59,30 +62,37 @@ export default function DailyDiffReviewPage() {
     text: string;
   } | null>(null);
   const [conflictDetected, setConflictDetected] = useState(false);
+  const [conflictBackup, setConflictBackup] = useState<FindingInput[] | null>(null);
   const [saving, setSaving] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const submitKeyRef = useRef<string | null>(null);
+  const confirmDialogRef = useRef<HTMLDialogElement>(null);
 
-  const loadWorkspace = useCallback(async () => {
+  const loadWorkspace = useCallback(async (preserveLocalOnConflict = false) => {
     setLoading(true);
     setLoadError(null);
     setContentUnavailable(false);
     setConflictDetected(false);
-
     try {
+      const previousLocal = preserveLocalOnConflict ? findingsRef.current : [];
       const att = await api.getAttempt(attemptId);
       setAttempt(att);
       setRevision(att.revision);
-      setFindings(
-        att.findings.map((f) => ({
-          file: f.file,
-          fromLine: f.fromLine,
-          toLine: f.toLine,
-          category: f.category,
-          explanation: f.explanation,
-        })),
-      );
+      const serverFindings = att.findings.map((f) => ({
+        file: f.file,
+        fromLine: f.fromLine,
+        toLine: f.toLine,
+        category: f.category,
+        explanation: f.explanation,
+      }));
+      setFindings(serverFindings);
       setDirty(false);
+      if (preserveLocalOnConflict) {
+        const keyOf = (f: FindingInput) => `${f.file}|${f.fromLine}|${f.toLine}|${f.category}|${f.explanation}`;
+        const serverKeys = new Set(serverFindings.map(keyOf));
+        const unmerged = previousLocal.filter((item) => !serverKeys.has(keyOf(item)));
+        setConflictBackup(unmerged.length > 0 ? unmerged : null);
+      }
 
       try {
         const proj = await api.getAttemptContent(attemptId);
@@ -175,10 +185,10 @@ export default function DailyDiffReviewPage() {
     if (editingIndex !== null) {
       setFindings((prev) => prev.map((item, idx) => (idx === editingIndex ? nextFinding : item)));
       setEditingIndex(null);
-      setStatusBanner({ tone: "lavender", text: "Finding updated locally. Save draft to sync revision." });
+      setStatusBanner({ tone: "lavender", text: "Finding updated locally. Save your draft to keep this change." });
     } else {
       setFindings((prev) => [...prev, nextFinding]);
-      setStatusBanner({ tone: "lavender", text: "Finding added locally. Save draft to sync revision." });
+      setStatusBanner({ tone: "lavender", text: "Finding added locally. Save your draft to keep this change." });
     }
 
     setDirty(true);
@@ -211,11 +221,16 @@ export default function DailyDiffReviewPage() {
       setEditingIndex(editingIndex - 1);
     }
     setDirty(true);
-    setStatusBanner({ tone: "lavender", text: "Finding removed locally. Save draft to sync revision." });
+    setStatusBanner({ tone: "lavender", text: "Finding removed locally. Save your draft to keep this change." });
   }
 
   async function saveDraftNow(): Promise<{ ok: boolean; revision: number }> {
     if (!attempt || isSubmitted || contentUnavailable) {
+      return { ok: false, revision };
+    }
+    if (explanation.trim().length > 0) {
+      setBuilderError("Add or cancel your pending finding explanation before saving or submitting.");
+      setMobilePane("findings");
       return { ok: false, revision };
     }
     setSaving(true);
@@ -235,9 +250,10 @@ export default function DailyDiffReviewPage() {
       );
       setDirty(false);
       setConflictDetected(false);
+      setConflictBackup(null);
       setStatusBanner({
         tone: "ok",
-        text: `Draft saved cleanly (revision ${updated.revision}).`,
+        text: "Draft saved.",
       });
       return { ok: true, revision: updated.revision };
     } catch (err) {
@@ -245,7 +261,7 @@ export default function DailyDiffReviewPage() {
         setConflictDetected(true);
         setStatusBanner({
           tone: "warn",
-          title: "Revision conflict (409)",
+          title: "This draft changed in another tab",
           text: "This attempt was updated or submitted in another session. Reload the latest server state before continuing.",
         });
       } else {
@@ -260,7 +276,18 @@ export default function DailyDiffReviewPage() {
     }
   }
 
-  async function handleSubmit() {
+  function requestSubmit() {
+    if (!attempt || isReadOnly || saving || submitting) return;
+    if (explanation.trim().length > 0) {
+      setBuilderError("Add or cancel your pending finding explanation before saving or submitting.");
+      setMobilePane("findings");
+      return;
+    }
+    confirmDialogRef.current?.showModal();
+  }
+
+  async function confirmAndSubmit() {
+    confirmDialogRef.current?.close();
     if (!attempt || isReadOnly) return;
 
     let currentRevision = revision;
@@ -288,8 +315,8 @@ export default function DailyDiffReviewPage() {
         setConflictDetected(true);
         setStatusBanner({
           tone: "warn",
-          title: "Submission conflict (409)",
-          text: "Attempt revision changed or was already submitted. Reload to inspect current status.",
+          title: "This review has changed",
+          text: "This review was updated or submitted elsewhere. Check the latest version.",
         });
       } else {
         setStatusBanner({
@@ -305,52 +332,60 @@ export default function DailyDiffReviewPage() {
   return (
     <>
       <AppShell mode="member" profile={profile} />
-      <div className="workspace-bar">
-        <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-          <h1 style={{ fontSize: "1.18rem" }}>
-            {content ? content.title : attempt ? `Daily Diff: ${attempt.contentStableId}` : "Daily Diff Workspace"}
-          </h1>
-          {attempt ? (
-            <>
-              <StatusPill tone={isSubmitted ? "lavender" : "ok"} mono>
-                {attempt.status}
-              </StatusPill>
-              <StatusPill tone="neutral" mono>
-                rev {revision} · #{attempt.attemptOrdinal}
-              </StatusPill>
-              {dirty && !isSubmitted ? <StatusPill tone="warn">Unsaved edits</StatusPill> : null}
-            </>
-          ) : null}
-        </div>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          {isSubmitted ? (
-            <Link href={`/app/attempts/${attemptId}/result`} className="btn-primary">
-              Open Result &amp; Reflection
-            </Link>
-          ) : (
-            <>
-              <button
-                type="button"
-                className="btn-secondary"
-                onClick={() => void saveDraftNow()}
-                disabled={loading || isReadOnly || saving || submitting}
-              >
-                {saving ? "Saving..." : "Save Draft"}
-              </button>
-              <button
-                type="button"
-                className="btn-primary"
-                onClick={() => void handleSubmit()}
-                disabled={loading || isReadOnly || saving || submitting}
-              >
-                {submitting ? "Submitting..." : "Submit Review"}
-              </button>
-            </>
-          )}
-        </div>
-      </div>
-
       <main id="main-content" className="container-wide">
+        <div style={{ marginBottom: 12 }}>
+          <Link href="/app/exercises" className="text-link">
+            <Glyph name="back" />
+            <span>Practice</span>
+          </Link>
+        </div>
+
+        <div className="workspace-bar">
+          <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+            <h1 style={{ fontSize: "clamp(24px, 2.5vw, 30px)" }}>
+              {content ? content.title : attempt ? `Daily Diff: ${attempt.contentStableId}` : "Daily Diff Workspace"}
+            </h1>
+            {attempt ? (
+              <>
+                <StatusPill tone={isSubmitted ? "lavender" : "ok"} mono>
+                  {attempt.status}
+                </StatusPill>
+                <StatusPill tone="neutral" mono>
+                  Review {attempt.attemptOrdinal}
+                </StatusPill>
+                {dirty && !isSubmitted ? <StatusPill tone="warn">Unsaved edits</StatusPill> : null}
+              </>
+            ) : null}
+          </div>
+          <div className="workspace-bar__actions" style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+            {isSubmitted ? (
+              <Link href={`/app/attempts/${attemptId}/result`} className="btn-primary">
+                <span>View feedback</span>
+                <Glyph name="right" />
+              </Link>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={() => void saveDraftNow()}
+                  disabled={loading || isReadOnly || saving || submitting}
+                >
+                  {saving ? "Saving…" : "Save Draft"}
+                </button>
+                <button
+                  type="button"
+                  className="btn-primary"
+                  onClick={requestSubmit}
+                  disabled={loading || isReadOnly || saving || submitting}
+                >
+                  {submitting ? "Submitting…" : "Submit Review"}
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+
         {loadError ? (
           <Banner
             tone="danger"
@@ -366,9 +401,9 @@ export default function DailyDiffReviewPage() {
         ) : null}
 
         {contentUnavailable ? (
-          <Banner tone="warn" title="Pinned content unavailable (409)">
-            The pinned content version for this attempt cannot be resolved right now. Your saved findings remain
-            preserved below without substitution.
+          <Banner tone="warn" title="This exercise is unavailable">
+            We could not load this version of the exercise. Your saved findings remain preserved below without
+            substitution.
           </Banner>
         ) : null}
 
@@ -382,7 +417,7 @@ export default function DailyDiffReviewPage() {
               </Link>
             }
           >
-            This attempt has been submitted and cannot be edited. Deterministic catch counts are ready on the results
+            This attempt has been submitted and cannot be edited. Deterministic catch counts are ready on the feedback
             page.
           </Banner>
         ) : null}
@@ -393,13 +428,58 @@ export default function DailyDiffReviewPage() {
             title={statusBanner.title}
             action={
               conflictDetected ? (
-                <button type="button" className="btn-primary" onClick={() => void loadWorkspace()}>
+                <button type="button" className="btn-primary" onClick={() => void loadWorkspace(true)}>
                   Reload Latest Draft
                 </button>
               ) : undefined
             }
           >
             {statusBanner.text}
+          </Banner>
+        ) : null}
+
+        {conflictBackup && conflictBackup.length > 0 ? (
+          <Banner
+            tone="lavender"
+            title="Local findings backup before reload"
+            action={
+              <button type="button" className="btn-secondary" onClick={() => setConflictBackup(null)}>
+                Dismiss backup
+              </button>
+            }
+          >
+            <p className="small" style={{ margin: "0 0 8px" }}>
+              Your previous local findings were preserved here so nothing was lost on reload. Restore any item to add it
+              to the latest draft.
+            </p>
+            <div style={{ display: "grid", gap: 8 }}>
+              {conflictBackup.map((item, idx) => (
+                <div key={`backup-${item.file}-${item.fromLine}-${idx}`} className="card-subtle">
+                  <div className="academy-row" style={{ flexWrap: "wrap", gap: 8, marginBottom: 4 }}>
+                    <span className="mono small" style={{ fontWeight: 700 }}>
+                      {item.file} L{item.fromLine}
+                      {item.toLine !== item.fromLine ? `–${item.toLine}` : ""} · {item.category}
+                    </span>
+                    {!isReadOnly ? (
+                      <button
+                        type="button"
+                        className="btn-secondary"
+                        onClick={() => {
+                          setFindings((prev) => [...prev, item]);
+                          setDirty(true);
+                          setConflictBackup((prev) => prev?.filter((_, i) => i !== idx) ?? null);
+                        }}
+                      >
+                        Restore finding
+                      </button>
+                    ) : null}
+                  </div>
+                  <p className="small" style={{ margin: 0, whiteSpace: "pre-wrap" }}>
+                    {item.explanation}
+                  </p>
+                </div>
+              ))}
+            </div>
           </Banner>
         ) : null}
 
@@ -416,25 +496,25 @@ export default function DailyDiffReviewPage() {
                 type="button"
                 role="tab"
                 aria-selected={mobilePane === "files"}
-                className="mobile-pane-tab"
+                className={`chip${mobilePane === "files" ? " on" : ""}`}
                 onClick={() => setMobilePane("files")}
               >
-                Files ({files.length})
+                Task &amp; Files ({files.length})
               </button>
               <button
                 type="button"
                 role="tab"
                 aria-selected={mobilePane === "diff"}
-                className="mobile-pane-tab"
+                className={`chip${mobilePane === "diff" ? " on" : ""}`}
                 onClick={() => setMobilePane("diff")}
               >
-                Diff Viewer
+                Code
               </button>
               <button
                 type="button"
                 role="tab"
                 aria-selected={mobilePane === "findings"}
-                className="mobile-pane-tab"
+                className={`chip${mobilePane === "findings" ? " on" : ""}`}
                 onClick={() => setMobilePane("findings")}
               >
                 Findings ({findings.length})
@@ -442,15 +522,21 @@ export default function DailyDiffReviewPage() {
             </div>
 
             <div className="diff-layout">
-              {/* Pane 1: File Navigator */}
+              {/* Pane 1: Task & File Navigator */}
               <aside
                 className={`pane${mobilePane !== "files" ? " pane-hidden-mobile" : ""}`}
-                aria-label="Changed files"
+                aria-label="Task and changed files"
               >
                 <div className="pane-head">
-                  <span>Changed Files</span>
-                  <span className="mono">{files.length}</span>
+                  <span>Task</span>
+                  <span className="mono">{files.length} {files.length === 1 ? "file" : "files"}</span>
                 </div>
+                {content ? (
+                  <p className="small muted" style={{ padding: "14px 16px 6px", margin: 0 }}>
+                    {content.brief}
+                  </p>
+                ) : null}
+                <div style={{ padding: "8px 16px 4px", fontSize: 13, fontWeight: 700 }}>Files</div>
                 {files.length === 0 ? (
                   <div className="empty-box" style={{ margin: 12 }}>
                     No files available.
@@ -484,23 +570,14 @@ export default function DailyDiffReviewPage() {
               >
                 <div className="pane-head">
                   <span id="diff-pane-title" className="mono">
-                    {activeFile ? `${activeFile.path} (${activeFileLines} lines)` : "Diff"}
+                    {activeFile ? `${activeFile.path} (${activeFileLines} lines)` : "Code"}
                   </span>
-                  <span className="small" style={{ color: "#D1D5DB" }}>
-                    Arrow keys + Enter / Shift+Enter to select lines
-                  </span>
+                  <span className="small muted">Select a line (Shift+Click / Shift+Enter for range)</span>
                 </div>
                 {content ? (
-                  <div
-                    style={{
-                      padding: "12px 14px",
-                      background: "var(--bw-surface-canvas)",
-                      borderBottom: "1px solid var(--bw-border-subtle)",
-                      fontSize: 13.5,
-                    }}
-                  >
-                    <strong>Brief:</strong> {content.brief}
-                  </div>
+                  <p className="small muted" style={{ padding: "12px 18px 0", margin: 0 }}>
+                    {content.brief}
+                  </p>
                 ) : null}
 
                 {activeFile ? (
@@ -529,12 +606,12 @@ export default function DailyDiffReviewPage() {
               >
                 <div className="pane-head">
                   <span id="builder-pane-title">
-                    {editingIndex !== null ? `Edit Finding #${editingIndex + 1}` : "Finding Builder"}
+                    {editingIndex !== null ? `Edit finding #${editingIndex + 1}` : "Your finding"}
                   </span>
-                  <span className="mono">{findings.length} saved</span>
+                  <span className="mono small muted">{findings.length} saved</span>
                 </div>
 
-                <div style={{ padding: 16 }}>
+                <div style={{ padding: 18 }}>
                   <form onSubmit={handleAddOrUpdateFinding} noValidate>
                     <div className="field">
                       <label htmlFor="f-file">File</label>
@@ -599,7 +676,7 @@ export default function DailyDiffReviewPage() {
                         maxLength={4000}
                         disabled={isReadOnly}
                         value={explanation}
-                        placeholder="Describe the blocking defect, impact, fix, and regression test..."
+                        placeholder="What breaks? How would you fix and test it?"
                         onChange={(e) => setExplanation(e.target.value)}
                         aria-invalid={!!builderError}
                         aria-describedby={builderError ? "f-builder-err" : undefined}
@@ -633,28 +710,19 @@ export default function DailyDiffReviewPage() {
 
                   <hr style={{ border: 0, borderTop: "1px solid var(--bw-border-subtle)", margin: "14px 0" }} />
 
-                  <h2 style={{ fontSize: "0.95rem", marginBottom: 10 }}>
+                  <h2 style={{ fontSize: 16, marginBottom: 10 }}>
                     Draft Findings ({findings.length})
                   </h2>
 
                   {findings.length === 0 ? (
                     <div className="empty-box" style={{ padding: 18 }}>
-                      No findings recorded yet. Select a diff line to populate line bounds and add a finding.
+                      No findings recorded yet. Select a line in the code to add a finding.
                     </div>
                   ) : (
                     <div style={{ display: "grid", gap: 10 }}>
                       {findings.map((item, idx) => (
                         <article key={`${item.file}-${item.fromLine}-${item.toLine}-${idx}`} className="card-subtle">
-                          <div
-                            style={{
-                              display: "flex",
-                              justifyContent: "space-between",
-                              alignItems: "center",
-                              gap: 8,
-                              flexWrap: "wrap",
-                              marginBottom: 6,
-                            }}
-                          >
+                          <div className="academy-row" style={{ flexWrap: "wrap", marginBottom: 6 }}>
                             <span className="mono small" style={{ fontWeight: 700 }}>
                               #{idx + 1} · {item.file} L{item.fromLine}
                               {item.toLine !== item.fromLine ? `–${item.toLine}` : ""}
@@ -694,6 +762,58 @@ export default function DailyDiffReviewPage() {
           </>
         )}
       </main>
+
+      {!loading && attempt && !isSubmitted ? (
+        <div className="mobile-sticky-bar">
+          <button
+            type="button"
+            className="btn-secondary"
+            style={{ flex: 1 }}
+            onClick={() => void saveDraftNow()}
+            disabled={isReadOnly || saving || submitting}
+          >
+            {saving ? "Saving…" : "Save Draft"}
+          </button>
+          <button
+            type="button"
+            className="btn-primary"
+            style={{ flex: 1 }}
+            onClick={requestSubmit}
+            disabled={isReadOnly || saving || submitting}
+          >
+            {submitting ? "Submitting…" : "Submit Review"}
+          </button>
+        </div>
+      ) : null}
+
+      <dialog ref={confirmDialogRef} className="academy-dialog" aria-labelledby="confirm-submit-title">
+        <div className="academy-row" style={{ marginBottom: 12 }}>
+          <h2 id="confirm-submit-title" style={{ fontSize: 20 }}>
+            Submit this review?
+          </h2>
+          <button
+            type="button"
+            aria-label="Close"
+            className="theme-toggle"
+            onClick={() => confirmDialogRef.current?.close()}
+          >
+            <Glyph name="close" />
+          </button>
+        </div>
+        <p className="muted" style={{ margin: "0 0 18px" }}>
+          {findings.length === 0
+            ? "You currently have 0 findings in this draft. Once submitted, this attempt is locked and scored."
+            : `Your ${findings.length} ${findings.length === 1 ? "finding" : "findings"} will be submitted for feedback. Once submitted, this attempt cannot be edited.`}
+        </p>
+        <div className="academy-row" style={{ justifyContent: "flex-end", gap: 10 }}>
+          <button type="button" className="btn-secondary" onClick={() => confirmDialogRef.current?.close()}>
+            Keep editing
+          </button>
+          <button type="button" className="btn-primary" onClick={() => void confirmAndSubmit()}>
+            Confirm submit
+          </button>
+        </div>
+      </dialog>
     </>
   );
 }

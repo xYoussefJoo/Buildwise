@@ -76,7 +76,7 @@ async function proxyRequest(
         title: "Upstream API unavailable",
         status: 502,
         code: "upstream_unavailable",
-        detail: `Could not reach Buildwise API at ${origin}. Start the API server and retry.`,
+        detail: "Buildwise is temporarily unavailable. Try again in a moment.",
       },
       {
         status: 502,

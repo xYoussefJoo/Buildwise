@@ -3,6 +3,7 @@
   <ItemGroup>
     <EmbeddedResource Include="..\..\..\docs\mvp\clean-code\module.json" LogicalName="Buildwise.CleanCode.module.json" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="[10.0.16]" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="..\Application\Buildwise.Application.csproj" />
     <ProjectReference Include="..\Domain\Buildwise.Domain.csproj" />
   </ItemGroup>

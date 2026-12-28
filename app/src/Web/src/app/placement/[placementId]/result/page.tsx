@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { Banner } from "@/components/Banner";
+import { Glyph } from "@/components/BrandMark";
 import { AuthRequiredState, useMemberProfile } from "@/components/MemberGate";
 import { StatusPill } from "@/components/StatusPill";
 import { api } from "@/lib/api";
@@ -53,12 +54,17 @@ export default function PlacementResultPage() {
     <>
       <AppShell mode="member" profile={profile} />
       <main id="main-content" className="container-narrow">
+        <div style={{ marginBottom: 16 }}>
+          <Link href="/placement" className="text-link">
+            <Glyph name="back" />
+            <span>Skill check</span>
+          </Link>
+        </div>
+
         <div className="page-header">
           <div>
             <h1>Placement Result</h1>
-            <p className="muted small mono" style={{ margin: "6px 0 0" }}>
-              placementId: {placementId}
-            </p>
+            <p className="muted small mono">placementId: {placementId}</p>
           </div>
           {result ? (
             <StatusPill tone={result.designScore === null ? "lavender" : "ok"}>{result.status}</StatusPill>
@@ -75,11 +81,10 @@ export default function PlacementResultPage() {
         ) : (
           <>
             <Banner tone="lavender" title="Separate scales: deterministic catch vs. human design review">
-              Cohort P1/P2 and DD-001 are excluded. Deterministic catch count never generates an automated level
-              recommendation without human review.
+              Deterministic catch count never generates an automated level recommendation without human review.
             </Banner>
 
-            <section className="grid-3" style={{ marginBottom: 18 }}>
+            <section className="grid-3" style={{ marginBottom: 22 }}>
               <div className="stat-box">
                 <div className="stat-k">Deterministic Catch</div>
                 <div className="stat-v">
@@ -89,7 +94,7 @@ export default function PlacementResultPage() {
               </div>
               <div className="stat-box">
                 <div className="stat-k">Human Design Score</div>
-                <div className="stat-v">
+                <div className="stat-v" style={{ fontSize: 22 }}>
                   {result.designScore === null ? "Pending" : `${result.designScore} / 10`}
                 </div>
                 <div className="small muted">
@@ -106,7 +111,7 @@ export default function PlacementResultPage() {
             </section>
 
             {result.feedback ? (
-              <section className="card" style={{ marginBottom: 18 }}>
+              <section className="card" style={{ marginBottom: 22 }}>
                 <h2 style={{ marginBottom: 6 }}>Reviewer Feedback</h2>
                 <p style={{ margin: 0 }}>{result.feedback}</p>
               </section>
@@ -114,13 +119,14 @@ export default function PlacementResultPage() {
 
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
               <Link href="/app/modules/how-senior-engineers-review-code" className="btn-primary">
-                Open Visual Lesson
+                <span>Open review course</span>
+                <Glyph name="right" />
               </Link>
               <Link href="/app/exercises" className="btn-secondary">
-                Browse Daily Diff Exercises
+                Browse practice
               </Link>
               <Link href="/app" className="btn-secondary">
-                Dashboard
+                Home
               </Link>
             </div>
           </>

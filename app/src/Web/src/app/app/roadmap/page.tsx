@@ -1,93 +1,80 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
-import { Banner } from "@/components/Banner";
+import { Glyph } from "@/components/BrandMark";
 import { AuthRequiredState, useMemberProfile } from "@/components/MemberGate";
-import { StatusPill } from "@/components/StatusPill";
-import { api } from "@/lib/api";
-import type { CatalogPillarDto } from "@/lib/types";
+import {
+  CourseCard,
+  courseCategory,
+  courseDescription,
+  courseTitle,
+  loadPublishedCourses,
+  validCompletedCount,
+  type Course,
+} from "@/components/AcademyCourses";
 
-const PLANNED_PILLARS: Array<{ id: string; slug: string; title: string; summary: string }> = [
-  {
-    id: "DE",
-    slug: "data-engineering",
-    title: "Data Engineering & Transactions",
-    summary: "Atomic mutations, pagination key stability, and idempotency keys.",
-  },
-  {
-    id: "TD",
-    slug: "technology-decisions",
-    title: "Technology Decisions",
-    summary: "Storage and queue trade-offs under consistency requirements.",
-  },
-  {
-    id: "SD",
-    slug: "system-design",
-    title: "System Design",
-    summary: "Fault isolation, timeouts, and backpressure boundaries.",
-  },
-  {
-    id: "TR",
-    slug: "testing-reliability",
-    title: "Testing & Reliability",
-    summary: "Boundary regression suites and contract invariants.",
-  },
-  {
-    id: "AE",
-    slug: "agentic-engineering",
-    title: "Agentic Engineering",
-    summary: "Auditing AI-authored patches for subtle semantic regressions.",
-  },
-  {
-    id: "EP",
-    slug: "engineering-process",
-    title: "Engineering Process",
-    summary: "High-signal blocking feedback and review clarity.",
-  },
-];
-
-export default function RoadmapPage() {
-  const { profile, loading: meLoading, error: meError, reload: reloadMe } = useMemberProfile();
-  const [catalog, setCatalog] = useState<CatalogPillarDto[]>([]);
+export default function CoursesPage() {
+  const { profile, loading: profileLoading, error: profileError, reload: reloadProfile } = useMemberProfile();
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<"All" | "In progress" | "Completed">("All");
+  const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(false);
+
+  const loadCourses = useCallback(async () => {
+    setLoading(true);
+    setError(false);
+    try {
+      const results = await loadPublishedCourses();
+      setCourses(results);
+    } catch {
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    if (!profile) return;
-    setLoading(true);
-    api
-      .catalog()
-      .then((res) => {
-        setCatalog(res.items);
-        setError(null);
-      })
-      .catch((err) => {
-        setError(err instanceof Error ? err.message : "Failed to load catalog.");
-      })
-      .finally(() => setLoading(false));
-  }, [profile]);
+    if (profile) void loadCourses();
+  }, [profile, loadCourses]);
 
-  if (meLoading) {
+  const published = useMemo(
+    () => courses.filter((course) => course.module.status === "published"),
+    [courses],
+  );
+
+  const matches = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return published.filter((c) => {
+      const count = validCompletedCount(c.detail, c.progress);
+      const total = c.detail?.lessons?.length ?? 0;
+      const matchesFilter =
+        filter === "All" ||
+        (filter === "Completed" ? total > 0 && count >= total : count > 0 && count < total);
+      const searchable = `${courseTitle(c.module)} ${c.module.title} ${courseCategory(c.module)} ${courseDescription(c)}`.toLowerCase();
+      return matchesFilter && (!q || searchable.includes(q));
+    });
+  }, [published, filter, query]);
+
+  if (profileLoading) {
     return (
       <>
         <AppShell mode="member" />
         <main id="main-content" className="container">
-          <div className="card">
-            <div className="skel" style={{ width: "40%" }} />
+          <div className="card" role="status" aria-busy="true">
+            <div className="skel" style={{ width: "45%" }} />
+            <div className="skel" style={{ width: "75%" }} />
           </div>
         </main>
       </>
     );
   }
 
-  if (meError || !profile) {
-    return <AuthRequiredState error={meError} onRetry={reloadMe} />;
+  if (profileError || !profile) {
+    return <AuthRequiredState error={profileError} onRetry={reloadProfile} />;
   }
-
-  const catalogIds = new Set(catalog.map((c) => c.id));
-  const planned = PLANNED_PILLARS.filter((p) => !catalogIds.has(p.id));
 
   return (
     <>
@@ -95,116 +82,78 @@ export default function RoadmapPage() {
       <main id="main-content" className="container">
         <div className="page-header">
           <div>
-            <h1>Seven-Pillar Learning Roadmap</h1>
-            <p className="muted" style={{ margin: "6px 0 0" }}>
-              Live catalog from <code className="mono">GET /api/v1/catalog</code> alongside planned pilot pillars.
-            </p>
+            <h1>Explore courses</h1>
+            <p className="muted">Choose any course, or follow a suggested path.</p>
           </div>
-          <Link href="/app/exercises" className="btn-primary">
-            Go to Exercise Library
+          <Link href="/app/path" className="btn-secondary">
+            <span>Learning path</span>
+            <Glyph name="right" />
           </Link>
         </div>
 
-        {error ? <Banner tone="danger">{error}</Banner> : null}
-
         {loading ? (
-          <div className="card">
-            <div className="skel" style={{ width: "50%" }} />
-            <div className="skel" style={{ width: "80%" }} />
+          <div className="academy-grid" role="status" aria-busy="true" aria-label="Loading published courses">
+            <div className="card">
+              <div className="skel" style={{ width: "58%" }} />
+              <div className="skel" style={{ width: "90%" }} />
+            </div>
+            <div className="card">
+              <div className="skel" style={{ width: "62%" }} />
+              <div className="skel" style={{ width: "86%" }} />
+            </div>
           </div>
+        ) : error ? (
+          <section className="empty-box" role="alert">
+            <h2>Courses couldn’t load</h2>
+            <p>Try again. Your saved progress is still on your account.</p>
+            <button type="button" className="btn-primary" onClick={() => void loadCourses()}>
+              Try again
+            </button>
+          </section>
+        ) : published.length === 0 ? (
+          <section className="empty-box" role="status">
+            <h2>No courses are available right now</h2>
+            <p>Check back later, or open Practice to work on a short exercise.</p>
+            <Link href="/app/exercises" className="btn-secondary">
+              Open Practice
+            </Link>
+          </section>
         ) : (
-          <div style={{ display: "grid", gap: 16 }}>
-            {catalog.map((pillar) => (
-              <section key={pillar.id} className="card" aria-labelledby={`pillar-${pillar.id}`}>
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    gap: 10,
-                    flexWrap: "wrap",
-                    marginBottom: 10,
-                  }}
+          <section aria-label="Available courses">
+            <div className="course-toolbar">
+              {(["All", "In progress", "Completed"] as const).map((f) => (
+                <button
+                  key={f}
+                  type="button"
+                  className="chip"
+                  aria-pressed={f === filter}
+                  onClick={() => setFilter(f)}
                 >
-                  <div>
-                    <span className="mono small muted" style={{ fontWeight: 700 }}>
-                      PILLAR {pillar.id}
-                    </span>
-                    <h2 id={`pillar-${pillar.id}`} style={{ marginTop: 2 }}>
-                      {pillar.title}
-                    </h2>
-                  </div>
-                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                    {pillar.topics.map((t) => (
-                      <StatusPill key={t} tone="lavender">
-                        {t}
-                      </StatusPill>
-                    ))}
-                    <StatusPill tone="ok">Published</StatusPill>
-                  </div>
-                </div>
-
-                <div style={{ display: "grid", gap: 10 }}>
-                  {pillar.modules.map((mod) => (
-                    <div
-                      key={mod.slug}
-                      className="card-subtle"
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        gap: 12,
-                        flexWrap: "wrap",
-                      }}
-                    >
-                      <div>
-                        <strong style={{ display: "block" }}>{mod.title}</strong>
-                        <span className="small muted mono">
-                          {mod.slug} · {mod.status}
-                          {mod.synthetic ? " · synthetic" : ""}
-                        </span>
-                      </div>
-                      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                        <Link href={`/app/roadmap/${pillar.slug}`} className="btn-secondary">
-                          Pillar Modules
-                        </Link>
-                        <Link href={`/app/modules/${mod.slug}`} className="btn-primary">
-                          Open Visual Lesson
-                        </Link>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </section>
-            ))}
-
-            <section aria-label="Planned pillars">
-              <h2 style={{ marginBottom: 12 }}>Planned Pillars (Unavailable in Local Pilot)</h2>
-              <div className="grid-3">
-                {planned.map((p) => (
-                  <article key={p.id} className="card" style={{ opacity: 0.85 }}>
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        marginBottom: 8,
-                      }}
-                    >
-                      <span className="mono small muted" style={{ fontWeight: 700 }}>
-                        {p.id}
-                      </span>
-                      <StatusPill tone="neutral">Planned</StatusPill>
-                    </div>
-                    <h3 style={{ marginBottom: 6 }}>{p.title}</h3>
-                    <p className="small muted" style={{ margin: 0 }}>
-                      {p.summary}
-                    </p>
-                  </article>
+                  {f}
+                </button>
+              ))}
+            </div>
+            <div className="course-search">
+              <input
+                type="search"
+                aria-label="Search courses"
+                placeholder="Search by subject or course name"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            </div>
+            {matches.length === 0 ? (
+              <p className="muted" role="status">
+                No courses match. Try a different filter.
+              </p>
+            ) : (
+              <div className="academy-grid">
+                {matches.map((course) => (
+                  <CourseCard key={`${course.module.slug}:${course.module.version ?? 1}`} course={course} />
                 ))}
               </div>
-            </section>
-          </div>
+            )}
+          </section>
         )}
       </main>
     </>

@@ -20,6 +20,22 @@ public sealed class BuildwiseDb(string path) : DbContext
 }
 
 [DbContext(typeof(BuildwiseDb))]
+[Migration("20261228001300_PasswordCredentials")]
+public sealed class PasswordCredentialsMigration : Migration
+{
+    protected override void Up(MigrationBuilder migration) => migration.Sql("""
+        CREATE TABLE PasswordCredentials (
+            EmailDigest TEXT NOT NULL PRIMARY KEY,
+            MemberId TEXT NOT NULL UNIQUE,
+            PasswordHash TEXT NOT NULL,
+            CreatedAt TEXT NOT NULL
+        );
+        """);
+
+    protected override void Down(MigrationBuilder migration) => migration.DropTable("PasswordCredentials");
+}
+
+[DbContext(typeof(BuildwiseDb))]
 [Migration("20261228001200_ModuleLessonProgress")]
 public sealed class ModuleLessonProgressMigration : Migration
 {

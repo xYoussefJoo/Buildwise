@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { Banner } from "@/components/Banner";
+import { Glyph } from "@/components/BrandMark";
 import { AuthRequiredState, useMemberProfile } from "@/components/MemberGate";
 import { StatusPill } from "@/components/StatusPill";
 import { api } from "@/lib/api";
@@ -74,14 +75,19 @@ export default function MistakesPage() {
     <>
       <AppShell mode="member" profile={profile} />
       <main id="main-content" className="container">
+        <div style={{ marginBottom: 16 }}>
+          <Link href="/app/progress" className="text-link">
+            <Glyph name="back" />
+            <span>Progress</span>
+          </Link>
+        </div>
+
         <div className="page-header">
           <div>
-            <h1>Eight-Category Mistake Map</h1>
-            <p className="muted" style={{ margin: "6px 0 0" }}>
-              Self-reported reflections from submitted reviews (<code className="mono">GET /api/v1/mistakes</code>).
-            </p>
+            <h1>Mistake map</h1>
+            <p className="muted">Use past reviews and reflections to choose what to practise.</p>
           </div>
-          <StatusPill tone="lavender">Fixed 8 Categories · n = {mistakes.length}</StatusPill>
+          <StatusPill tone="lavender">8 Categories · n = {mistakes.length}</StatusPill>
         </div>
 
         {error ? <Banner tone="danger">{error}</Banner> : null}
@@ -93,39 +99,21 @@ export default function MistakesPage() {
           </div>
         ) : (
           <>
-            <section className="grid-4" style={{ marginBottom: 20 }} aria-label="Category breakdown">
+            <section className="grid-4" style={{ marginBottom: 22 }} aria-label="Category breakdown">
               {EIGHT_CATEGORIES.map((cat) => {
                 const count = countsByCategory.get(cat) ?? 0;
                 const pct = mistakes.length === 0 ? 0 : Math.round((count / denominator) * 100);
                 return (
                   <article key={cat} className="stat-box">
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        marginBottom: 8,
-                      }}
-                    >
+                    <div className="academy-row" style={{ marginBottom: 8 }}>
                       <strong className="mono">{cat}</strong>
-                      <StatusPill tone={count > 1 ? "warn" : count === 1 ? "lavender" : "ok"}>
-                        {count}
-                      </StatusPill>
+                      <StatusPill tone={count > 1 ? "warn" : count === 1 ? "lavender" : "ok"}>{count}</StatusPill>
                     </div>
-                    <div
-                      style={{
-                        height: 6,
-                        background: "var(--bw-surface-subtle)",
-                        borderRadius: 999,
-                        overflow: "hidden",
-                        marginBottom: 6,
-                      }}
-                    >
-                      <div
+                    <div className="academy-meter" aria-hidden="true">
+                      <span
                         style={{
                           width: `${pct}%`,
-                          height: "100%",
-                          background: count > 1 ? "var(--bw-warn-text)" : "var(--bw-lavender-text)",
+                          background: count > 1 ? "var(--bw-warn-text)" : "var(--bw-electric)",
                         }}
                       />
                     </div>
@@ -138,34 +126,26 @@ export default function MistakesPage() {
             </section>
 
             <section className="card" aria-labelledby="reflections-history-head">
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  gap: 10,
-                  flexWrap: "wrap",
-                  marginBottom: 14,
-                }}
-              >
+              <div className="academy-row" style={{ flexWrap: "wrap", marginBottom: 14 }}>
                 <h2 id="reflections-history-head">Saved Reflections &amp; Next Actions</h2>
                 <Link href="/app/exercises" className="btn-primary">
-                  Practice Next Exercise
+                  <span>Practise a code review</span>
+                  <Glyph name="right" />
                 </Link>
               </div>
 
               {mistakes.length === 0 ? (
                 <div className="empty-box">
-                  No reflections recorded yet. Submit a Daily Diff review and log a reflection from its result page
+                  Submit a review and log a reflection to see patterns here
                   {progress && progress.attempts.length > 0 ? (
                     <>
                       {" "}
-                      — for example{" "}
+                      — or{" "}
                       <Link
                         href={`/app/attempts/${progress.attempts[0].attemptId}/result`}
                         style={{ fontWeight: 700 }}
                       >
-                        open your latest attempt result
+                        open your latest review feedback
                       </Link>
                       .
                     </>
@@ -176,17 +156,8 @@ export default function MistakesPage() {
               ) : (
                 <div style={{ display: "grid", gap: 10 }}>
                   {mistakes.map((m, idx) => (
-                    <article key={`${m.attemptId}-${m.savedAt}-${idx}`} className="card-subtle">
-                      <div
-                        style={{
-                          display: "flex",
-                          justifyContent: "space-between",
-                          alignItems: "center",
-                          gap: 8,
-                          flexWrap: "wrap",
-                          marginBottom: 6,
-                        }}
-                      >
+                    <article key={`${m.attemptId}-${m.savedAt}-${idx}`} className="tip-box">
+                      <div className="academy-row" style={{ flexWrap: "wrap", marginBottom: 6 }}>
                         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                           <StatusPill tone="lavender" mono>
                             {m.category}
@@ -197,7 +168,7 @@ export default function MistakesPage() {
                         </div>
                         <span className="small muted mono">{new Date(m.savedAt).toLocaleString()}</span>
                       </div>
-                      <p className="small" style={{ margin: 0 }}>
+                      <p className="small" style={{ margin: 0, overflowWrap: "anywhere" }}>
                         <strong>Next action:</strong> {m.nextAction}
                       </p>
                     </article>

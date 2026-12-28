@@ -4,11 +4,13 @@ using Buildwise.Application.Auth;
 using Buildwise.Application.Placement;
 using Buildwise.Application.Reflections;
 using Buildwise.Infrastructure.Auth;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
 namespace Buildwise.Infrastructure.Persistence;
 
 internal sealed record MemberRow(string AddressDigest, string MemberId);
+internal sealed record PasswordCredentialRow(string EmailDigest, string MemberId, string PasswordHash, DateTimeOffset CreatedAt);
 internal sealed record SessionRow(string TokenDigest, string MemberId, DateTimeOffset ExpiresAt);
 internal sealed record ExposureRow(string AssignmentId, string MemberId, string FormId);
 
@@ -18,6 +20,8 @@ internal static class MemberStores
     {
         model.Entity<MemberRow>().ToTable("Members").HasKey(x => x.AddressDigest);
         model.Entity<MemberRow>().HasIndex(x => x.MemberId).IsUnique();
+        model.Entity<PasswordCredentialRow>().ToTable("PasswordCredentials").HasKey(x => x.EmailDigest);
+        model.Entity<PasswordCredentialRow>().HasIndex(x => x.MemberId).IsUnique();
         model.Entity<SessionRow>().ToTable("Sessions").HasKey(x => x.TokenDigest);
         model.Entity<ReflectionDto>().ToTable("Reflections").HasKey(x => new { x.MemberId, x.AttemptId });
         model.Entity<ExposureRow>().ToTable("Exposures").HasKey(x => x.AssignmentId);
@@ -51,13 +55,65 @@ public sealed class SqliteMemberDirectory(string path) : IMemberDirectory
     public string GetOrCreate(string email)
     {
         using var db = new BuildwiseDb(path);
-        var digest = MemberStores.Digest(email);
+        var digest = MemberStores.Digest(email.Trim().ToLowerInvariant());
         db.Database.ExecuteSqlInterpolated($"""
             INSERT INTO Members (AddressDigest, MemberId) VALUES ({digest}, {Guid.NewGuid().ToString("N")})
             ON CONFLICT(AddressDigest) DO NOTHING
             """);
         return db.Set<MemberRow>().Single(x => x.AddressDigest == digest).MemberId;
     }
+}
+
+public sealed class SqlitePasswordCredentialStore(string path) : IPasswordCredentialStore
+{
+    public PasswordCredential? Find(string normalizedEmail)
+    {
+        using var db = new BuildwiseDb(path);
+        var digest = MemberStores.Digest(normalizedEmail);
+        var row = db.Set<PasswordCredentialRow>().SingleOrDefault(x => x.EmailDigest == digest);
+        return row is null ? null : new PasswordCredential(row.MemberId, row.PasswordHash);
+    }
+
+    public string? TryCreate(string normalizedEmail, string passwordHash)
+    {
+        var digest = MemberStores.Digest(normalizedEmail);
+        var memberId = Guid.NewGuid().ToString("N");
+        using var db = new BuildwiseDb(path);
+        using var transaction = db.Database.BeginTransaction();
+
+        // Existing invite-era identities are never reattached to a password account.
+        if (db.Set<MemberRow>().Any(x => x.AddressDigest == digest)
+            || db.Set<PasswordCredentialRow>().Any(x => x.EmailDigest == digest))
+            return null;
+
+        db.Add(new MemberRow(digest, memberId));
+        db.Add(new PasswordCredentialRow(digest, memberId, passwordHash, DateTimeOffset.UtcNow));
+        try
+        {
+            db.SaveChanges();
+            transaction.Commit();
+            return memberId;
+        }
+        catch (DbUpdateException ex) when (IsIdentityCollision(ex))
+        {
+            // A concurrent registration or legacy-member insert won the unique-key race.
+            transaction.Rollback();
+            return null;
+        }
+    }
+
+    public void UpdateHash(string normalizedEmail, string passwordHash)
+    {
+        using var db = new BuildwiseDb(path);
+        var digest = MemberStores.Digest(normalizedEmail);
+        var row = db.Set<PasswordCredentialRow>().SingleOrDefault(x => x.EmailDigest == digest);
+        if (row is null) return;
+        db.Entry(row).Property(x => x.PasswordHash).CurrentValue = passwordHash;
+        db.SaveChanges();
+    }
+
+    private static bool IsIdentityCollision(DbUpdateException exception) =>
+        exception.InnerException is SqliteException { SqliteErrorCode: 19 };
 }
 
 public sealed class SqliteSessionStore(string path, TimeProvider? timeProvider = null) : ISessionStore

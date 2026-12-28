@@ -95,7 +95,7 @@ export function DiffLineViewer({
   }
 
   return (
-    <div style={{ overflowX: "auto" }}>
+    <div className="diff-surface">
       <p id="diff-kbd-hint" className="sr-only">
         Use Up and Down arrows to move across diff lines. Press Enter or Space to select a start line, or Shift plus
         Enter to extend the line range.
@@ -121,7 +121,7 @@ export function DiffLineViewer({
 
             return (
               <tr key={line.lineNumber} className={rowClass}>
-                <td style={{ width: 54, padding: "2px 4px" }}>
+                <td style={{ width: 52, padding: "2px 4px" }}>
                   <button
                     ref={(el) => {
                       buttonRefs.current[index] = el;
@@ -141,7 +141,7 @@ export function DiffLineViewer({
                   {line.signal}
                 </td>
                 <td className="code-cell">
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
                     <code>{line.text || " "}</code>
                     {count > 0 ? (
                       <span

@@ -1,13 +1,17 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiError } from "@/lib/api";
+import { safeCourseReturnTo, signInPath } from "@/lib/auth-navigation";
 import type { MemberProfileDto } from "@/lib/types";
 import { AppShell } from "./AppShell";
 import { Banner } from "./Banner";
 
 export function useMemberProfile() {
+  const router = useRouter();
+  const pathname = usePathname();
   const [profile, setProfile] = useState<MemberProfileDto | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<ApiError | Error | null>(null);
@@ -30,6 +34,20 @@ export function useMemberProfile() {
     void reload();
   }, [reload]);
 
+  useEffect(() => {
+    function recheckRestoredPage(event: PageTransitionEvent) {
+      if (event.persisted) void reload();
+    }
+    window.addEventListener("pageshow", recheckRestoredPage);
+    return () => window.removeEventListener("pageshow", recheckRestoredPage);
+  }, [reload]);
+
+  useEffect(() => {
+    if (!(error instanceof ApiError) || error.status !== 401) return;
+    const requested = safeCourseReturnTo(`${pathname}${window.location.search}`);
+    router.replace(signInPath(requested));
+  }, [error, pathname, router]);
+
   return { profile, setProfile, loading, error, reload };
 }
 
@@ -48,19 +66,18 @@ export function AuthRequiredState({
         <div className="card">
           <h1 style={{ marginBottom: 8 }}>{isUnauth ? "Sign in required" : "Unable to load session"}</h1>
           <p className="muted" style={{ marginTop: 0, marginBottom: 16 }}>
-            {isUnauth
-              ? "Your local Buildwise session is missing or expired. Paste a single-use test link token on the sign-in page to continue."
-              : error?.message || "The Buildwise API could not be reached."}
+            {isUnauth ? "Sign in to continue." : "We couldn't load your learning space. Try again in a moment."}
           </p>
           <Banner tone={isUnauth ? "lavender" : "danger"}>
             {isUnauth
-              ? "Sessions use same-origin HttpOnly cookies (/api/v1) and are never saved in browser storage."
-              : error?.message || "Upstream API unavailable."}
+              ? "Sign in to continue."
+              : "Your saved work is still on your account. Try again in a moment."}
           </Banner>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
             <Link href="/sign-in" className="btn-primary">
-              Go to Sign In
+              Sign in
             </Link>
+            <Link href="/sign-up" className="btn-secondary">Create account</Link>
             {onRetry ? (
               <button type="button" className="btn-secondary" onClick={onRetry}>
                 Retry

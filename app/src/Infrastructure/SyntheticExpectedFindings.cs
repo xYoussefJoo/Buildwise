@@ -4,10 +4,12 @@ using Buildwise.Domain;
 
 namespace Buildwise.Infrastructure;
 
-public sealed class SyntheticExpectedFindings : IExpectedFindings
+public sealed class SyntheticExpectedFindings(IPublishedModuleProvider? modules = null) : IExpectedFindings
 {
+    private readonly IPublishedModuleProvider publishedModules = modules ?? new EmbeddedPublishedModuleProvider();
+
     public IReadOnlyList<ExpectedFinding> Read(string id, int version, ContentKind kind) =>
-        SyntheticLearnerContent.Challenges().FirstOrDefault(challenge => challenge.StableId == id && challenge.Version == version) is { StableId: not null } challenge && kind == ContentKind.DailyDiff
+        SyntheticLearnerContent.Challenges(publishedModules).FirstOrDefault(challenge => challenge.StableId == id && challenge.Version == version) is { StableId: not null } challenge && kind == ContentKind.DailyDiff
             ? DiscountReview(challenge.Path)
             : (id, version, kind) switch
         {

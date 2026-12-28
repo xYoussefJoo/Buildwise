@@ -1,40 +1,29 @@
 "use client";
 
 import Link from "next/link";
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { Banner } from "@/components/Banner";
+import { Glyph } from "@/components/BrandMark";
 import { AuthRequiredState, useMemberProfile } from "@/components/MemberGate";
-import { StatusPill } from "@/components/StatusPill";
 import { api } from "@/lib/api";
 import type { Level, Track } from "@/lib/types";
 
-export default function OnboardingPage() {
+type ConsentPurpose = "contentReuse" | "claudeScoring";
+
+export default function LearningPreferencesPage() {
   const { profile, setProfile, loading, error, reload } = useMemberProfile();
-
-  const [track, setTrack] = useState<Track>("ts");
-  const [level, setLevel] = useState<Level>("junior");
+  const [track, setTrack] = useState<Track | "">("");
+  const [level, setLevel] = useState<Level | "">("");
   const [goal, setGoal] = useState("");
-  const [contentReuse, setContentReuse] = useState(false);
-  const [claudeScoring, setClaudeScoring] = useState(false);
-
-  const [goalError, setGoalError] = useState<string | null>(null);
-  const [saveMessage, setSaveMessage] = useState<{ tone: "ok" | "danger"; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState<{ tone: "ok" | "danger"; text: string } | null>(null);
 
   useEffect(() => {
     if (!profile) return;
-    if (profile.track === "ts" || profile.track === "dotnet") {
-      setTrack(profile.track);
-    }
-    if (profile.level === "junior" || profile.level === "mid") {
-      setLevel(profile.level);
-    }
+    setTrack(profile.track ?? "");
+    setLevel(profile.level ?? "");
     setGoal(profile.goal ?? "");
-    const reuseConsent = profile.consents.find((c) => c.purpose === "contentReuse");
-    const claudeConsent = profile.consents.find((c) => c.purpose === "claudeScoring");
-    setContentReuse(reuseConsent?.granted ?? false);
-    setClaudeScoring(claudeConsent?.granted ?? false);
   }, [profile]);
 
   if (loading) {
@@ -42,10 +31,8 @@ export default function OnboardingPage() {
       <>
         <AppShell mode="member" />
         <main id="main-content" className="container-narrow">
-          <div className="card">
-            <div className="skel" style={{ width: "45%" }} />
-            <div className="skel" style={{ width: "80%" }} />
-            <div className="skel" style={{ width: "65%" }} />
+          <div className="card" role="status" aria-busy="true">
+            Loading preferences…
           </div>
         </main>
       </>
@@ -56,226 +43,182 @@ export default function OnboardingPage() {
     return <AuthRequiredState error={error} onRetry={reload} />;
   }
 
-  async function handleSave(e: React.FormEvent) {
-    e.preventDefault();
-    setGoalError(null);
-    setSaveMessage(null);
-
-    const trimmedGoal = goal.trim();
-    if (!trimmedGoal || trimmedGoal.length > 240) {
-      setGoalError("Enter a concise learning goal between 1 and 240 characters.");
-      return;
-    }
-
+  async function savePreferences(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
     setSaving(true);
+    setNotice(null);
     try {
-      await api.updatePreferences({ track, level, goal: trimmedGoal });
-      await api.recordConsent({ purpose: "contentReuse", policyVersion: "v1", granted: contentReuse });
-      const updated = await api.recordConsent({
-        purpose: "claudeScoring",
-        policyVersion: "v1",
-        granted: claudeScoring,
-      });
+      const input: { track?: Track; level?: Level; goal?: string } = {};
+      if (track === "ts" || track === "dotnet") input.track = track;
+      if (level === "junior" || level === "mid") input.level = level;
+      if (goal.trim()) input.goal = goal.trim();
+      if (Object.keys(input).length === 0) {
+        setNotice({ tone: "danger", text: "Choose a preference or add a learning goal before saving." });
+        return;
+      }
+      const updated = await api.updatePreferences(input);
       setProfile(updated);
-      setSaveMessage({
-        tone: "ok",
-        text: `Preferences and v1 consent choices saved. Profile status is now "${updated.status}".`,
-      });
-    } catch (err) {
-      setSaveMessage({
-        tone: "danger",
-        text: err instanceof Error ? err.message : "Could not save onboarding settings.",
-      });
+      setNotice({ tone: "ok", text: "Your learning preferences are saved." });
+    } catch {
+      setNotice({ tone: "danger", text: "Your preferences couldn’t be saved. Try again in a moment." });
     } finally {
       setSaving(false);
     }
   }
 
+  async function saveConsent(purpose: ConsentPurpose, granted: boolean) {
+    setNotice(null);
+    try {
+      const updated = await api.recordConsent({ purpose, policyVersion: "v1", granted });
+      setProfile(updated);
+      setNotice({ tone: "ok", text: "Your research choice is saved." });
+    } catch {
+      setNotice({ tone: "danger", text: "Your choice couldn’t be saved. Try again in a moment." });
+    }
+  }
+
+  const consentValue = (purpose: ConsentPurpose) =>
+    profile.consents.find((consent) => consent.purpose === purpose)?.granted;
+
   return (
     <>
       <AppShell mode="member" profile={profile} />
       <main id="main-content" className="container-narrow">
-        <div className="page-header">
-          <div>
-            <h1>Track Preferences &amp; Consent</h1>
-            <p className="muted" style={{ margin: "6px 0 0" }}>
-              Select your active track, target level, and explicit opt-in/opt-out consent decisions.
-            </p>
-          </div>
-          <StatusPill tone={profile.status === "active" ? "ok" : "lavender"}>
-            status: {profile.status}
-          </StatusPill>
+        <div style={{ marginBottom: 16 }}>
+          <Link href="/app/roadmap" className="text-link">
+            <Glyph name="back" />
+            <span>Explore courses</span>
+          </Link>
         </div>
 
-        <Banner tone="lavender" title="AI scoring remains disabled in MVP">
-          Even if you grant optional consent for future research,{" "}
-          <code className="mono">aiScoringEnabled: {String(profile.aiScoringEnabled)}</code>. All scores come from
-          deterministic matching and human reviewers. Recording false for both consent checkboxes still activates your
-          profile.
-        </Banner>
+        <div className="page-header">
+          <div>
+            <h1>Learning preferences</h1>
+            <p className="muted">These choices are optional. You can study without setting them.</p>
+          </div>
+        </div>
 
-        {saveMessage ? <Banner tone={saveMessage.tone}>{saveMessage.text}</Banner> : null}
+        {notice ? <Banner tone={notice.tone}>{notice.text}</Banner> : null}
 
-        <form onSubmit={handleSave} className="card" noValidate>
-          <fieldset style={{ border: 0, padding: 0, margin: "0 0 18px" }}>
-            <legend className="field-label" style={{ marginBottom: 10 }}>
-              1. Active Track
-            </legend>
+        <section className="card" aria-labelledby="preference-heading">
+          <h2 id="preference-heading" style={{ marginBottom: 6 }}>
+            Course preferences
+          </h2>
+          <p className="muted" style={{ marginTop: 0, marginBottom: 16 }}>
+            We use these choices to select a matching practice challenge.
+          </p>
+          <form onSubmit={savePreferences}>
             <div className="grid-2">
-              <label
-                htmlFor="track-ts"
-                className="card-subtle"
-                style={{
-                  cursor: "pointer",
-                  borderColor: track === "ts" ? "var(--bw-electric-text)" : undefined,
-                  background: track === "ts" ? "var(--bw-electric-tint)" : undefined,
-                  display: "flex",
-                  gap: 10,
-                  alignItems: "flex-start",
-                }}
-              >
-                <input
-                  id="track-ts"
-                  type="radio"
-                  name="track"
-                  value="ts"
-                  checked={track === "ts"}
-                  onChange={() => setTrack("ts")}
-                  style={{ marginTop: 3 }}
-                />
-                <span>
-                  <strong style={{ display: "block" }}>TypeScript / Node</strong>
-                  <span className="small muted">Cleared Daily Diffs &amp; fresh A/B placements</span>
-                </span>
-              </label>
-
-              <label
-                htmlFor="track-dotnet"
-                className="card-subtle"
-                style={{
-                  cursor: "pointer",
-                  borderColor: track === "dotnet" ? "var(--bw-electric-text)" : undefined,
-                  background: track === "dotnet" ? "var(--bw-electric-tint)" : undefined,
-                  display: "flex",
-                  gap: 10,
-                  alignItems: "flex-start",
-                }}
-              >
-                <input
-                  id="track-dotnet"
-                  type="radio"
-                  name="track"
-                  value="dotnet"
-                  checked={track === "dotnet"}
-                  onChange={() => setTrack("dotnet")}
-                  style={{ marginTop: 3 }}
-                />
-                <span>
-                  <strong style={{ display: "block" }}>C# / .NET</strong>
-                  <span className="small muted">Cleared Daily Diffs &amp; fresh A/B placements</span>
-                </span>
-              </label>
+              <div className="field">
+                <label htmlFor="settings-track">Language</label>
+                <select
+                  id="settings-track"
+                  value={track}
+                  onChange={(event) => setTrack(event.target.value as Track | "")}
+                >
+                  <option value="">Not set</option>
+                  <option value="ts">TypeScript</option>
+                  <option value="dotnet">C#</option>
+                </select>
+              </div>
+              <div className="field">
+                <label htmlFor="settings-level">Experience level</label>
+                <select
+                  id="settings-level"
+                  value={level}
+                  onChange={(event) => setLevel(event.target.value as Level | "")}
+                >
+                  <option value="">Not set</option>
+                  <option value="junior">Junior</option>
+                  <option value="mid">Mid</option>
+                </select>
+              </div>
             </div>
-          </fieldset>
-
-          <div className="grid-2">
             <div className="field">
-              <label htmlFor="pref-level">2. Target Level</label>
-              <select
-                id="pref-level"
-                value={level}
-                onChange={(e) => setLevel(e.target.value as Level)}
-              >
-                <option value="junior">Junior Engineer</option>
-                <option value="mid">Mid-Level Engineer</option>
-              </select>
-            </div>
-
-            <div className="field">
-              <label htmlFor="pref-goal">
-                3. Practice Goal (1–240 chars) <span aria-hidden="true">*</span>
-              </label>
-              <input
-                id="pref-goal"
-                type="text"
+              <label htmlFor="settings-goal">Learning goal (optional)</label>
+              <textarea
+                id="settings-goal"
                 maxLength={240}
-                placeholder="Catch boundary and concurrency defects in code reviews"
                 value={goal}
-                onChange={(e) => setGoal(e.target.value)}
-                aria-required="true"
-                aria-invalid={!!goalError}
-                aria-describedby={goalError ? "pref-goal-error" : undefined}
+                onChange={(event) => setGoal(event.target.value)}
+                placeholder="What would you like to improve?"
               />
-              {goalError ? (
-                <p id="pref-goal-error" className="field-error" role="alert">
-                  {goalError}
-                </p>
-              ) : null}
             </div>
-          </div>
-
-          <div style={{ marginTop: 12, marginBottom: 20 }}>
-            <div className="field-label" style={{ marginBottom: 8 }}>
-              4. Append-only Consent Decisions (<code className="mono">policyVersion: v1</code>)
-            </div>
-
-            <label
-              htmlFor="consent-reuse"
-              className="card-subtle"
-              style={{ display: "flex", gap: 12, alignItems: "flex-start", marginBottom: 10, cursor: "pointer" }}
-            >
-              <input
-                id="consent-reuse"
-                type="checkbox"
-                checked={contentReuse}
-                onChange={(e) => setContentReuse(e.target.checked)}
-                style={{ width: 20, height: 20, marginTop: 2, flexShrink: 0 }}
-              />
-              <span>
-                <strong style={{ display: "block" }}>contentReuse (optional)</strong>
-                <span className="small muted">
-                  Allow anonymized review patterns to inform future curriculum examples.
-                </span>
-              </span>
-            </label>
-
-            <label
-              htmlFor="consent-claude"
-              className="card-subtle"
-              style={{ display: "flex", gap: 12, alignItems: "flex-start", cursor: "pointer" }}
-            >
-              <input
-                id="consent-claude"
-                type="checkbox"
-                checked={claudeScoring}
-                onChange={(e) => setClaudeScoring(e.target.checked)}
-                style={{ width: 20, height: 20, marginTop: 2, flexShrink: 0 }}
-              />
-              <span>
-                <strong style={{ display: "block" }}>claudeScoring (optional, gated off)</strong>
-                <span className="small muted">
-                  Record preference for future anonymized AI explanation evaluation once S2 gates pass.
-                </span>
-              </span>
-            </label>
-          </div>
-
-          <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
             <button type="submit" className="btn-primary" disabled={saving}>
-              {saving ? "Saving preferences..." : "Save Preferences & Consents"}
+              {saving ? "Saving…" : "Save preferences"}
             </button>
-            {profile.status === "active" ? (
-              <>
-                <Link href="/placement" className="btn-secondary">
-                  Continue to Placement
-                </Link>
-                <Link href="/app" className="btn-secondary">
-                  Go to Dashboard
-                </Link>
-              </>
-            ) : null}
+          </form>
+        </section>
+
+        <section className="card" aria-labelledby="research-heading" style={{ marginTop: 22 }}>
+          <h2 id="research-heading" style={{ marginBottom: 6 }}>
+            Optional research choices
+          </h2>
+          <p className="muted" style={{ marginTop: 0, marginBottom: 12 }}>
+            These choices are separate from your account and courses. Not set means you haven’t chosen.
+          </p>
+          <div className="research-choice">
+            <div>
+              <h3>Reuse your practice responses</h3>
+              <p className="small muted" style={{ margin: "4px 0" }}>
+                Allow your practice responses to be considered when improving course material.
+              </p>
+              <p className="small" style={{ margin: 0 }} role="status">
+                Choice:{" "}
+                {consentValue("contentReuse") === undefined
+                  ? "Not set"
+                  : consentValue("contentReuse")
+                    ? "Allowed"
+                    : "Not allowed"}
+              </p>
+            </div>
+            <div className="choice-actions">
+              <button type="button" className="btn-secondary" onClick={() => void saveConsent("contentReuse", true)}>
+                Allow
+              </button>
+              <button type="button" className="btn-secondary" onClick={() => void saveConsent("contentReuse", false)}>
+                Don’t allow
+              </button>
+            </div>
           </div>
-        </form>
+          <div className="research-choice">
+            <div>
+              <h3>AI-assisted research</h3>
+              <p className="small muted" style={{ margin: "4px 0" }}>
+                Allow AI-assisted explanations to be considered for research. AI does not decide your course results.
+              </p>
+              <p className="small" style={{ margin: 0 }} role="status">
+                Choice:{" "}
+                {consentValue("claudeScoring") === undefined
+                  ? "Not set"
+                  : consentValue("claudeScoring")
+                    ? "Allowed"
+                    : "Not allowed"}
+              </p>
+            </div>
+            <div className="choice-actions">
+              <button type="button" className="btn-secondary" onClick={() => void saveConsent("claudeScoring", true)}>
+                Allow
+              </button>
+              <button type="button" className="btn-secondary" onClick={() => void saveConsent("claudeScoring", false)}>
+                Don’t allow
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section className="card" style={{ marginTop: 22, padding: 8 }}>
+          <Link href="/placement" className="list-row">
+            <span className="list-row__num">
+              <Glyph name="goal" />
+            </span>
+            <span className="list-row__grow">
+              Optional skill check
+              <small>Separate from courses and not required to begin learning</small>
+            </span>
+            <Glyph name="next" />
+          </Link>
+        </section>
       </main>
     </>
   );

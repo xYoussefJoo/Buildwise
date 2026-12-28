@@ -14,6 +14,7 @@ Console.WriteLine("PASS repository stores and retrieves attempts by opaque ID");
 
 CheckDrafts(repository);
 var provider = new SyntheticLearnerContent();
+PublishedModuleTests.Check();
 var memory = new CreateAttemptHandler(repository, provider).Handle(new("sample", 1, "DailyDiff"), "owner");
 var editor = new UpdateDraftHandler(repository, new SyntheticLearnerContent());
 try
@@ -47,11 +48,13 @@ if (repository.Get(unknown.ToString())!.SubmittedAt != null) throw new Exception
 Console.WriteLine("PASS memory batch rollback, result storage and unknown version rejection");
 
 var path = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.db");
+string legacyMemberId;
 try
 {
     using (var db = new BuildwiseDb(path))
     {
         db.Database.Migrate("20261226000100_InitialSlice");
+        legacyMemberId = new SqliteMemberDirectory(path).GetOrCreate("legacy@example.invalid");
         db.Database.ExecuteSqlRaw("""
             INSERT INTO Attempts (Id, OwnerId, StableId, Version, Kind, StartedAt, Findings, FindingCount)
             VALUES ('10000000-0000-4000-8000-000000000002','legacy','sample',1,0,'2026-12-26 10:00:00+00:00','[]',0),
@@ -67,6 +70,11 @@ try
     var old = store.ListDrafts("legacy", null, 20);
     if (old.Count != 2 || store.Get(old[0].Id.ToString())!.Ordinal != 2 ||
         store.Get(old[1].Id.ToString())!.Ordinal != 1) throw new Exception("upgrade lost attempt order");
+    var legacyIdentity = new SqliteMemberDirectory(path).GetOrCreate("LEGACY@example.invalid");
+    if (legacyIdentity != legacyMemberId ||
+        new SqlitePasswordCredentialStore(path).TryCreate("legacy@example.invalid", "already-hashed") is not null)
+        throw new Exception("upgrade lost or claimed a pre-existing member identity");
+    Console.WriteLine("PASS password-account migration preserves legacy member IDs and blocks identity takeover");
     var submitLegacy = new SubmitAttemptHandler(store, new SyntheticExpectedFindings());
     foreach (var saved in old) submitLegacy.Handle(saved.Id, "legacy", "legacy", 0);
     var progress = new Progress(path).Read("legacy");

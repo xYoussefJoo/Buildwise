@@ -28,7 +28,8 @@ public sealed class InvitePolicy(IEnumerable<string> addresses)
 }
 
 public sealed class InMemoryAuthService(IAuthLinkSender sender, ISessionStore sessions, IMemberDirectory? directory = null,
-    InvitePolicy? invites = null, TimeProvider? timeProvider = null) : IAuthService
+    InvitePolicy? invites = null, TimeProvider? timeProvider = null,
+    IPasswordCredentialStore? credentials = null) : IAuthService
 {
     private readonly TimeProvider clock = timeProvider ?? TimeProvider.System;
 
@@ -39,7 +40,8 @@ public sealed class InMemoryAuthService(IAuthLinkSender sender, ISessionStore se
     {
         var now = clock.GetUtcNow();
         var address = command.Email?.Trim().ToLowerInvariant();
-        if (address is null || invites?.TryRequest(address, now) != true) return new(true, null);
+        if (address is null || invites?.TryRequest(address, now) != true
+            || credentials?.Find(address) is not null) return new(true, null);
         foreach (var pair in pending)
             if (pair.Value.ExpiresAt <= now) pending.TryRemove(pair.Key, out _);
         var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
@@ -54,6 +56,9 @@ public sealed class InMemoryAuthService(IAuthLinkSender sender, ISessionStore se
             throw new InvalidOperationException("Invalid or expired sign-in link.");
         var memberId = directory?.GetOrCreate(link.Email)
             ?? memberIds.GetOrAdd(link.Email, static _ => Guid.NewGuid().ToString("N"));
+        // Once the directory has reserved this address, a competing signup cannot claim it.
+        if (credentials?.Find(link.Email) is not null)
+            throw new InvalidOperationException("Invalid or expired sign-in link.");
         return sessions.Issue(memberId, link.Email);
     }
     private static string Digest(string value) => Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(value)));

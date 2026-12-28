@@ -161,6 +161,7 @@ export interface CatalogModuleDto {
   title: string;
   status: string;
   synthetic?: boolean;
+  version?: number;
 }
 
 export interface CatalogPillarDto {

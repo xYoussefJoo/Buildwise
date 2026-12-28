@@ -7,13 +7,39 @@ using Buildwise.Application.Auth;
 using Buildwise.Application.Identity;
 using Buildwise.Application.Reflections;
 using Buildwise.Api.Auth;
+using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddProblemDetails();
+// Keep binding failures out of developer exception pages, including request headers.
+builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = false);
 var path = Environment.GetEnvironmentVariable("BUILDWISE_DB_PATH") ??
     Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Buildwise", "slice.db");
 Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
 using (var db = new BuildwiseDb(path)) db.Database.Migrate();
+var enableTestLinks = TestLinkSender.IsEnabled(path);
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy(AuthEndpoints.AccountRateLimitPolicy, context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            $"{context.Connection.RemoteIpAddress?.ToString() ?? "unknown-client"}|{context.GetEndpoint()?.DisplayName}",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 10,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
+    options.OnRejected = async (context, cancellationToken) =>
+    {
+        context.HttpContext.Response.Headers.RetryAfter = "60";
+        context.HttpContext.Response.Headers.CacheControl = "no-store";
+        await AccessProblem.Create(429, "rate_limited", "Please wait before trying again.")
+            .ExecuteAsync(context.HttpContext);
+    };
+});
 
 var attempts = new SqliteAttemptRepository(path);
 builder.Services.AddSingleton<IAttemptRepository>(attempts);
@@ -28,8 +54,10 @@ builder.Services.AddSingleton<GetAttemptContentHandler>();
 builder.Services.AddSingleton<IExpectedFindings, SyntheticExpectedFindings>();
 builder.Services.AddSingleton<GetAttemptResultHandler>();
 builder.Services.AddSingleton<IMemberDirectory>(new SqliteMemberDirectory(path));
-builder.Services.AddSingleton(TestLinkSender.Create());
+builder.Services.AddSingleton(TestLinkSender.Create(path));
 builder.Services.AddSingleton<ISessionStore>(new SqliteSessionStore(path));
+builder.Services.AddSingleton<IPasswordCredentialStore>(new SqlitePasswordCredentialStore(path));
+builder.Services.AddSingleton<IPasswordAccountService, PasswordAccountService>();
 builder.Services.AddOnboarding(path);
 builder.Services.AddSingleton<IAuthService, InMemoryAuthService>();
 builder.Services.AddSingleton<ICreateAttemptHandler, CreateAttemptHandler>();
@@ -43,8 +71,20 @@ builder.Services.AddScoped<ReflectionHandler>();
 builder.Services.AddPlacementWorkspace(path);
 
 var app = builder.Build();
+// Materialize the configured staff identities before any self-service registration can claim them.
+_ = app.Services.GetRequiredService<IPilotRoles>();
+app.UseRouting();
 app.UseMiddleware<SessionResolver>();
-app.MapAuthEndpoints();
+app.UseMiddleware<RequestOriginGuard>();
+app.UseRateLimiter();
+app.UseWhen(ctx => ctx.Request.Path.StartsWithSegments("/api/v1/auth"), branch =>
+    branch.UseStatusCodePages(async status =>
+    {
+        var http = status.HttpContext;
+        if (http.Response.StatusCode is 400 or 415)
+            await AccessProblem.Create(http.Response.StatusCode, "invalid_request", "Invalid JSON request.").ExecuteAsync(http);
+    }));
+app.MapAuthEndpoints(enableTestLinks);
 app.MapLearningEndpoints(path);
 app.MapOnboarding();
 app.MapPlacementWorkspace();

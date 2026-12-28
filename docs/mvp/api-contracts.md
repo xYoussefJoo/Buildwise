@@ -301,4 +301,55 @@ Attempts may transition `draft -> submitted -> scoring_pending -> review_pending
 - Concrete project names under `app/`, migration owner, and SQLite backup/restore procedure.
 - Whether any internal manual paid-status field is needed; payment integration remains out of scope.
 
+## BW-019–021 catalog and module registry contract
+
+`GET /api/v1/catalog` returns the Code Review pillar with both currently published synthetic modules, unique and sorted by slug using ordinal order. Each module projection contains only `slug`, `title`, `status`, `synthetic`, and the selected current `version`:
+
+The current `clean-code` module is published; the `how-senior-engineers-review-code` legacy module is also published.
+
+```json
+{
+  "items": [{
+    "id": "CR",
+    "slug": "code-review",
+    "title": "Code Review",
+    "topics": ["testing", "clean-code"],
+    "modules": [
+      {"slug":"clean-code","title":"Clean Code: Order Discounts","status":"published","synthetic":true,"version":1},
+      {"slug":"how-senior-engineers-review-code","title":"How Senior Engineers Review Code","status":"published","synthetic":true,"version":1}
+    ]
+  }],
+  "nextCursor": null,
+  "hasMore": false
+}
+```
+
+`GET /api/v1/modules/{slug}` resolves the current published registry entry for that slug. The legacy review lesson retains its existing learner payload and local-only step progress behavior. Unknown or unpublished module slugs and exact version pins return `404 not_found` with a safe unavailable detail. The registry's current version is the highest published version; historical published versions remain addressable by the versioned lesson-progress API and stay immutable. The catalog lists one current published version per slug. Expected findings remain server-side.
+
+The member journey is dashboard → roadmap → Code Review pillar → Clean Code: Order Discounts → first lesson. Each page reads the catalog and module APIs; no module list is duplicated in client code. The separate deep link `/app/modules/clean-code?lesson={lessonId}` remains supported.
+
+`GET /api/v1/modules/{slug}/progress?version={version}` returns `{moduleSlug,version,completedLessonIds}` for the authenticated member only and uses `Cache-Control: no-store`. Completion writes to `PUT /api/v1/modules/{slug}/lessons/{lessonId}/completion` with `{version,completed}` and are idempotent for the member/module/version/lesson key. A fresh member or version starts with no completed lessons. After refresh or sign-in, absent an explicit `lesson` query parameter, the client selects the first incomplete lesson; if all are complete, it presents the final challenge or a clear all-complete state. An explicit lesson deep link stays selected. Starting the final challenge searches the member's paged draft list for the same content ID, version, and kind and resumes that draft before creating a new attempt.
+
+## Signup and password authentication contract
+
+For local app use, ordinary learners may create a new account with email/password. This does not authorize production rollout, external email, paid services, real member imports, or staff self-assignment.
+
+`POST /api/v1/auth/signup` accepts `{ "email": "learner@example.test", "password": "at-least-12-characters" }` and returns 201 with the same safe `MemberProfileDto` representation as `GET /api/v1/me`. `POST /api/v1/auth/login` accepts the same fields and returns 200 with that representation. The API never returns a session ID, password, normalized address, or member ID. Passwords are not trimmed. The server normalizes email only for lookup and uniqueness; ASP.NET Core Identity password hashing and verification are used.
+
+Both successful endpoints rotate the session and set the existing `bw_session` cookie: `HttpOnly`, `SameSite=Strict`, 8-hour expiry, `Path=/api/v1`, and `Secure` on HTTPS. Responses use `Cache-Control: no-store`. Logout revokes the current cookie and any supplied bearer session, clears the cookie, and returns 204. Cookie-authenticated mutations reject a present `Origin` that does not match the configured Web origin. The same-origin Next.js proxy forwards that header. Authenticated API responses are not cached.
+
+`POST /api/v1/auth/logout` accepts no body and returns 204 after revoking the current cookie session and clearing the cookie.
+
+Signup returns 400 `invalid_request` for malformed email/password fields. A duplicate registered email or an email digest already reserved to a legacy/staff member returns the same 409 `account_unavailable` response. Signup never links to or merges an existing member record. Login returns generic 401 `invalid_credentials` for unknown email or wrong password. Repeated signup/login attempts return 429 `rate_limited` with `Retry-After`; the response does not expose whether an email exists. New accounts receive ordinary member role only. Reviewer/admin roles continue to come from server configuration.
+
+Test-link authentication is disabled by default and is fixture-only: the legacy `request-link` / `consume-link` path cannot create or authenticate password accounts. Tests may enable it only with explicit `BUILDWISE_ENABLE_TEST_LINKS=true`, isolated synthetic invites, a disposable database, and an in-temp token sink. Normal learner UI has no invite or token form.
+
+Email verification and password recovery are not implemented because no email delivery provider is configured. Do not display a successful email verification or recovery message.
+
+## Course choice after signup
+
+After sign-in, the default destination is `/app/roadmap` (the Courses screen). A supplied `returnTo` is accepted only for explicit internal course paths under `/app/modules/` or the Courses screen; external URLs, `//` paths, backslashes, and other routes are ignored and fall back to Courses. Guest visits to a course route sign in and return to that valid internal course. Course choice does not require a placement attempt, profile preferences, or consent. Preferences are requested inline only when a challenge needs them, and optional placement/consent remains separate from basic account access. Course cards come from the live published catalog and show real per-member progress only where the module has persistent progress.
+
+The first Courses screen lists **How Senior Engineers Review Code** and **Clean Code** from the published catalog. Future published entries appear dynamically; planned topics remain separate and are not presented as working courses. Learners can switch courses freely, and each module/version progress record is restored for the same member after refresh, logout/login, and API restart.
+
 

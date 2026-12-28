@@ -66,12 +66,20 @@ public sealed class SyntheticLearnerContent : ILearnerContentProvider
         return new LearnerContent(pin, projection);
     }
 
-    public static IReadOnlyList<(string StableId, int Version, string Track, string Level, string Path, string Language)> Challenges()
+    public static IReadOnlyList<(string StableId, int Version, string Track, string Level, string Path, string Language)> Challenges(
+        IPublishedModuleProvider? provider = null)
     {
-        var published = new EmbeddedPublishedModuleProvider().Current("clean-code");
-        if (published is null) return [];
-        using var document = JsonDocument.Parse(published.Json);
-        var challenge = document.RootElement.GetProperty("finalChallenge");
+        provider ??= new EmbeddedPublishedModuleProvider();
+        return provider.PublishedVersions()
+            .Where(module => module.ModuleSlug == "clean-code")
+            .SelectMany(module => ReadChallenges(module.Json))
+            .ToArray();
+    }
+
+    private static IReadOnlyList<(string StableId, int Version, string Track, string Level, string Path, string Language)> ReadChallenges(string json)
+    {
+        using var document = JsonDocument.Parse(json);
+        if (!document.RootElement.TryGetProperty("finalChallenge", out var challenge)) return [];
         var result = new List<(string, int, string, string, string, string)>();
         foreach (var (trackName, trackValue) in new[]
         {
@@ -92,9 +100,11 @@ public sealed class SyntheticLearnerContent : ILearnerContentProvider
     private LearnerContent? ResolveChallenge(string stableId, int version, ContentKind kind)
     {
         if (kind != ContentKind.DailyDiff) return null;
-        var challenge = Challenges().FirstOrDefault(item => item.StableId == stableId && item.Version == version);
+        var published = modules.Get("clean-code", version);
+        if (published is null) return null;
+        var challenge = ReadChallenges(published.Json).FirstOrDefault(item => item.StableId == stableId && item.Version == version);
         if (challenge.StableId is null) return null;
-        using var document = JsonDocument.Parse(modules.Current("clean-code")?.Json ?? "{}");
+        using var document = JsonDocument.Parse(published.Json);
         var root = document.RootElement;
         var final = root.GetProperty("finalChallenge");
         var trackKey = challenge.Track == "ts" ? "typescript" : "csharp";

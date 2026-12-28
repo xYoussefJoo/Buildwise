@@ -1,120 +1,155 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
-import { Banner } from "@/components/Banner";
 import { AuthRequiredState, useMemberProfile } from "@/components/MemberGate";
-import { StatusPill } from "@/components/StatusPill";
+import {
+  CourseCard,
+  courseTitle,
+  loadPublishedCourses,
+  validCompletedCount,
+  type Course,
+} from "@/components/AcademyCourses";
+import { Glyph } from "@/components/BrandMark";
 import { api } from "@/lib/api";
-import type { DraftSummaryDto, ProgressDto } from "@/lib/types";
+import type { DraftSummaryDto } from "@/lib/types";
 
-function describeNextAction(nextAction: string, progress: ProgressDto | null, drafts: DraftSummaryDto[]) {
-  const openPlacement = progress?.placements.find((p) => p.status === "assigned");
-  const unreflected = progress?.attempts.find((a) => !a.reflected);
-  const firstDraft = drafts[0];
+function Week({ dates, loading }: { dates: string[] | null; loading: boolean }) {
+  const [goal, setGoal] = useState(3);
+  const [editing, setEditing] = useState(false);
+  const now = new Date();
+  const index = (now.getDay() + 6) % 7;
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const date = new Date(now);
+    date.setDate(now.getDate() - index + i);
+    return {
+      day: date.toLocaleDateString("en", { weekday: "long" }),
+      done: Boolean(dates?.includes(date.toDateString())),
+    };
+  });
+  const count = days.filter((d) => d.done).length;
+  const pct = Math.min(100, (count / goal) * 100);
 
-  switch (nextAction) {
-    case "resume_placement":
-      return {
-        title: "Resume your unseen placement assessment",
-        body: "Complete your correctness findings and concurrency design response before submitting.",
-        href: openPlacement ? `/placement/${openPlacement.placementId}` : "/placement",
-        cta: "Resume Placement",
-      };
-    case "resume_draft":
-      return {
-        title: "Resume your saved Daily Diff draft",
-        body: "Pick up where you left off. Your findings and revision counter are persisted in SQLite.",
-        href: firstDraft ? `/app/reviews/${firstDraft.id}` : "/app/exercises",
-        cta: firstDraft ? `Resume ${firstDraft.contentStableId}` : "Open Exercises",
-      };
-    case "reflect":
-      return {
-        title: "Log a reflection on your submitted attempt",
-        body: "Capture the missed category and next engineering habit so your Mistake Map stays current.",
-        href: unreflected ? `/app/attempts/${unreflected.attemptId}/result` : "/app/mistakes",
-        cta: "Review Result & Reflect",
-      };
-    case "start_placement":
-      return {
-        title: "Start your fresh A/B placement",
-        body: "Establish an honest baseline before practicing cleared Daily Diff exercises.",
-        href: "/placement",
-        cta: "Start Placement",
-      };
-    case "start_lesson":
-      return {
-        title: "Read the visual code review lesson",
-        body: "Learn the 4-step intent, trace, risk-prioritization, and regression-test method.",
-        href: "/app/modules/how-senior-engineers-review-code",
-        cta: "Open Visual Lesson",
-      };
-    default:
-      return {
-        title: "Start your next Daily Diff exercise",
-        body: "Practice spotting blocking defects and writing reproducible regression tests.",
-        href: "/app/exercises",
-        cta: "Browse Exercises",
-      };
-  }
+  return (
+    <section className="card academy-week" aria-labelledby="weekly-goal-heading">
+      <div className="academy-row">
+        <h2 id="weekly-goal-heading">Weekly goal</h2>
+        <button
+          type="button"
+          className="academy-week-edit"
+          onClick={() => setEditing((prev) => !prev)}
+        >
+          <Glyph name="edit" />
+          <span>{editing ? "Done" : "Edit"}</span>
+        </button>
+      </div>
+      {editing ? (
+        <div className="field" style={{ marginBottom: 0 }}>
+          <label htmlFor="weekly-goal-select">Practice days this week</label>
+          <select
+            id="weekly-goal-select"
+            value={goal}
+            onChange={(e) => setGoal(Number(e.target.value))}
+          >
+            {days.map((d, i) => (
+              <option key={d.day} value={i + 1}>
+                {i + 1} {i === 0 ? "day" : "days"}
+              </option>
+            ))}
+          </select>
+          <p className="field-help">Session goal only — resets when you leave Home.</p>
+        </div>
+      ) : (
+        <div>
+          <strong>{dates ? count : "–"}</strong>{" "}
+          <span className="muted">/ {goal} practice days</span>
+          <div className="academy-meter" aria-hidden="true">
+            <span style={{ width: `${pct}%` }} />
+          </div>
+        </div>
+      )}
+      <div className="academy-row">
+        {days.map((d, i) => (
+          <span
+            className="academy-day"
+            key={d.day}
+            aria-label={`${d.day}${d.done ? ", practised" : i === index ? ", today" : ""}`}
+          >
+            <span className={d.done ? "hit" : i === index ? "today" : ""}>
+              {d.done ? <Glyph name="check" /> : i === index ? "•" : ""}
+            </span>
+            <span>{d.day[0]}</span>
+          </span>
+        ))}
+      </div>
+      <p className="small muted" style={{ margin: 0 }}>
+        {loading
+          ? "Loading activity…"
+          : !dates
+            ? "Activity is unavailable right now."
+            : count >= goal
+              ? "Your weekly goal is complete!"
+              : "Submit a practice review to count a practice day."}
+      </p>
+    </section>
+  );
 }
 
 export default function DashboardPage() {
-  const { profile, loading: meLoading, error: meError, reload: reloadMe } = useMemberProfile();
-  const [progress, setProgress] = useState<ProgressDto | null>(null);
-  const [drafts, setDrafts] = useState<DraftSummaryDto[]>([]);
-  const [nextCursor, setNextCursor] = useState<string | null>(null);
-  const [hasMore, setHasMore] = useState(false);
-  const [loadingData, setLoadingData] = useState(true);
-  const [dataError, setDataError] = useState<string | null>(null);
-  const [loadingMore, setLoadingMore] = useState(false);
-
-  const loadDashboard = useCallback(async () => {
-    setLoadingData(true);
-    setDataError(null);
-    try {
-      const [prog, draftPage] = await Promise.all([api.progress(), api.listDrafts()]);
-      setProgress(prog);
-      setDrafts(draftPage.items);
-      setNextCursor(draftPage.nextCursor);
-      setHasMore(draftPage.hasMore);
-    } catch (err) {
-      setDataError(err instanceof Error ? err.message : "Could not load dashboard state.");
-    } finally {
-      setLoadingData(false);
-    }
-  }, []);
+  const { profile, loading, error, reload } = useMemberProfile();
+  const [courses, setCourses] = useState<Course[] | null>(null);
+  const [dates, setDates] = useState<string[] | null>(null);
+  const [datesLoading, setDatesLoading] = useState(true);
+  const [latestDraft, setLatestDraft] = useState<DraftSummaryDto | null>(null);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    if (profile) {
-      void loadDashboard();
-    }
-  }, [profile, loadDashboard]);
+    if (!profile) return;
+    let live = true;
+    setDatesLoading(true);
 
-  async function handleLoadMoreDrafts() {
-    if (!nextCursor || loadingMore) return;
-    setLoadingMore(true);
-    try {
-      const page = await api.listDrafts(nextCursor);
-      setDrafts((prev) => [...prev, ...page.items]);
-      setNextCursor(page.nextCursor);
-      setHasMore(page.hasMore);
-    } catch {
-      // Discard expired process-local cursor and refresh from page 1
-      await loadDashboard();
-    } finally {
-      setLoadingMore(false);
-    }
-  }
+    void loadPublishedCourses(4)
+      .then((visible) => {
+        if (live) setCourses(visible);
+      })
+      .catch(() => {
+        if (live) setFailed(true);
+      });
 
-  if (meLoading) {
+    void api
+      .progress()
+      .then((r) => {
+        if (live) setDates(r.attempts.map((a) => new Date(a.submittedAt).toDateString()));
+      })
+      .catch(() => {
+        if (live) setDates(null);
+      })
+      .finally(() => {
+        if (live) setDatesLoading(false);
+      });
+
+    void api
+      .listDrafts()
+      .then((page) => {
+        if (live) setLatestDraft(page.items[0] ?? null);
+      })
+      .catch(() => {
+        if (live) setLatestDraft(null);
+      });
+
+    return () => {
+      live = false;
+    };
+  }, [profile]);
+
+  if (loading) {
     return (
       <>
         <AppShell mode="member" />
         <main id="main-content" className="container">
-          <div className="card">
-            <div className="skel" style={{ width: "35%" }} />
+          <div className="card" role="status" aria-busy="true">
+            <div className="skel" style={{ width: "40%" }} />
             <div className="skel" style={{ width: "75%" }} />
           </div>
         </main>
@@ -122,242 +157,126 @@ export default function DashboardPage() {
     );
   }
 
-  if (meError || !profile) {
-    return <AuthRequiredState error={meError} onRetry={reloadMe} />;
+  if (!profile || error) {
+    return <AuthRequiredState error={error} onRetry={reload} />;
   }
 
-  const next = describeNextAction(progress?.nextAction ?? "start_lesson", progress, drafts);
-  const catchPercent =
-    progress?.catchRate === null || progress?.catchRate === undefined
-      ? "—"
-      : `${Math.round(progress.catchRate * 100)}%`;
+  // Prioritize actual unfinished started work before a new course.
+  const main =
+    courses?.find((c) => {
+      const done = validCompletedCount(c.detail, c.progress);
+      const total = c.detail?.lessons?.length ?? 0;
+      return done > 0 && done < total;
+    }) ??
+    courses?.find((c) => (c.detail?.lessons?.length ?? 0) > 0) ??
+    courses?.[0];
+
+  const lessons = main?.detail?.lessons ?? [];
+  const completedCount = main ? validCompletedCount(main.detail, main.progress) : 0;
+  const nextLesson = lessons.find((l) => !main?.progress?.completedLessonIds.includes(l.lessonId));
+  const pct = lessons.length ? Math.round((100 * completedCount) / lessons.length) : 0;
+  const heroHref = main
+    ? `/app/modules/${encodeURIComponent(main.module.slug)}${nextLesson ? `?lesson=${encodeURIComponent(nextLesson.lessonId)}` : ""}`
+    : "/app/roadmap";
+  const others = courses?.filter((c) => c !== main) ?? [];
+
+  const quickHref = latestDraft ? `/app/reviews/${encodeURIComponent(latestDraft.id)}` : "/app/exercises";
+  const quickTitle = latestDraft ? "Resume your review" : "Review a code change";
+  const quickSubtitle = latestDraft
+    ? `Saved draft · ${latestDraft.contentStableId}`
+    : "Daily Diff practice · 15–20 min";
 
   return (
     <>
       <AppShell mode="member" profile={profile} />
-      <main id="main-content" className="container">
+      <main className="container" id="main-content">
         <div className="page-header">
           <div>
-            <h1>Practice Dashboard</h1>
-            <p className="muted" style={{ margin: "6px 0 0" }}>
-              Active track <span className="mono">{profile.track ?? "unset"}</span> · level{" "}
-              <span className="mono">{profile.level ?? "unset"}</span>
-            </p>
-          </div>
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <StatusPill tone="lavender">AI scoring: {profile.aiScoringEnabled ? "enabled" : "disabled"}</StatusPill>
-            <StatusPill tone={profile.status === "active" ? "ok" : "warn"}>{profile.status}</StatusPill>
+            <h1>Welcome back!</h1>
+            <p className="muted">Pick up where you left off or try something new.</p>
           </div>
         </div>
 
-        {profile.status !== "active" ? (
-          <Banner
-            tone="warn"
-            title="Finish onboarding preferences & consents"
-            action={
-              <Link href="/onboarding" className="btn-primary">
-                Complete Onboarding
-              </Link>
-            }
-          >
-            Select your track, level, goal, and record both v1 consent choices (both can be false) to activate your
-            profile.
-          </Banner>
-        ) : null}
-
-        {dataError ? (
-          <Banner
-            tone="danger"
-            title="Failed to refresh progress"
-            action={
-              <button type="button" className="btn-secondary" onClick={() => void loadDashboard()}>
-                Retry
-              </button>
-            }
-          >
-            {dataError}
-          </Banner>
-        ) : null}
-
-        <div className="grid-dash" style={{ marginBottom: 20 }}>
-          <section className="card-dark" aria-labelledby="next-action-head">
+        <div className="academy-split">
+          <section className="academy-hero" aria-labelledby="hero-course-title">
             <div>
-              <span className="pill pill-ok mono" style={{ marginBottom: 12 }}>
-                nextAction: {progress?.nextAction ?? "loading"}
+              <span className="eyebrow">
+                {completedCount > 0 && nextLesson ? "Continue learning" : "Explore courses"}
               </span>
-              <h2 id="next-action-head" style={{ fontSize: "1.35rem", marginBottom: 8 }}>
-                {next.title}
+              <h2 id="hero-course-title">
+                {main ? courseTitle(main.module) : failed ? "Courses unavailable" : courses ? "Choose a course" : "Loading…"}
               </h2>
-              <p style={{ color: "#D1D5DB", marginTop: 0, marginBottom: 20 }}>{next.body}</p>
-            </div>
-            <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-              <Link href={next.href} className="btn-primary">
-                {next.cta}
-              </Link>
-              <Link href="/app/roadmap" className="btn-header">
-                View 7-Pillar Roadmap
+              {nextLesson ? (
+                <p>
+                  Lesson {nextLesson.order} · {nextLesson.title}
+                </p>
+              ) : lessons.length > 0 && completedCount === lessons.length ? (
+                <p>All {lessons.length} lessons complete</p>
+              ) : main ? (
+                <p>Guided course and practice</p>
+              ) : null}
+              {lessons.length > 0 && main?.progress ? (
+                <>
+                  <div className="academy-row">
+                    <span>
+                      {completedCount} of {lessons.length} lessons
+                    </span>
+                    <b>{pct}%</b>
+                  </div>
+                  <div className="academy-meter" aria-hidden="true">
+                    <span style={{ width: `${pct}%` }} />
+                  </div>
+                </>
+              ) : null}
+              <Link className="btn-primary" href={heroHref}>
+                <span>
+                  {!main
+                    ? "View courses"
+                    : completedCount === 0
+                      ? "Start course"
+                      : nextLesson
+                        ? "Continue lesson"
+                        : "Review course"}
+                </span>
+                <Glyph name="right" />
               </Link>
             </div>
           </section>
 
-          <section className="card" aria-labelledby="snapshot-head">
-            <h2 id="snapshot-head" style={{ marginBottom: 12 }}>
-              Evidence Snapshot (First Attempts)
-            </h2>
-            <div className="grid-2" style={{ gap: 10 }}>
-              <div className="stat-box">
-                <div className="stat-k">Catch Rate</div>
-                <div className="stat-v">{loadingData ? "…" : catchPercent}</div>
-                <div className="small muted">
-                  {progress ? `${progress.caught} / ${progress.total} bugs` : "No submitted evidence"}
-                </div>
-              </div>
-              <div className="stat-box">
-                <div className="stat-k">Sample Size</div>
-                <div className="stat-v">{loadingData ? "…" : (progress?.sampleSize ?? 0)}</div>
-                <div className="small muted">Ordinal 1 only</div>
-              </div>
-              <div className="stat-box">
-                <div className="stat-k">Reflections</div>
-                <div className="stat-v">{loadingData ? "…" : (progress?.reflectionCount ?? 0)}</div>
-                <div className="small muted">Logged post-submit</div>
-              </div>
-              <div className="stat-box">
-                <div className="stat-k">Open Drafts</div>
-                <div className="stat-v">{loadingData ? "…" : drafts.length}</div>
-                <div className="small muted">Resumable Daily Diffs</div>
-              </div>
-            </div>
-          </section>
+          <Week dates={dates} loading={datesLoading} />
         </div>
 
-        <div className="grid-2" style={{ alignItems: "start" }}>
-          <section className="card" aria-labelledby="drafts-head">
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                gap: 8,
-                marginBottom: 12,
-              }}
-            >
-              <h2 id="drafts-head">Resumable Drafts</h2>
-              <Link href="/app/exercises" className="btn-secondary">
-                New Exercise
+        {others.length > 0 ? (
+          <>
+            <div className="academy-row section-title">
+              <h2>More to explore</h2>
+              <Link className="text-link" href="/app/roadmap">
+                <span>View all</span>
+                <Glyph name="right" />
               </Link>
             </div>
-
-            {loadingData ? (
-              <div>
-                <div className="skel" style={{ width: "80%" }} />
-                <div className="skel" style={{ width: "60%" }} />
-              </div>
-            ) : drafts.length === 0 ? (
-              <div className="empty-box">
-                No unsubmitted Daily Diff drafts yet. Start an exercise from the{" "}
-                <Link href="/app/exercises" style={{ fontWeight: 700, color: "var(--bw-electric-text)" }}>
-                  Exercise Library
-                </Link>
-                .
-              </div>
-            ) : (
-              <div style={{ display: "grid", gap: 10 }}>
-                {drafts.map((d) => (
-                  <div
-                    key={d.id}
-                    className="card-subtle"
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      gap: 10,
-                      flexWrap: "wrap",
-                    }}
-                  >
-                    <div>
-                      <div className="mono" style={{ fontWeight: 700 }}>
-                        {d.contentStableId} <span className="muted">v{d.contentVersion}</span>
-                      </div>
-                      <div className="small muted mono">
-                        {d.kind} · started {new Date(d.startedAt).toLocaleString()}
-                      </div>
-                    </div>
-                    <Link href={`/app/reviews/${d.id}`} className="btn-primary">
-                      Resume Draft
-                    </Link>
-                  </div>
-                ))}
-                {hasMore ? (
-                  <button
-                    type="button"
-                    className="btn-secondary"
-                    onClick={() => void handleLoadMoreDrafts()}
-                    disabled={loadingMore}
-                  >
-                    {loadingMore ? "Loading..." : "Load more drafts"}
-                  </button>
-                ) : null}
-              </div>
-            )}
-          </section>
-
-          <section className="card" aria-labelledby="recent-head">
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                gap: 8,
-                marginBottom: 12,
-              }}
-            >
-              <h2 id="recent-head">Recent Submitted Reviews</h2>
-              <Link href="/app/progress" className="btn-secondary">
-                Full Progress
-              </Link>
+            <div className="academy-grid">
+              {others.map((c) => (
+                <CourseCard key={`${c.module.slug}:${c.module.version ?? 1}`} course={c} />
+              ))}
             </div>
+          </>
+        ) : null}
 
-            {loadingData ? (
-              <div>
-                <div className="skel" style={{ width: "80%" }} />
-                <div className="skel" style={{ width: "60%" }} />
-              </div>
-            ) : !progress || progress.attempts.length === 0 ? (
-              <div className="empty-box">
-                No submitted Daily Diff reviews yet. Complete a review to view deterministic catch metrics.
-              </div>
-            ) : (
-              <div style={{ display: "grid", gap: 10 }}>
-                {progress.attempts.slice(-5).reverse().map((a) => (
-                  <div
-                    key={a.attemptId}
-                    className="card-subtle"
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      gap: 10,
-                      flexWrap: "wrap",
-                    }}
-                  >
-                    <div>
-                      <div className="mono" style={{ fontWeight: 700 }}>
-                        {a.contentStableId} <span className="muted">#{a.attemptOrdinal}</span>
-                      </div>
-                      <div className="small muted mono">
-                        caught {a.caught}/{a.total} · falseAlarms {a.falseAlarms} ·{" "}
-                        {a.reflected ? "reflected" : "needs reflection"}
-                      </div>
-                    </div>
-                    <Link href={`/app/attempts/${a.attemptId}/result`} className="btn-secondary">
-                      Open Result
-                    </Link>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
+        <div className="academy-row section-title">
+          <h2>Quick practice</h2>
+        </div>
+        <div className="card" style={{ padding: 6 }}>
+          <Link className="list-row" href={quickHref}>
+            <span className="list-row__num">
+              <Glyph name="Practice" />
+            </span>
+            <span className="list-row__grow">
+              {quickTitle}
+              <small>{quickSubtitle}</small>
+            </span>
+            <Glyph name="next" />
+          </Link>
         </div>
       </main>
     </>

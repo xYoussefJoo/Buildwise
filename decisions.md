@@ -1,0 +1,4 @@
+﻿# Append-only decisions
+
+- 2026-12-28 | BW-019–021 repair scope | Implement catalog-driven Clean Code discovery, multi-module/version-safe backend selection, and durable version-pinned lesson resume. Keep work local and synthetic; stop before SOLID, commit, push, deployment, or invitations. Lead coordinates baseline and service ports; three bounded agents own backend, Web, and QA/performance files.
+- 2026-12-28 | Signup and course choice replaces invite-only learner entry | For local implementation/testing, allow new ordinary learner accounts with email/password, immediate course choice, and optional preferences/placement/consents. Do not claim, merge, or reassign any legacy/staff member identity; keep staff roles server-configured and legacy token auth fixture-only. No external email, production rollout, real member data, commit, or push. Preserve earlier BW-019–021 evidence unchanged.

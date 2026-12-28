@@ -197,3 +197,100 @@ Status: **Implemented and verified locally; not committed or pushed.**
 - The QA runner’s initial checks exposed rendering and timing defects. These were fixed before the green browser run. Browser session files are removed by runner cleanup; screenshots remain in the reported temp directory.
 - Shared workspace instructions were followed. The local skills inventory was consulted; TDD and browser QA guidance were applied. No unlisted skill, external service, live account, or protected content was used.
 - No commit, push, deployment, or external publication was performed.
+
+## BW-019–021 repair | 2026-12-28
+
+Status: **Implemented and verified locally. Not committed, pushed, deployed, or opened to learners.** Scope followed `Buildwise-Repair-Prompt.md`; no SOLID curriculum or real learner data was added.
+
+### Result and files
+
+- **BW-019:** Signed-in Dashboard → Roadmap → Code Review → Clean Code works through visible controls. The catalog lists both published modules in stable order. Direct links and the legacy review payload remain supported. Loading, empty, error, and retry states are present.
+- **BW-020:** The provider validates a registry keyed by slug/version, picks the latest published version for current reads, supports exact historical published reads, and rejects duplicate, malformed, unpublished, and unknown entries. Server-side expected findings resolve from the exact module version.
+- **BW-021:** Lesson progress is member-, slug-, and version-scoped, idempotent, and survives SQLite reopen. Resume continues at the next unfinished lesson; a matching owned unfinished challenge draft takes priority. Progress responses use `no-store`.
+- Changed backend/API: `app/src/Api/LearningEndpoints.cs`, `app/src/Application/Contracts.cs`, `app/src/Infrastructure/EmbeddedPublishedModuleProvider.cs`, `app/src/Infrastructure/SyntheticExpectedFindings.cs`, `app/src/Infrastructure/SyntheticLearnerContent.cs`.
+- Changed Web: Dashboard, roadmap, pillar, and module routes under `app/src/Web/src/app/app/`; `globals.css`, `layout.tsx`, new `favicon.ico`, and `src/lib/types.ts`.
+- Tests/tooling/contracts: `app/tests/Api.Integration/Program.cs`, `app/tests/Infrastructure/Program.cs`, new `PublishedModuleTests.cs`, `tools/browser-qa/{flow.template.js,run-bw15.ps1,README.md}`, new `tools/browser-qa/measure-local.ps1`, `tools/mvp-contract/contracts.test.mjs`, `docs/mvp/api-contracts.md`, this report, `plan-backend.md`, and append-only `decisions.md`.
+
+### Verification
+
+- `dotnet build app/src/Api --no-restore --nologo`: passed, 0 warnings/errors. All seven required suites passed sequentially: Api.Integration, Infrastructure, Application, Application/Identity, Application/Auth, PlacementScoring, Domain. Output included registry duplicate/publication/history checks; version/member progress isolation and SQLite reopen; catalog compatibility; idempotency; and owner denial.
+- Learner projection guard passed for 22 DTOs, log calls, and fixtures. Positive/negative controls passed. Clean Code Node tests: 2/2. Selected public contract tests: 5/5.
+- Web `typecheck`, `lint`, and production `build` passed. Next includes `/favicon.ico`. `git diff --check` passed with only LF-to-CRLF normalization warnings.
+- Final `powershell -NoProfile -File tools/browser-qa/run-bw15.ps1 -Production`: passed using ports 5188/3188, fresh temporary SQLite, and two synthetic accounts. First attempt `65bf0fd7-0627-4f10-b146-a2f52e1b7df7`, retry `98ee2c25-3ef1-41c7-841b-e1873ba2e1fd`, cross-member read 403, zero browser errors. It exercised visible and keyboard-only discovery with visible focus indicators, ten lessons, lesson reload/resume, draft resume, direct deep link, stale-tab conflict/reload, desktop 1440×900 and mobile 390×844. Layout shift was 0. Artifacts: `C:\Users\Youssef Gamal\AppData\Local\Temp\buildwise-bw15-5778ae80701c4c45a07107a1709e50c6`.
+
+### Performance and health
+
+Baseline was built from `76e0d53` in Windows 10.0.19045 / PowerShell 5.1.19041.6456 with Release API, production Next, synthetic auth, and a fresh temporary DB. Dashboard discovery was **blocked before repair** at Code Review, so no speedup is calculated; the baseline direct route reached lesson one in 196 ms.
+
+| Measurement | Baseline | Final production run |
+| --- | ---: | ---: |
+| Catalog cold | 16.8 ms / 271 B | 28.96 ms / 393 B |
+| Catalog warm, 5-sample median | 12.7 ms / 271 B | 10.2 ms / 393 B |
+| Module cold | 18.4 ms / 14,281 B | 16.87 ms / 14,281 B |
+| Module warm, 5-sample median | 9.7 ms / 14,281 B | 11.4 ms / 14,281 B |
+| Dashboard → first lesson | blocked | 453 ms |
+| Direct route → first lesson | 196 ms | 342 ms |
+
+A prior successful post-repair runs measured warm medians of 13.5/11.9 ms and 17.7/15.9 ms (catalog/module), while the final run measured 10.2/11.4 ms. These local samples vary; the final run is 2.5 ms faster for catalog and 1.7 ms slower for module than the single baseline median. Treat them as lab observations, not capacity evidence. Module bytes are unchanged; catalog grew 122 B to list the second module and version. The final journey saw 19 responses totaling 43,773 B. Duplicate paths: `/icon.svg` (3), `/api/v1/me` (3), `/api/v1/catalog` (2), `/app/roadmap/code-review` (2), `/app/modules/clean-code` (2).
+
+Health: **OK** — other-member access denied, member/version progress isolation, `no-store`, server-side scoring findings, unknown/unpublished versions unavailable, responsive viewport, keyboard-only route discovery with visible focus, zero browser errors. **CHECK** — full WCAG/axe review and production capacity, backup, and monitoring are unmeasured. **FIX** — none remaining from this repair.
+
+### Review, skills, and gates
+
+Three actual subagents owned .NET/backend, Web, and QA/performance; a fresh read-only review found no concrete correctness, privacy, or regression defect. Its keyboard discovery gap was closed with a production rerun that traverses Dashboard → Roadmap → Code Review → Clean Code by Tab/Enter and asserts a visible focus outline. Full WCAG/axe and runtime publication checks remain unverified. Local `tdd`, `browser-qa`, and `api-design` skill guidance was applied. Claude-specific `performance-security-health`, `performance-peak`, `web-design-guidelines`, and `design-taste-frontend` are unavailable as installed Codex skills, so manual evidence is reported without claiming those scans. `playwright-cli` was an available executable and was used; no skills/plugins were installed.
+
+Private-beta gates against the handoff's six milestones remain:
+
+1. **Requirements/design:** the overall approval and 18-view gate are separate; no additional founder sign-off or content clearance was created here.
+2. **Foundation:** local EF/SQLite and auth exist, but production email/auth delivery, hosting, backup, monitoring, and operations are unverified.
+3. **First vertical slice:** this repair closes the catalog/lesson discovery gap; cleared DD content, reviewer approval, and release approval are still outstanding.
+4. **Expand learning:** scenario/incident, agentic rubric workflow, disputes, and additional cleared modules were not implemented.
+5. **Improvement/hardening:** no full WCAG/security audit, backup/restore test, operational monitoring/capacity test, or full keyboard discovery review was performed.
+6. **Private beta:** no founder-approved release, verified senior content, beta dry run, limited invite plan, activation baseline, or four-week retest was completed.
+
+Shared `C:\Users\Youssef Gamal\.team` files were read but left untouched because the writable workspace is `N:\dev-workshop`. Work remains local and uncommitted per the prompt.
+
+## Signup and course-first local implementation | 2026-12-28
+
+### Result
+
+Implemented local email/password signup and login, member-safe cookie sessions, new-account email reservation against legacy/staff identities, published catalog access, and a signup-to-Courses experience. Account setup does not require placement, preferences, or consent. Challenge-specific preferences remain optional and inline. Legacy link routes are fixture-only. Both public and authenticated API behavior are documented in `docs/mvp/api-contracts.md`.
+
+### Files changed
+
+- API/application/persistence: auth endpoints and origin guard; session resolver and fixture link sender; password-account service; additive SQLite credential migration and member store; API registration and course catalog handling.
+- Web: signup/login forms and pages, safe return-path logic, auth API client, member gate, course/dashboard/roadmap/module and onboarding flows, proxy origin forwarding, styles and types.
+- Tests/contracts/docs: API integration and infrastructure coverage, `docs/mvp/api-contracts.md`, `tools/mvp-contract/contracts.test.mjs`, browser runner/flow/README, root `plan-backend.md`, and append-only `decisions.md`.
+
+### Evidence
+
+- Red evidence before API implementation: `signup expected 201, got 404`.
+- Debug and Release API builds passed with 0 warnings/errors.
+- Sequential .NET suites Api.Integration, Infrastructure, Application, Application/Identity, Application/Auth, PlacementScoring and Domain all passed. Integration covers concurrent duplicate signup, safe cookies/no-store, generic failures, staff identity reservation, session rotation/logout, fixture-only links, rate limiting, and login after API restart with the same temporary SQLite database. Infrastructure verifies migration preservation and prevention of legacy identity takeover.
+- Web owner handoff: `npm run typecheck` and `npm run lint` passed. Coordinator production `npm run build` passed and emitted `/sign-up`, `/sign-in`, `/app/roadmap`, and module routes. The final frontend handoff added a BFCache `/me` recheck and reported typecheck/lint green; coordinator reran the checks after that handoff.
+- `node --test tools/mvp-contract/contracts.test.mjs`: 8/8 passed. `node --test tools/mvp-contract/clean-code.test.mjs`: 2/2 passed. `check-learner-projection.test.ps1`: passed positive and negative controls. `git diff --check`: passed; Git emitted only expected LF-to-CRLF normalization warnings.
+- Independent read-only review found no local auth privacy or learner-flow defect. It flagged a production proxy concern: limits keyed by API `RemoteIpAddress` may put all learners behind one proxy in the same 10/minute bucket. Trusted proxy/client identity configuration is a rollout gate.
+
+### Browser gate and deviation
+
+The requested fresh production browser journey did not run to completion. The first invocation failed when Playwright could not create its daemon log under the user profile (`EPERM`). The permission-approved retry refused to start because port 3188 was already occupied. The runner's `finally` block stops all listeners on 3188 and 5188, including listeners it did not create. An additional run was rejected by automatic review because that action could terminate an unrelated service. I did not retry or intentionally stop another process. The earlier permission-approved invocation may have applied its broad cleanup to the pre-existing port listener; its owner was not identifiable from the available process inventory. Screenshots, responsive checks, keyboard journey and full browser acceptance are therefore not claimed for this change.
+
+### Scope and remaining checks
+
+No commit, push, deployment, real learners, email service, external account verification, or recovery service was used. Password recovery and email proof are not implemented; the interface states this plainly. Production HTTPS/cookie and reverse-proxy configuration, full WCAG/axe, production capacity, backup, and monitoring remain unverified. Start the local demo only after the occupied-port owner has been identified; use `/sign-up` then `/app/roadmap`.
+
+### 2026-12-28 Developer Academy API readiness
+Verification complete for the existing API. Antigravity owns Web. No implementation or contract changes. The sandbox blocked localhost (10013). The authorized local retry of `dotnet run --project app/tests/Api.Integration -c Release --no-restore` exited 0 with eight PASS lines including
+- PASS owner-only content and draft discovery, pin validation, SQLite draft recovery
+- PASS API HTTP two-member placement, 401/403/404/409, result and reflection privacy, deterministic scoring, SQLite restart, submit and logout replay
+
+Synthetic accounts and temporary SQLite only. Browser acceptance of the rebuilt frontend remains outstanding.
+
+### Academy handoff verification 2026-12-28
+Status: learner integration passed. Verified the current Web source in a separate temporary production build against Release .NET and fresh SQLite. No Web or backend source changes. QA changes are in tools/browser-qa/flow.template.js and run-bw15.ps1. The previous tests accepted 204 without a profile and did not require Playwright's success result. Added exact profile checks, keyboard pane switching, search, Home, theme and responsive captures. The first staging copy omitted SQLite DLLs. Restored those dependencies and corrected the runner to parse compact JSON before rerunning.
+
+- npm typecheck, lint and build each exited 0. Clean Code 2/2 and selected contract tests 10/10. PASS learner projection guard (22 DTOs, log calls and fixtures). PASS static learner guard positive and negative controls. git diff --check exited 0.
+- BW-015 PASS (production) [API=5189 Web=3189], exit 0. Playwright passed true, browserErrors [], ownerIsolationStatus 403. Signup to courses 1496 ms, course to lesson 210 ms, direct lesson 215 ms, one local run.
+- Verified course switch and resume, ten lessons, logout and login, preferences, draft recovery, stale 409 with local text still present, reload of newer draft, confirmed submission and replay, pending feedback, reflection, retry and progress. Checked overflow at 390/768/800/801/1024/1440 for signup, Explore, Home, review, feedback and progress.
+- Screenshots in %TEMP%/buildwise-bw15-4144eeb2102e415c9101f36943c2756a. No deployment, commit or changes to existing services.
+- Open UI risk for Antigravity: Reload Latest Draft replaces local findings after a 409 without a recovery copy. Test verifies preservation before explicit reload only. Authorized staff browser flow, complete visual parity, zoom and assistive technology were not tested. Prior API suite verified staff roles.

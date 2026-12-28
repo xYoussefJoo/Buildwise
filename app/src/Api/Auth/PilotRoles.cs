@@ -1,3 +1,4 @@
+using Buildwise.Application.Auth;
 using Buildwise.Application.Identity;
 using Buildwise.Infrastructure.Auth;
 
@@ -9,7 +10,7 @@ internal sealed class PilotRoles : IPilotRoles
     private readonly HashSet<string> admins;
     private readonly string[] reviewers;
 
-    public PilotRoles(IMemberDirectory directory)
+    public PilotRoles(IMemberDirectory directory, IPasswordCredentialStore credentials)
     {
         static IEnumerable<string> Addresses(string key) =>
             (Environment.GetEnvironmentVariable(key) ?? "")
@@ -17,10 +18,19 @@ internal sealed class PilotRoles : IPilotRoles
                 .Select(address => address.ToLowerInvariant()).Where(address => address.Contains('@'));
 
         var invited = Addresses("BUILDWISE_TEST_INVITES").ToHashSet();
-        admins = Addresses("BUILDWISE_TEST_ADMINS").Where(invited.Contains)
-            .Select(directory.GetOrCreate).ToHashSet();
-        reviewers = Addresses("BUILDWISE_TEST_REVIEWERS").Where(invited.Contains)
-            .Select(directory.GetOrCreate).Except(admins).Order(StringComparer.Ordinal).ToArray();
+        IEnumerable<string> Staff(string key)
+        {
+            foreach (var address in Addresses(key))
+            {
+                // Reserve the identity even if the invitation list is incomplete.
+                var id = directory.GetOrCreate(address);
+                if (invited.Contains(address) && credentials.Find(address) is null)
+                    yield return id;
+            }
+        }
+
+        admins = Staff("BUILDWISE_TEST_ADMINS").ToHashSet();
+        reviewers = Staff("BUILDWISE_TEST_REVIEWERS").Except(admins).Order(StringComparer.Ordinal).ToArray();
     }
 
     public string Role(string memberId) => admins.Contains(memberId) ? "admin" :

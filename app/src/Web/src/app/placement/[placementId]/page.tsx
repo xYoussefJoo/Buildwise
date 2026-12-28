@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { Banner } from "@/components/Banner";
+import { Glyph } from "@/components/BrandMark";
 import { DiffLineViewer, parseDiffLines } from "@/components/DiffLineViewer";
 import { AuthRequiredState, useMemberProfile } from "@/components/MemberGate";
 import { StatusPill } from "@/components/StatusPill";
@@ -137,7 +138,7 @@ export default function PlacementWorkspacePage() {
       setWorkspace(updated);
       setFindings(updated.findings);
       setDesignResponse(updated.designResponse);
-      setSaveBanner({ tone: "ok", text: "Placement draft saved to SQLite." });
+      setSaveBanner({ tone: "ok", text: "Placement draft saved." });
       return true;
     } catch (err) {
       setSaveBanner({
@@ -177,38 +178,45 @@ export default function PlacementWorkspacePage() {
   return (
     <>
       <AppShell mode="member" profile={profile} />
-      <div className="workspace-bar">
-        <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-          <h1 style={{ fontSize: "1.2rem" }}>
-            Placement Workspace {workspace ? <span className="mono">({workspace.formId})</span> : null}
-          </h1>
-          {workspace ? (
-            <StatusPill tone={isSubmitted ? "lavender" : "ok"} mono>
-              {workspace.status}
-            </StatusPill>
-          ) : null}
-        </div>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <button
-            type="button"
-            className="btn-secondary"
-            onClick={() => void handleSaveDraft()}
-            disabled={loading || isSubmitted || saving || submitting}
-          >
-            {saving ? "Saving..." : "Save Draft"}
-          </button>
-          <button
-            type="button"
-            className="btn-primary"
-            onClick={() => void handleSubmit()}
-            disabled={loading || isSubmitted || saving || submitting}
-          >
-            {submitting ? "Submitting..." : "Submit Placement"}
-          </button>
-        </div>
-      </div>
-
       <main id="main-content" className="container-wide">
+        <div style={{ marginBottom: 12 }}>
+          <Link href="/placement" className="text-link">
+            <Glyph name="back" />
+            <span>Skill check</span>
+          </Link>
+        </div>
+
+        <div className="workspace-bar">
+          <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+            <h1 style={{ fontSize: "clamp(24px, 2.5vw, 30px)" }}>
+              Placement Workspace {workspace ? <span className="mono">({workspace.formId})</span> : null}
+            </h1>
+            {workspace ? (
+              <StatusPill tone={isSubmitted ? "lavender" : "ok"} mono>
+                {workspace.status}
+              </StatusPill>
+            ) : null}
+          </div>
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => void handleSaveDraft()}
+              disabled={loading || isSubmitted || saving || submitting}
+            >
+              {saving ? "Saving…" : "Save Draft"}
+            </button>
+            <button
+              type="button"
+              className="btn-primary"
+              onClick={() => void handleSubmit()}
+              disabled={loading || isSubmitted || saving || submitting}
+            >
+              {submitting ? "Submitting…" : "Submit Placement"}
+            </button>
+          </div>
+        </div>
+
         {loadError ? (
           <Banner
             tone="danger"
@@ -254,16 +262,9 @@ export default function PlacementWorkspacePage() {
                 </span>
                 <span className="pill pill-lavender">category: correctness</span>
               </div>
-              <div
-                style={{
-                  padding: "12px 14px",
-                  background: "var(--bw-surface-canvas)",
-                  borderBottom: "1px solid var(--bw-border-subtle)",
-                  fontSize: 13.5,
-                }}
-              >
+              <p className="small muted" style={{ padding: "12px 18px 0", margin: 0 }}>
                 <strong>Brief:</strong> {workspace.brief}
-              </div>
+              </p>
               <DiffLineViewer
                 file={workspace.file}
                 selectedFrom={fromLine}
@@ -277,13 +278,13 @@ export default function PlacementWorkspacePage() {
               />
             </section>
 
-            <section style={{ display: "grid", gap: 16 }}>
+            <section style={{ display: "grid", gap: 18 }}>
               <div className="card">
-                <h2 style={{ marginBottom: 10 }}>
-                  {editingIndex !== null ? `Edit Finding #${editingIndex + 1}` : "Add Correctness Finding"}
+                <h2 style={{ marginBottom: 12 }}>
+                  {editingIndex !== null ? `Edit Finding #${editingIndex + 1}` : "Add correctness finding"}
                 </h2>
                 <form onSubmit={addOrUpdateFinding} noValidate>
-                  <div className="grid-2">
+                  <div className="grid-2" style={{ gap: 10 }}>
                     <div className="field">
                       <label htmlFor="pl-from">From line</label>
                       <input
@@ -359,15 +360,7 @@ export default function PlacementWorkspacePage() {
                   <div style={{ display: "grid", gap: 8 }}>
                     {findings.map((f, idx) => (
                       <div key={`${f.file}-${f.fromLine}-${f.toLine}-${idx}`} className="card-subtle">
-                        <div
-                          style={{
-                            display: "flex",
-                            justifyContent: "space-between",
-                            alignItems: "center",
-                            gap: 8,
-                            marginBottom: 4,
-                          }}
-                        >
+                        <div className="academy-row" style={{ marginBottom: 4, flexWrap: "wrap" }}>
                           <span className="mono small" style={{ fontWeight: 700 }}>
                             {f.file} L{f.fromLine}
                             {f.toLine !== f.fromLine ? `–${f.toLine}` : ""} · {f.category}

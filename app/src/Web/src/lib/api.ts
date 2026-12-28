@@ -3,7 +3,6 @@ import type {
   AdminReviewsDto,
   ApiProblem,
   AttemptDto,
-  AuthSessionDto,
   CatalogResponseDto,
   ContentProjectionDto,
   DraftPageDto,
@@ -18,7 +17,6 @@ import type {
   PlacementWorkspaceDto,
   ProgressDto,
   ReflectionReceiptDto,
-  RequestLinkResult,
   ResultDto,
   Track,
 } from "./types";
@@ -38,17 +36,36 @@ export class ApiError extends Error {
 }
 
 async function parseError(response: Response): Promise<ApiError> {
-  const fallback = `Request failed (${response.status})`;
+  const fallback = "We couldn't complete this request. Try again in a moment.";
   try {
     const contentType = response.headers.get("content-type") ?? "";
     if (contentType.includes("json")) {
       const payload = (await response.json()) as ApiProblem;
       const code = payload.code || (response.status === 401 ? "unauthenticated" : "request_failed");
-      const detail = payload.detail || payload.title || fallback;
+      const safeDetails: Record<string, string> = {
+        invalid_credentials: "Email or password is incorrect.",
+        account_unavailable: "An account could not be created with this email. Try signing in or use another email.",
+        invalid_request: "Check the information and try again.",
+        rate_limited: "Too many attempts. Wait a little and try again.",
+        unauthenticated: "Please sign in to continue.",
+        upstream_unavailable: "Buildwise is temporarily unavailable. Try again in a moment.",
+        not_found: "That item is not available.",
+        revision_conflict: "This draft changed in another tab. Reload the latest draft and try again.",
+        attempt_conflict: "This draft changed in another tab. Reload the latest draft and try again.",
+        content_unavailable: "This exercise version is temporarily unavailable.",
+        result_unavailable: "Your result is not ready yet.",
+        cross_site_request: "This request was blocked for your security. Reload the page and try again.",
+      };
+      const detail = safeDetails[code] || (response.status === 409
+        ? "This item changed. Reload it and try again."
+        : response.status === 422
+          ? "Review the information and try again."
+          : response.status === 404
+            ? "That item is not available."
+            : fallback);
       return new ApiError(response.status, code, detail);
     }
-    const text = (await response.text()).trim();
-    return new ApiError(response.status, "request_failed", text || fallback);
+    return new ApiError(response.status, "request_failed", fallback);
   } catch {
     return new ApiError(response.status, "request_failed", fallback);
   }
@@ -60,12 +77,17 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
     headers.set("content-type", "application/json");
   }
 
-  const response = await fetch(path, {
-    ...init,
-    headers,
-    credentials: "same-origin",
-    cache: "no-store",
-  });
+  let response: Response;
+  try {
+    response = await fetch(path, {
+      ...init,
+      headers,
+      credentials: "same-origin",
+      cache: "no-store",
+    });
+  } catch {
+    throw new ApiError(503, "upstream_unavailable", "Buildwise is temporarily unavailable. Try again in a moment.");
+  }
 
   if (!response.ok) {
     throw await parseError(response);
@@ -75,22 +97,38 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
     return undefined as T;
   }
 
-  return (await response.json()) as T;
+  const text = await response.text();
+  if (!text.trim()) {
+    return undefined as T;
+  }
+
+  return JSON.parse(text) as T;
+}
+
+function isMemberProfile(value: unknown): value is MemberProfileDto {
+  return Boolean(
+    value &&
+      typeof value === "object" &&
+      "role" in value &&
+      typeof (value as { role?: unknown }).role === "string",
+  );
 }
 
 export const api = {
-  requestLink(address: string): Promise<RequestLinkResult> {
-    return apiFetch<RequestLinkResult>("/api/v1/auth/request-link", {
+  async signUp(input: { email: string; password: string }): Promise<MemberProfileDto> {
+    const profile = await apiFetch<MemberProfileDto | undefined>("/api/v1/auth/signup", {
       method: "POST",
-      body: JSON.stringify({ email: address }),
+      body: JSON.stringify(input),
     });
+    return isMemberProfile(profile) ? profile : api.me();
   },
 
-  consumeLink(token: string): Promise<AuthSessionDto> {
-    return apiFetch<AuthSessionDto>("/api/v1/auth/consume-link", {
+  async login(input: { email: string; password: string }): Promise<MemberProfileDto> {
+    const profile = await apiFetch<MemberProfileDto | undefined>("/api/v1/auth/login", {
       method: "POST",
-      body: JSON.stringify({ token }),
+      body: JSON.stringify(input),
     });
+    return isMemberProfile(profile) ? profile : api.me();
   },
 
   logout(): Promise<void> {

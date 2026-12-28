@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./academy.css";
 
 export const metadata: Metadata = {
-  title: "Buildwise — Engineering Practice & Review Workbench",
-  description:
-    "Private invite-only engineering judgment practice: visual lessons, Daily Diff reviews, unseen placements, and human scoring.",
+  title: "Buildwise — Developer Academy",
+  description: "Choose a course, learn through real code reviews, and keep your progress.",
+  icons: { icon: "/icon.svg" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body>
         <a className="skip-link" href="#main-content">
           Skip to main content

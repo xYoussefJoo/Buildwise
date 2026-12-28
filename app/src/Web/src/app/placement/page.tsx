@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { Banner } from "@/components/Banner";
+import { Glyph } from "@/components/BrandMark";
 import { AuthRequiredState, useMemberProfile } from "@/components/MemberGate";
 import { StatusPill } from "@/components/StatusPill";
 import { api, ApiError } from "@/lib/api";
@@ -76,18 +77,25 @@ export default function PlacementBriefPage() {
     <>
       <AppShell mode="member" profile={profile} />
       <main id="main-content" className="container-narrow">
+        <div style={{ marginBottom: 16 }}>
+          <Link href="/app/progress" className="text-link">
+            <Glyph name="back" />
+            <span>Progress</span>
+          </Link>
+        </div>
+
         <div className="page-header">
           <div>
-            <h1>Unseen Placement Assessment</h1>
-            <p className="muted" style={{ margin: "6px 0 0" }}>
-              Fresh balanced A/B forms calibrated independently from practice exercises.
+            <h1>Optional skill check</h1>
+            <p className="muted">
+              Fresh balanced A/B placement calibrated independently from practice exercises.
             </p>
           </div>
           <StatusPill tone="lavender">Human Design Review Required</StatusPill>
         </div>
 
-        <Banner tone="lavender" title="Cohort P1/P2 and public DD-001 are never reused">
-          App placements assign an unseen A/B form for your track and enforce a provisional 28-day retest interval.
+        <Banner tone="lavender" title="Separate from course completion">
+          Skill checks assign an unseen A/B form for your track and enforce a provisional 28-day retest interval.
           Catch count is deterministic; qualitative design score (0–10) and Junior/Mid recommendation stay{" "}
           <code className="mono">pending_design_review</code> until reviewed by a human.
         </Banner>
@@ -114,7 +122,7 @@ export default function PlacementBriefPage() {
         ) : null}
 
         <form onSubmit={handleStart} className="card" noValidate>
-          <h2 style={{ marginBottom: 12 }}>Placement Rules &amp; Configuration</h2>
+          <h2 style={{ marginBottom: 12 }}>Placement configuration</h2>
           <ul className="muted" style={{ marginTop: 0, marginBottom: 18, paddingLeft: 20 }}>
             <li>Work without external AI assistants so baseline evidence remains valid.</li>
             <li>Report correctness defects with category <code className="mono">correctness</code> and 1-based lines.</li>
@@ -123,14 +131,14 @@ export default function PlacementBriefPage() {
 
           <div className="grid-2">
             <div className="field">
-              <label htmlFor="pl-track">Track</label>
+              <label htmlFor="pl-track">Language</label>
               <select id="pl-track" value={track} onChange={(e) => setTrack(e.target.value as Track)}>
                 <option value="ts">TypeScript / Node (ts)</option>
                 <option value="dotnet">C# / .NET (dotnet)</option>
               </select>
             </div>
             <div className="field">
-              <label htmlFor="pl-level">Target Level</label>
+              <label htmlFor="pl-level">Target level</label>
               <select id="pl-level" value={level} onChange={(e) => setLevel(e.target.value as Level)}>
                 <option value="junior">Junior</option>
                 <option value="mid">Mid</option>
@@ -140,8 +148,8 @@ export default function PlacementBriefPage() {
 
           <label
             htmlFor="pl-confirm"
-            className="card-subtle"
-            style={{ display: "flex", gap: 12, alignItems: "flex-start", marginBottom: 12, cursor: "pointer" }}
+            className="tip-box"
+            style={{ display: "flex", gap: 12, alignItems: "flex-start", marginBottom: 16, cursor: "pointer" }}
           >
             <input
               id="pl-confirm"
@@ -168,21 +176,21 @@ export default function PlacementBriefPage() {
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
             <button type="submit" className="btn-primary" disabled={starting}>
               {starting
-                ? "Assigning placement..."
+                ? "Assigning placement…"
                 : activePlacement
                   ? "Resume / Start Placement"
-                  : "Start Unseen Placement"}
+                  : "Start Skill Check"}
             </button>
             <Link href="/app" className="btn-secondary">
-              Back to Dashboard
+              Back to Home
             </Link>
           </div>
         </form>
 
         {progress && progress.placements.length > 0 ? (
-          <section className="card" style={{ marginTop: 18 }} aria-labelledby="pl-hist-head">
-            <h2 id="pl-hist-head" style={{ marginBottom: 12 }}>
-              Your Placement History
+          <section className="card" style={{ marginTop: 22 }} aria-labelledby="pl-hist-head">
+            <h2 id="pl-hist-head" style={{ marginBottom: 14 }}>
+              Your placement history
             </h2>
             <div className="table-wrap">
               <table className="data-table">

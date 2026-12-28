@@ -39,10 +39,8 @@ public sealed class SqliteOnboarding(string path) : IOnboarding
                 WHERE MemberId = {owner} AND PolicyVersion = {CurrentVersion} GROUP BY Purpose)
             ORDER BY Purpose
             """).ToList();
-        // Completing onboarding requires a decision for both purposes, never opt-in.
-        var ready = profile is { Track: not null, Level: not null } && consents.Count == 2;
         return new("member", profile?.Track, profile?.Level, profile?.Goal, consents,
-            ready ? "active" : "onboarding", false);
+            "active", false);
     }
 
     public void Update(string owner, UpdatePreferences change)

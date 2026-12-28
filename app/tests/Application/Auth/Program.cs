@@ -69,7 +69,7 @@ try
     profile.Update("one", new(null, "mid", null));
     profile.Record("one", new("contentReuse", "v1", true));
     profile.Record("one", new("contentReuse", "v1", false));
-    if (profile.Read("one").Status != "onboarding") throw new Exception("missing consent ignored");
+    if (profile.Read("one").Status != "active") throw new Exception("optional consent blocked access");
     profile.Record("one", new("claudeScoring", "v1", true));
     var restored = new SqliteOnboarding(path).Read("one");
     if (restored is not { Role: "member", Status: "active", Goal: "Practice", Track: "ts", Level: "mid", AiScoringEnabled: false }

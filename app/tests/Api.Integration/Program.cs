@@ -14,8 +14,10 @@ var start = new ProcessStartInfo("dotnet")
     RedirectStandardOutput = true
 };
 start.Environment["BUILDWISE_TEST_LINK_SINK"] = sink;
-start.Environment["BUILDWISE_TEST_INVITES"] = "one@example.invalid,two@example.invalid,review@example.invalid,admin@example.invalid";
-start.Environment["BUILDWISE_TEST_ADMINS"] = "admin@example.invalid";
+start.Environment["BUILDWISE_ENABLE_TEST_LINKS"] = "true";
+start.Environment["BUILDWISE_WEB_ORIGIN"] = "https://buildwise.integration.test";
+start.Environment["BUILDWISE_TEST_INVITES"] = "one@example.invalid,two@example.invalid,course-learner@example.invalid,review@example.invalid,admin@example.invalid";
+start.Environment["BUILDWISE_TEST_ADMINS"] = "admin@example.invalid,reserved@example.invalid";
 start.Environment["BUILDWISE_TEST_REVIEWERS"] = "review@example.invalid";
 start.Environment["BUILDWISE_DB_PATH"] = database;
 start.Environment["Logging__LogLevel__Microsoft.Hosting.Lifetime"] = "Information";
@@ -45,7 +47,7 @@ async Task StopServer()
 
 try
 {
-    var address = await StartServer();
+    Uri address = await StartServer();
     var ownerCookies = new CookieContainer();
     var otherCookies = new CookieContainer();
     HttpClient Client(CookieContainer? cookies = null) =>
@@ -60,6 +62,104 @@ try
     const string placements = root + "/placements/start";
     var placement = new { track = "ts", level = "junior" };
     await Expect(guest.GetAsync("/health"), 200);
+    var publicCatalog = await Expect(guest.GetAsync("/api/v1/catalog"), 200);
+    Check(publicCatalog.Headers.CacheControl?.NoStore == true, "public catalog is safe and not cached");
+    await Expect(guest.GetAsync("/api/v1/modules/clean-code"), 401);
+
+    // Self-service account contracts: no token or invitation variables are involved.
+    await Expect(guest.PostAsJsonAsync(auth + "/signup", new
+    {
+        email = "admin@example.invalid",
+        password = "would claim a staff identity"
+    }), 409);
+
+    using var passwordAccount = Client(new CookieContainer());
+    const string passwordEmail = "course-learner@example.invalid";
+    const string password = "  long passphrase 42  ";
+    await Expect(guest.PostAsJsonAsync(auth + "/request-link", new { email = passwordEmail }), 200);
+    var pendingToken = File.ReadAllText(sink);
+    Check(pendingToken.Length > 0, "link pending before signup");
+    File.WriteAllText(sink, "");
+    var signupResponse = await passwordAccount.PostAsJsonAsync(auth + "/signup", new
+    {
+        email = passwordEmail,
+        password,
+        role = "admin"
+    });
+    Check((int)signupResponse.StatusCode == 201, $"signup expected 201, got {(int)signupResponse.StatusCode}");
+    Check((await signupResponse.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("role").GetString() == "member", "signup member profile");
+    var signupCookie = signupResponse.Headers.GetValues("Set-Cookie").Single();
+    Check(signupCookie.StartsWith("bw_session=") && signupCookie.Contains("httponly", StringComparison.OrdinalIgnoreCase)
+        && signupCookie.Contains("samesite=strict", StringComparison.OrdinalIgnoreCase)
+        && signupCookie.Contains("path=/api/v1", StringComparison.OrdinalIgnoreCase), "signup cookie flags and scope");
+    Check(signupResponse.Headers.CacheControl?.NoStore == true, "signup response must not be cached");
+    var firstPasswordSession = signupCookie.Split(';')[0]["bw_session=".Length..];
+    var profile = await Json(passwordAccount.GetAsync(root + "/me"));
+    Check(profile.GetProperty("role").GetString() == "member"
+        && profile.GetProperty("status").GetString() == "active" && profile.GetProperty("consents").GetArrayLength() == 0,
+        "learner active without consent");
+    var challenge = await Field(await Expect(passwordAccount.PostAsJsonAsync(attempts,
+        new { contentStableId = "sample", contentVersion = 1, kind = "DailyDiff" }), 201), "id");
+    await Expect(passwordAccount.GetAsync($"{attempts}/{challenge}/content"), 200);
+    await Expect(passwordAccount.PutAsJsonAsync(root + "/modules/clean-code/lessons/clean-code-01/completion",
+        new { version = 1, completed = true }), 200);
+    await Expect(passwordAccount.PatchAsJsonAsync(root + "/me/preferences", new { track = "ts" }), 200);
+    var shortPassword = await Expect(guest.PostAsJsonAsync(auth + "/signup", new { email = "short@example.invalid", password = "short" }), 400);
+    Check(shortPassword.Headers.CacheControl?.NoStore == true, "invalid signup response must not be cached");
+
+    using var crossSite = Client();
+    crossSite.DefaultRequestHeaders.Add("Origin", "https://attacker.example");
+    var blockedOrigin = await Expect(crossSite.PostAsJsonAsync(auth + "/signup", new { email = "forged@example.invalid", password }), 403);
+    Check((await blockedOrigin.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString() == "cross_site_request",
+        "cross-site cookie mutation rejected");
+
+    await Expect(passwordAccount.PostAsJsonAsync(auth + "/signup", new { email = "  COURSE-learner@example.invalid ", password }), 409);
+    var genericFailure = await Expect(passwordAccount.PostAsJsonAsync(auth + "/login", new { email = passwordEmail, password = "incorrect password" }), 401);
+    Check(genericFailure.Headers.CacheControl?.NoStore == true, "invalid login response must not be cached");
+    var genericFailureBody = await genericFailure.Content.ReadFromJsonAsync<JsonElement>();
+    Check(genericFailureBody.GetProperty("code").GetString() == "invalid_credentials", "login failure has generic code");
+    await Expect(passwordAccount.PostAsJsonAsync(auth + "/login", new { email = passwordEmail, password = password.Trim() }), 401);
+    await Expect(passwordAccount.PostAsJsonAsync(auth + "/login", new { email = passwordEmail, password = new string('x', 129) }), 401);
+    var loggedIn = await Expect(passwordAccount.PostAsJsonAsync(auth + "/login", new { email = passwordEmail, password }), 200);
+    Check((await loggedIn.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("role").GetString() == "member", "login member profile");
+    var secondPasswordSession = loggedIn.Headers.GetValues("Set-Cookie").Single().Split(';')[0]["bw_session=".Length..];
+    Check(firstPasswordSession != secondPasswordSession, "authentication must rotate the session");
+    using var oldPasswordSession = Client();
+    oldPasswordSession.DefaultRequestHeaders.Authorization = new("Bearer", firstPasswordSession);
+    await Expect(oldPasswordSession.GetAsync(root + "/me"), 401);
+    var logoutPassword = await Expect(passwordAccount.PostAsync(auth + "/logout", null), 204);
+    Check(logoutPassword.Headers.GetValues("Set-Cookie").Single().StartsWith("bw_session=;"), "password logout clears cookie");
+    await Expect(passwordAccount.GetAsync(root + "/me"), 401);
+    await Expect(guest.PostAsJsonAsync(auth + "/signup", new { email = "admin@example.invalid", password }), 409);
+
+    using var fallbackIdentifierAccount = Client(new CookieContainer());
+    await Expect(fallbackIdentifierAccount.PostAsJsonAsync(auth + "/signup", new
+    {
+        email = "invalid@example.invalid",
+        password
+    }), 201);
+    var malformedLogin = await Expect(fallbackIdentifierAccount.PostAsJsonAsync(auth + "/login", new
+    {
+        email = "not an email",
+        password
+    }), 401);
+    Check((await malformedLogin.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString() == "invalid_credentials",
+        "malformed login email cannot normalize to a valid user's identifier");
+
+    using var racingSignupA = Client(new CookieContainer());
+    using var racingSignupB = Client(new CookieContainer());
+    var duplicateRace = await Task.WhenAll(
+        racingSignupA.PostAsJsonAsync(auth + "/signup", new { email = "racing@example.invalid", password }),
+        racingSignupB.PostAsJsonAsync(auth + "/signup", new { email = "racing@example.invalid", password }));
+    Check(duplicateRace.Count(response => response.StatusCode == HttpStatusCode.Created) == 1
+        && duplicateRace.Count(response => response.StatusCode == HttpStatusCode.Conflict) == 1,
+        "concurrent duplicate signup creates exactly one identity");
+
+    await Expect(fallbackIdentifierAccount.GetAsync($"{attempts}/{challenge}/content"), 403);
+    await Expect(guest.PostAsJsonAsync(auth + "/consume-link", new { token = pendingToken }), 400);
+    await Expect(guest.PostAsJsonAsync(auth + "/request-link", new { email = passwordEmail }), 200);
+    Check(File.ReadAllText(sink).Length == 0, "password account link suppressed");
+    await Expect(guest.PostAsJsonAsync(auth + "/signup", new { email = "RESERVED@example.invalid", password }), 409);
     var denied = await Expect(guest.PostAsJsonAsync(placements, placement), 401);
     var error = await denied.Content.ReadFromJsonAsync<JsonElement>();
     Check(error.GetProperty("code").GetString() == "unauthenticated" && !string.IsNullOrEmpty(error.GetProperty("detail").GetString()), "401 body");
@@ -72,10 +172,15 @@ try
         var token = File.ReadAllText(sink).Trim();
         Check(token.Length > 0, "test sink");
         var result = await Expect(client.PostAsJsonAsync(auth + "/consume-link", new { token }), 200);
-        var cookie = result.Headers.GetValues("Set-Cookie").Single().ToLowerInvariant();
-        Check(cookie.StartsWith("bw_session=") && cookie.Contains("httponly") && cookie.Contains("samesite=strict"), "cookie flags");
+        var cookie = result.Headers.GetValues("Set-Cookie").Single();
+        var lowerCookie = cookie.ToLowerInvariant();
+        Check(lowerCookie.StartsWith("bw_session=") && lowerCookie.Contains("httponly")
+            && lowerCookie.Contains("samesite=strict") && lowerCookie.Contains("path=/api/v1"), "cookie flags");
+        var responseBody = await result.Content.ReadFromJsonAsync<JsonElement>();
+        Check(!responseBody.TryGetProperty("sessionId", out _) && !responseBody.TryGetProperty("memberId", out _)
+            && !responseBody.TryGetProperty("email", out _), "test-link response must not expose session credentials");
         await Expect(client.PostAsJsonAsync(auth + "/consume-link", new { token }), 400);
-        return await Field(result, "sessionId");
+        return cookie.Split(';')[0]["bw_session=".Length..];
     }
 
     await Expect(guest.PostAsJsonAsync(auth + "/request-link", new { email = "outside@example.invalid" }), 200);
@@ -94,7 +199,7 @@ try
     foreach (var purpose in new[] { "contentReuse", "claudeScoring" })
         await Expect(owner.PostAsJsonAsync(root + "/me/consents", new { purpose, policyVersion = "v1", granted = false }), 200);
     Check((await Json(owner.GetAsync(root + "/me"))).GetProperty("status").GetString() == "active", "profile incomplete");
-    Check((await Json(other.GetAsync(root + "/me"))).GetProperty("status").GetString() == "onboarding", "foreign profile");
+    Check((await Json(other.GetAsync(root + "/me"))).GetProperty("track").ValueKind == JsonValueKind.Null, "foreign profile");
     async Task<string> Form(HttpClient client) => await Field(await Expect(client.PostAsJsonAsync(placements, placement), 200), "placementId");
     var first = await Form(owner);
     var independent = await Form(guest);
@@ -109,8 +214,29 @@ try
         placementResult.GetProperty("designScore").ValueKind == JsonValueKind.Null &&
         placementResult.GetProperty("recommendation").ValueKind == JsonValueKind.Null, "premature recommendation");
     await Expect(owner.PostAsJsonAsync(placements, placement), 422);
+    var catalog = await Json(owner.GetAsync(root + "/catalog"));
+    Check(catalog.GetProperty("items").GetArrayLength() == 1, "single catalog pillar");
+    var codeReview = catalog.GetProperty("items")[0];
+    Check(codeReview.GetProperty("slug").GetString() == "code-review" &&
+        codeReview.GetProperty("topics").EnumerateArray().Select(x => x.GetString()).SequenceEqual(["testing", "clean-code"]),
+        "Code Review catalog metadata");
+    var catalogModules = codeReview.GetProperty("modules").EnumerateArray().ToArray();
+    Check(catalogModules.Select(x => x.GetProperty("slug").GetString()).SequenceEqual(["clean-code", "how-senior-engineers-review-code"]),
+        "catalog includes both modules once in stable order");
+    Check(catalogModules[0].GetProperty("title").GetString() == "Clean Code: Order Discounts" &&
+        catalogModules[0].GetProperty("status").GetString() == "published" &&
+        catalogModules[0].GetProperty("synthetic").GetBoolean() && catalogModules[0].GetProperty("version").GetInt32() == 1,
+        "catalog exposes safe Clean Code metadata and version");
+    Check(catalogModules[1].GetProperty("title").GetString() == "How Senior Engineers Review Code" &&
+        catalogModules[1].GetProperty("version").GetInt32() == 1, "legacy review metadata remains published");
     await Expect(owner.GetAsync(root + "/catalog"), 200);
-    await Expect(owner.GetAsync(root + "/modules/how-senior-engineers-review-code"), 200);
+    var legacyModule = await Json(owner.GetAsync(root + "/modules/how-senior-engineers-review-code"));
+    Check(legacyModule.GetProperty("steps").GetArrayLength() == 4 &&
+        legacyModule.GetProperty("steps")[0].GetProperty("title").GetString() == "Infer intent" &&
+        legacyModule.GetProperty("steps")[3].GetProperty("title").GetString() == "Propose a test" &&
+        legacyModule.GetProperty("practice").GetString() == "/api/v1/exercises?type=dailyDiff",
+        "legacy lesson payload and local progression steps remain compatible");
+    await Expect(owner.GetAsync(root + "/modules/not-published"), 404);
     using var anonymous = Client();
     await Expect(anonymous.GetAsync(root + "/modules/clean-code/progress?version=1"), 401);
     var cleanCode = await Json(owner.GetAsync(root + "/modules/clean-code"));
@@ -121,8 +247,12 @@ try
     await Expect(owner.PutAsJsonAsync(root + "/modules/clean-code/lessons/unknown/completion", new { version = 1, completed = true }), 404);
     var moduleProgressPath = root + "/modules/clean-code/progress?version=1";
     var emptyModuleProgress = await Json(owner.GetAsync(moduleProgressPath));
-    Check(emptyModuleProgress.GetProperty("completedLessonIds").GetArrayLength() == 0, "empty lesson progress");
+    Check(emptyModuleProgress.GetProperty("version").GetInt32() == 1 &&
+        emptyModuleProgress.GetProperty("completedLessonIds").GetArrayLength() == 0, "empty lesson progress");
     await Expect(owner.PutAsJsonAsync(root + "/modules/clean-code/lessons/clean-code-01/completion", new { version = 1, completed = true }), 200);
+    var repeatedCompletion = await Json(owner.PutAsJsonAsync(root + "/modules/clean-code/lessons/clean-code-01/completion", new { version = 1, completed = true }));
+    Check(repeatedCompletion.GetProperty("completedLessonIds").EnumerateArray().Count() == 1,
+        "repeated completion is idempotent");
     Check((await Json(other.GetAsync(moduleProgressPath))).GetProperty("completedLessonIds").GetArrayLength() == 0, "foreign module progress");
     await Expect(owner.GetAsync(root + "/exercises?track=go"), 400);
     Check((await Json(owner.GetAsync(root + "/progress"))).GetProperty("sampleSize").GetInt32() == 0, "fabricated progress");
@@ -239,8 +369,23 @@ try
     var savedId = await Field(await Expect(owner.PostAsJsonAsync(attempts, sample), 201), "id");
     await Expect(owner.PutAsJsonAsync($"{attempts}/{savedId}/draft", new { draft.findings, revision = 0 }), 200);
     await StopServer();
+    start.Environment["BUILDWISE_TEST_ADMINS"] += "," + passwordEmail;
     Check(File.Exists(database), "SQLite database missing");
     address = await StartServer();
+    using var restartedPassword = Client(new CookieContainer());
+    var persistedLogin = await Expect(restartedPassword.PostAsJsonAsync(auth + "/login", new
+    {
+        email = passwordEmail,
+        password
+    }), 200);
+    Check((await persistedLogin.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("role").GetString() == "member"
+        && (await Json(restartedPassword.GetAsync(root + "/me"))).GetProperty("role").GetString() == "member",
+        "password credential and ordinary role survive API restart");
+    var savedProfile = await Json(restartedPassword.GetAsync(root + "/me"));
+    Check(savedProfile.GetProperty("track").GetString() == "ts" && savedProfile.GetProperty("consents").GetArrayLength() == 0
+        && (await Json(restartedPassword.GetAsync(moduleProgressPath))).GetProperty("completedLessonIds").GetArrayLength() == 1,
+        "preferences and progress persist without consent");
+    Console.WriteLine("PASS learner signup, challenge isolation, link separation, rotation, restart and optional preferences");
     using var resumedOwner = Client(ownerCookies);
     using var resumedOther = Client(otherCookies);
     using var resumedGuest = Client();
@@ -370,6 +515,57 @@ try
     await Expect(resumedGuest.PostAsync(auth + "/logout", null), 204);
     await Expect(resumedOther.GetAsync(path), 401);
     Console.WriteLine("PASS API HTTP two-member placement, 401/403/404/409, result and reflection privacy, deterministic scoring, SQLite restart, submit and logout replay");
+
+    var rateLimited = false;
+    using var rateClient = Client();
+    for (var attempt = 0; attempt < 20; attempt++)
+    {
+        var response = await rateClient.PostAsJsonAsync(auth + "/login", new { email = passwordEmail, password = "wrong repeated password" });
+        if (response.StatusCode != HttpStatusCode.TooManyRequests) continue;
+        Check(response.Content.Headers.ContentType?.MediaType == "application/problem+json", "429 ProblemDetails");
+        await Expect(rateClient.PostAsJsonAsync(auth + "/LOGIN/", new { email = passwordEmail, password }), 429);
+        rateLimited = true;
+        Check(response.Headers.RetryAfter is not null && response.Headers.CacheControl?.NoStore == true,
+            "rate-limit response includes Retry-After and is not cached");
+        break;
+    }
+    Check(rateLimited, "repeated password login attempts are rate limited");
+    Console.WriteLine("PASS signup/login rate limit returns no-store 429 with Retry-After");
+
+    await StopServer();
+    start.Environment.Remove("BUILDWISE_ENABLE_TEST_LINKS");
+    start.Environment.Remove("BUILDWISE_TEST_LINK_SINK");
+    start.Environment.Remove("BUILDWISE_TEST_INVITES");
+    start.Environment.Remove("BUILDWISE_TEST_ADMINS");
+    start.Environment.Remove("BUILDWISE_TEST_REVIEWERS");
+    var disabledDatabase = database + ".no-links";
+    start.Environment["BUILDWISE_DB_PATH"] = disabledDatabase;
+    address = await StartServer();
+    using var noFixtureLinks = Client();
+    using var malformed = new StringContent("{", System.Text.Encoding.UTF8, "application/json");
+    var badJson = await Expect(noFixtureLinks.PostAsync(auth + "/login", malformed), 400);
+    Check(badJson.Content.Headers.ContentType?.MediaType == "application/problem+json", "malformed JSON ProblemDetails");
+    await Expect(noFixtureLinks.PostAsJsonAsync(auth + "/signup", new { email = passwordEmail, password }), 201);
+    await Expect(noFixtureLinks.PostAsJsonAsync(auth + "/signup", new { email = "long@example.invalid", password = new string('x', 129) }), 400);
+    foreach (var length in new[] { 12, 128 })
+    {
+        var boundary = new { email = $"boundary{length}@example.invalid", password = new string('x', length) };
+        await Expect(noFixtureLinks.PostAsJsonAsync(auth + "/signup", boundary), 201);
+        await Expect(noFixtureLinks.PostAsJsonAsync(auth + "/login", boundary), 200);
+    }
+    var unknown = await Expect(noFixtureLinks.PostAsJsonAsync(auth + "/login", new { email = "absent@example.invalid", password }), 401);
+    var unknownBody = await unknown.Content.ReadFromJsonAsync<JsonElement>();
+    foreach (var key in new[] { "code", "detail", "title" })
+        Check(unknownBody.GetProperty(key).GetString() == genericFailureBody.GetProperty(key).GetString(), "generic login errors");
+    var hiddenRequestLink = await noFixtureLinks.PostAsJsonAsync(auth + "/request-link", new { email = "someone@example.invalid" });
+    Check((int)hiddenRequestLink.StatusCode == 404 && hiddenRequestLink.Headers.CacheControl?.NoStore == true,
+        "legacy link request endpoint must be absent outside explicit isolated fixtures");
+    var hiddenConsumeLink = await noFixtureLinks.PostAsJsonAsync(auth + "/consume-link", new { token = "not-a-token" });
+    Check((int)hiddenConsumeLink.StatusCode == 404 && hiddenConsumeLink.Headers.CacheControl?.NoStore == true,
+        "legacy link consume endpoint must be absent outside explicit isolated fixtures");
+    Console.WriteLine("PASS fixture-only test-link endpoints absent without explicit temp-db test configuration");
+    await StopServer();
+    foreach (var suffix in new[] { "", "-wal", "-shm", "-journal" }) File.Delete(disabledDatabase + suffix);
 }
 catch (Exception error)
 {

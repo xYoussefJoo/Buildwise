@@ -20,15 +20,27 @@ internal sealed class SessionResolver(RequestDelegate next)
         if (!request.Headers.TryGetValue("Authorization", out var header))
             return request.Cookies[CookieName];
 
-        return header.Count == 1 && AuthenticationHeaderValue.TryParse(header[0], out var value)
-            && value.Scheme.Equals("Bearer", StringComparison.OrdinalIgnoreCase) ? value.Parameter : null;
+        return BearerCredential(request);
     }
+
+    public static string? BearerCredential(HttpRequest request) =>
+        request.Headers.TryGetValue("Authorization", out var header) && header.Count == 1
+        && AuthenticationHeaderValue.TryParse(header[0], out var value)
+        && value.Scheme.Equals("Bearer", StringComparison.OrdinalIgnoreCase) ? value.Parameter : null;
 
     public async Task InvokeAsync(HttpContext context, ISessionStore sessions, RequestCurrentMember member)
     {
         var path = context.Request.Path;
+        if (path.StartsWithSegments("/api/v1/auth"))
+            context.Response.Headers.CacheControl = "no-store";
         if (path.StartsWithSegments("/api/v1") && !path.StartsWithSegments("/api/v1/auth"))
         {
+            context.Response.Headers.CacheControl = "no-store";
+            if (HttpMethods.IsGet(context.Request.Method) && path == "/api/v1/catalog")
+            {
+                await next(context);
+                return;
+            }
             if (Credential(context.Request) is not string token || sessions.Resolve(token) is not string id)
             {
                 await AccessProblem.Create(401, "unauthenticated", "A valid session is required.").ExecuteAsync(context);

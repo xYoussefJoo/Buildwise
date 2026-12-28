@@ -1,129 +1,125 @@
-import Link from "next/link";
-import { AppShell } from "@/components/AppShell";
-import { Banner } from "@/components/Banner";
-import { StatusPill } from "@/components/StatusPill";
+"use client";
 
-const PILLARS = [
-  {
-    code: "CR",
-    slug: "code-review",
-    title: "Code Review & Defect Catching",
-    status: "active",
-    summary: "Trace requirement intent, spot blocking regressions on boundaries, and write reproducible tests.",
-    moduleTitle: "How Senior Engineers Review Code",
-  },
-  {
-    code: "DE",
-    slug: "data-engineering",
-    title: "Data & Transaction Boundaries",
-    status: "planned",
-    summary: "Idempotent writes, transaction isolation, and pagination invariants under concurrent catalog updates.",
-    moduleTitle: "Planned after pilot slice",
-  },
-  {
-    code: "TD",
-    slug: "technology-decisions",
-    title: "Technology & Trade-off Decisions",
-    status: "planned",
-    summary: "Evaluate queuing, caching, and storage consistency under operational constraints.",
-    moduleTitle: "Planned after pilot slice",
-  },
-  {
-    code: "SD",
-    slug: "system-design",
-    title: "System Design & Failure Modes",
-    status: "planned",
-    summary: "Backpressure, retry storms, and graceful degradation without inventing metrics.",
-    moduleTitle: "Planned after pilot slice",
-  },
-  {
-    code: "TR",
-    slug: "testing-reliability",
-    title: "Testing & Reliability Verification",
-    status: "planned",
-    summary: "Deterministic test design, boundary assertions, and contract verification.",
-    moduleTitle: "Planned after pilot slice",
-  },
-  {
-    code: "AE",
-    slug: "agentic-engineering",
-    title: "Agentic Engineering Review",
-    status: "planned",
-    summary: "Auditing AI-generated diffs for subtle off-by-one, ordering, and authorization gaps.",
-    moduleTitle: "Planned after pilot slice",
-  },
-  {
-    code: "EP",
-    slug: "engineering-process",
-    title: "Engineering Process & Communication",
-    status: "planned",
-    summary: "Actionable review comments separating blocking correctness issues from style preferences.",
-    moduleTitle: "Planned after pilot slice",
-  },
-];
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { AppShell } from "@/components/AppShell";
+import { Glyph } from "@/components/BrandMark";
+import { courseArtwork, courseCategory, courseTitle } from "@/components/AcademyCourses";
+import { api } from "@/lib/api";
+import type { CatalogModuleDto } from "@/lib/types";
+
+function descriptionFor(module: CatalogModuleDto) {
+  if (module.slug === "clean-code") {
+    return "Learn to write clear, dependable code and explain the trade-offs behind your choices.";
+  }
+  if (module.slug === "how-senior-engineers-review-code") {
+    return "Practice reading a change, finding behavior risks, and suggesting a useful test.";
+  }
+  return `Learn and practice ${module.title.toLowerCase()} step by step.`;
+}
 
 export default function CurriculumPage() {
+  const [courses, setCourses] = useState<CatalogModuleDto[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+
+  async function load() {
+    setLoading(true);
+    setError(false);
+    try {
+      const catalog = await api.catalog();
+      const modules = catalog.items
+        .flatMap((pillar) => pillar.modules)
+        .filter((module) => module.status === "published");
+      setCourses([...new Map(modules.map((module) => [`${module.slug}:${module.version ?? 1}`, module])).values()]);
+    } catch {
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    void load();
+  }, []);
+
   return (
     <>
       <AppShell mode="public" />
       <main id="main-content" className="container">
         <div className="page-header">
           <div>
-            <h1>Seven-Pillar Curriculum</h1>
-            <p className="muted" style={{ margin: "6px 0 0" }}>
-              Cleared TypeScript and .NET practice tracks for Junior and Mid engineers.
-            </p>
+            <h1>Published courses</h1>
+            <p className="muted">Choose a course and learn at your own pace.</p>
           </div>
-          <Link href="/sign-in" className="btn-primary">
-            Sign In to Start
+          <Link href="/sign-up" className="btn-primary">
+            Create account
           </Link>
         </div>
 
-        <Banner tone="lavender" title="Pilot scope transparency">
-          In the local synthetic pilot, <strong>CR · Code Review</strong> is live and executable. Pillars marked{" "}
-          <strong>Planned</strong> are shown for roadmap context and remain locked until cleared by the founder.
-        </Banner>
-
-        <section className="grid-2" aria-label="Curriculum pillars">
-          {PILLARS.map((pillar) => {
-            const active = pillar.status === "active";
-            return (
-              <article key={pillar.code} className="card">
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    gap: 8,
-                    marginBottom: 10,
-                  }}
-                >
-                  <span className="mono small" style={{ fontWeight: 700, color: "var(--bw-ink-600)" }}>
-                    PILLAR {pillar.code}
-                  </span>
-                  <StatusPill tone={active ? "ok" : "neutral"}>
-                    {active ? "Active in Pilot" : "Planned"}
-                  </StatusPill>
+        {loading ? (
+          <div className="academy-grid" role="status" aria-busy="true" aria-label="Loading courses">
+            <div className="card">
+              <div className="skel" style={{ width: "55%" }} />
+              <div className="skel" style={{ width: "85%" }} />
+            </div>
+            <div className="card">
+              <div className="skel" style={{ width: "60%" }} />
+              <div className="skel" style={{ width: "80%" }} />
+            </div>
+          </div>
+        ) : error ? (
+          <div className="empty-box" role="alert">
+            <p>Published courses couldn’t load. Try again in a moment.</p>
+            <button className="btn-secondary" type="button" onClick={() => void load()}>
+              Try again
+            </button>
+          </div>
+        ) : courses.length === 0 ? (
+          <div className="empty-box" role="status">
+            No published courses are available right now.
+          </div>
+        ) : (
+          <section className="academy-grid" aria-label="Available courses">
+            {courses.map((course) => (
+              <article className="card course-card" key={`${course.slug}:${course.version ?? 1}`}>
+                <Image
+                  src={courseArtwork(course)}
+                  alt=""
+                  aria-hidden="true"
+                  className="course-art"
+                  width={360}
+                  height={135}
+                  unoptimized
+                />
+                <div>
+                  <span className="eyebrow">{courseCategory(course)}</span>
+                  <h2>{courseTitle(course)}</h2>
+                  <p className="course-card__description">{descriptionFor(course)}</p>
                 </div>
-                <h2 style={{ marginBottom: 8 }}>{pillar.title}</h2>
-                <p className="muted small" style={{ marginTop: 0, marginBottom: 14 }}>
-                  {pillar.summary}
-                </p>
-                <div className="card-subtle" style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
-                  <span className="small">
-                    <strong>Module:</strong> {pillar.moduleTitle}
-                  </span>
-                  {active ? (
-                    <Link href="/sign-in" className="small" style={{ fontWeight: 700, color: "var(--bw-electric-text)" }}>
-                      Sign in &rarr;
-                    </Link>
-                  ) : (
-                    <span className="small muted">Unavailable</span>
-                  )}
+                <div className="course-card__footer">
+                  <span className="small muted">Published course</span>
+                  <Link
+                    className="btn-primary"
+                    href={`/sign-in?returnTo=${encodeURIComponent(`/app/modules/${course.slug}`)}`}
+                  >
+                    <span>Sign in to start</span>
+                    <Glyph name="right" />
+                  </Link>
                 </div>
               </article>
-            );
-          })}
+            ))}
+          </section>
+        )}
+
+        <section className="card-subtle" style={{ marginTop: 28 }} aria-labelledby="planned-heading">
+          <h2 id="planned-heading" style={{ fontSize: 18, marginBottom: 6 }}>
+            More topics are in development
+          </h2>
+          <p className="muted" style={{ margin: 0 }}>
+            Only published courses appear above. Planned learning topics aren’t open for study yet.
+          </p>
         </section>
       </main>
     </>

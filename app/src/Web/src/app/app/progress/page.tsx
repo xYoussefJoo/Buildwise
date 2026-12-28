@@ -4,24 +4,35 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { Banner } from "@/components/Banner";
+import { Glyph } from "@/components/BrandMark";
 import { AuthRequiredState, useMemberProfile } from "@/components/MemberGate";
 import { StatusPill } from "@/components/StatusPill";
+import {
+  courseTitle,
+  loadPublishedCourses,
+  validCompletedCount,
+  type Course,
+} from "@/components/AcademyCourses";
 import { api } from "@/lib/api";
 import type { ProgressDto } from "@/lib/types";
 
 export default function ProgressPage() {
   const { profile, loading: meLoading, error: meError, reload: reloadMe } = useMemberProfile();
   const [progress, setProgress] = useState<ProgressDto | null>(null);
+  const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!profile) return;
     setLoading(true);
-    api
-      .progress()
-      .then((res) => {
+    Promise.all([
+      api.progress(),
+      loadPublishedCourses().catch(() => [] as Course[]),
+    ])
+      .then(([res, loadedCourses]) => {
         setProgress(res);
+        setCourses(loadedCourses);
         setError(null);
       })
       .catch((err) => {
@@ -53,15 +64,17 @@ export default function ProgressPage() {
       ? "—"
       : `${Math.round(progress.catchRate * 100)}%`;
 
+  const startedCourses = courses.filter((c) => validCompletedCount(c.detail, c.progress) > 0);
+
   return (
     <>
       <AppShell mode="member" profile={profile} />
       <main id="main-content" className="container">
         <div className="page-header">
           <div>
-            <h1>Progress, Baseline &amp; Exposure History</h1>
-            <p className="muted" style={{ margin: "6px 0 0" }}>
-              Deterministic catch rates and human placement design scores are tracked on separate scales.
+            <h1>Your progress</h1>
+            <p className="muted">
+              Deterministic catch rates and placement design scores are tracked on separate scales.
             </p>
           </div>
           <StatusPill tone="lavender">Retries excluded from ordinal-1 aggregates</StatusPill>
@@ -76,7 +89,7 @@ export default function ProgressPage() {
           </div>
         ) : (
           <>
-            <section className="grid-4" style={{ marginBottom: 18 }}>
+            <section className="grid-4" style={{ marginBottom: 22 }}>
               <div className="stat-box">
                 <div className="stat-k">First-Attempt Catch Rate</div>
                 <div className="stat-v">{catchPercent}</div>
@@ -92,29 +105,113 @@ export default function ProgressPage() {
               <div className="stat-box">
                 <div className="stat-k">Reflections Logged</div>
                 <div className="stat-v">{progress.reflectionCount}</div>
-                <div className="small muted">Linked in Mistake Map</div>
+                <div className="small muted">Linked in Mistake map</div>
               </div>
               <div className="stat-box">
                 <div className="stat-k">Next Recommended</div>
-                <div className="stat-v" style={{ fontSize: 17 }}>
+                <div className="stat-v" style={{ fontSize: 18 }}>
                   {progress.nextAction}
                 </div>
                 <div className="small muted">Server-derived action</div>
               </div>
             </section>
 
-            <div className="grid-2" style={{ marginBottom: 18, alignItems: "start" }}>
+            <section className="grid-2" style={{ marginBottom: 22, alignItems: "start" }}>
+              <div className="card">
+                <h2 style={{ marginBottom: 12 }}>Course progress</h2>
+                {startedCourses.length === 0 ? (
+                  <div>
+                    <p className="muted" style={{ marginTop: 0 }}>
+                      Start a course to track completed lessons here.
+                    </p>
+                    <Link href="/app/roadmap" className="text-link">
+                      <span>Explore courses</span>
+                      <Glyph name="right" />
+                    </Link>
+                  </div>
+                ) : (
+                  <div style={{ display: "grid", gap: 18 }}>
+                    {startedCourses.map((c) => {
+                      const total = c.detail?.lessons?.length ?? 0;
+                      const done = validCompletedCount(c.detail, c.progress);
+                      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+                      return (
+                        <div key={`${c.module.slug}:${c.module.version ?? 1}`}>
+                          <Link
+                            href={`/app/modules/${encodeURIComponent(c.module.slug)}`}
+                            className="text-link"
+                          >
+                            {courseTitle(c.module)}
+                          </Link>
+                          <div className="academy-meter" aria-hidden="true">
+                            <span style={{ width: `${pct}%` }} />
+                          </div>
+                          <small className="muted">
+                            {done} of {total} lessons complete
+                          </small>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <div className="card" style={{ padding: "25px 25px 10px" }}>
+                <h2 style={{ marginBottom: 10 }}>Review activity</h2>
+                <Link href="/app/mistakes" className="list-row">
+                  <span className="list-row__num">
+                    <Glyph name="goal" />
+                  </span>
+                  <span className="list-row__grow">
+                    Mistake map
+                    <small>{progress.reflectionCount} logged reflections</small>
+                  </span>
+                  <Glyph name="next" />
+                </Link>
+                {progress.attempts.length > 0 ? (
+                  <Link
+                    href={`/app/attempts/${encodeURIComponent(progress.attempts[0].attemptId)}/result`}
+                    className="list-row"
+                  >
+                    <span className="list-row__num done">
+                      <Glyph name="check" />
+                    </span>
+                    <span className="list-row__grow">
+                      Latest feedback
+                      <small>{progress.attempts[0].contentStableId}</small>
+                    </span>
+                    <Glyph name="next" />
+                  </Link>
+                ) : (
+                  <Link href="/app/exercises" className="list-row">
+                    <span className="list-row__num">
+                      <Glyph name="Practice" />
+                    </span>
+                    <span className="list-row__grow">
+                      Try your first review
+                      <small>15–20 minutes</small>
+                    </span>
+                    <Glyph name="next" />
+                  </Link>
+                )}
+                <Link href="/placement" className="list-row">
+                  <span className="list-row__num">
+                    <Glyph name="award" />
+                  </span>
+                  <span className="list-row__grow">
+                    Optional skill check
+                    <small>Unseen A/B placement · certificates are not issued in this local build</small>
+                  </span>
+                  <Glyph name="next" />
+                </Link>
+              </div>
+            </section>
+
+            <div className="grid-2" style={{ marginBottom: 22, alignItems: "start" }}>
               <section className="card" aria-labelledby="trend-head">
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    marginBottom: 10,
-                  }}
-                >
+                <div className="academy-row" style={{ marginBottom: 12 }}>
                   <h2 id="trend-head">Catch Rate Trend (n = {firstAttempts.length})</h2>
-                  <StatusPill tone="ok">No AI</StatusPill>
+                  <StatusPill tone="ok">Deterministic</StatusPill>
                 </div>
 
                 {firstAttempts.length === 0 ? (
@@ -129,16 +226,16 @@ export default function ProgressPage() {
                     role="img"
                     aria-label={`First-attempt catch rates across ${firstAttempts.length} submissions`}
                   >
-                    <line x1="36" y1="20" x2="440" y2="20" stroke="#EFEEE9" />
-                    <line x1="36" y1="70" x2="440" y2="70" stroke="#EFEEE9" />
-                    <line x1="36" y1="120" x2="440" y2="120" stroke="#DCDCD6" />
-                    <text x="6" y="24" fontSize="10" fill="#5B6270">
+                    <line x1="36" y1="20" x2="440" y2="20" stroke="var(--bw-border-subtle)" />
+                    <line x1="36" y1="70" x2="440" y2="70" stroke="var(--bw-border-subtle)" />
+                    <line x1="36" y1="120" x2="440" y2="120" stroke="var(--bw-border-strong)" />
+                    <text x="6" y="24" fontSize="10" fill="var(--bw-ink-600)">
                       100%
                     </text>
-                    <text x="12" y="74" fontSize="10" fill="#5B6270">
+                    <text x="12" y="74" fontSize="10" fill="var(--bw-ink-600)">
                       50%
                     </text>
-                    <text x="18" y="124" fontSize="10" fill="#5B6270">
+                    <text x="18" y="124" fontSize="10" fill="var(--bw-ink-600)">
                       0%
                     </text>
                     {(() => {
@@ -155,12 +252,25 @@ export default function ProgressPage() {
                       return (
                         <>
                           {pts.length > 1 ? (
-                            <polyline fill="none" stroke="#085C35" strokeWidth="2.5" points={poly} />
+                            <polyline fill="none" stroke="var(--bw-electric)" strokeWidth="2.5" points={poly} />
                           ) : null}
                           {pts.map((p, i) => (
                             <g key={i}>
-                              <circle cx={p.x} cy={p.y} r="5" fill="#22E58B" stroke="#085C35" strokeWidth="2" />
-                              <text x={p.x - 10} y={Math.max(14, p.y - 10)} fontSize="10.5" fontWeight="700" fill="#111317">
+                              <circle
+                                cx={p.x}
+                                cy={p.y}
+                                r="5"
+                                fill="var(--bw-electric-tint)"
+                                stroke="var(--bw-electric)"
+                                strokeWidth="2"
+                              />
+                              <text
+                                x={p.x - 10}
+                                y={Math.max(14, p.y - 10)}
+                                fontSize="10.5"
+                                fontWeight="700"
+                                fill="var(--bw-ink-950)"
+                              >
                                 {p.label}
                               </text>
                             </g>
@@ -173,14 +283,7 @@ export default function ProgressPage() {
               </section>
 
               <section className="card" aria-labelledby="placement-prog-head">
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    marginBottom: 10,
-                  }}
-                >
+                <div className="academy-row" style={{ marginBottom: 12 }}>
                   <h2 id="placement-prog-head">Unseen Placements</h2>
                   <Link href="/placement" className="btn-secondary">
                     Placement Brief
@@ -223,7 +326,7 @@ export default function ProgressPage() {
             </div>
 
             <section className="card" aria-labelledby="attempt-history-head">
-              <h2 id="attempt-history-head" style={{ marginBottom: 12 }}>
+              <h2 id="attempt-history-head" style={{ marginBottom: 14 }}>
                 Daily Diff Attempt History ({progress.attempts.length})
               </h2>
               {progress.attempts.length === 0 ? (

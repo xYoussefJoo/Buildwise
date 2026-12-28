@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import React, { useCallback, useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { Banner } from "@/components/Banner";
+import { Glyph } from "@/components/BrandMark";
 import { AuthRequiredState, useMemberProfile } from "@/components/MemberGate";
 import { StatusPill } from "@/components/StatusPill";
 import { api, ApiError } from "@/lib/api";
@@ -23,12 +24,14 @@ const MISTAKE_CATEGORIES: MistakeCategory[] = [
 
 export default function AttemptResultPage() {
   const { attemptId } = useParams<{ attemptId: string }>();
+  const router = useRouter();
   const { profile, loading: meLoading, error: meError, reload: reloadMe } = useMemberProfile();
 
   const [attempt, setAttempt] = useState<AttemptDto | null>(null);
   const [result, setResult] = useState<ResultDto | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [retrying, setRetrying] = useState(false);
 
   const [missedCategory, setMissedCategory] = useState<MistakeCategory>("testing");
   const [reasonText, setReasonText] = useState("");
@@ -74,6 +77,23 @@ export default function AttemptResultPage() {
     return <AuthRequiredState error={meError} onRetry={reloadMe} />;
   }
 
+  async function handleRetry() {
+    if (!attempt || retrying) return;
+    setRetrying(true);
+    try {
+      const nextAttempt = await api.createAttempt(
+        attempt.contentStableId,
+        attempt.contentVersion,
+        attempt.kind || "dailyDiff",
+      );
+      router.push(`/app/reviews/${encodeURIComponent(nextAttempt.id)}`);
+    } catch {
+      router.push("/app/exercises");
+    } finally {
+      setRetrying(false);
+    }
+  }
+
   async function handleSaveReflection(e: React.FormEvent) {
     e.preventDefault();
     setReflError(null);
@@ -104,11 +124,19 @@ export default function AttemptResultPage() {
     <>
       <AppShell mode="member" profile={profile} />
       <main id="main-content" className="container">
+        <div style={{ marginBottom: 16 }}>
+          <Link href="/app/exercises" className="text-link">
+            <Glyph name="back" />
+            <span>Practice</span>
+          </Link>
+        </div>
+
         <div className="page-header">
           <div>
-            <h1>Attempt Result &amp; Reflection</h1>
-            <p className="muted small mono" style={{ margin: "6px 0 0" }}>
-              {attempt ? `${attempt.contentStableId} v${attempt.contentVersion} · attempt #${attempt.attemptOrdinal}` : attemptId}
+            <h1>Review feedback</h1>
+            <p className="muted">
+              {attempt ? `Review ${attempt.attemptOrdinal}` : "Your review"} ·{" "}
+              {result?.humanReviewPending ? "Explanation awaiting review" : "Review complete"}
             </p>
           </div>
           {result ? (
@@ -139,7 +167,7 @@ export default function AttemptResultPage() {
           </div>
         ) : (
           <>
-            <section className="grid-4" style={{ marginBottom: 18 }} aria-label="Deterministic result metrics">
+            <section className="grid-4" style={{ marginBottom: 22 }} aria-label="Deterministic result metrics">
               <div className="stat-box">
                 <div className="stat-k">Caught</div>
                 <div className="stat-v" style={{ color: "var(--bw-electric-text)" }}>
@@ -153,13 +181,13 @@ export default function AttemptResultPage() {
                 <div className="small muted">Unmatched defects</div>
               </div>
               <div className="stat-box">
-                <div className="stat-k">False Alarms</div>
+                <div className="stat-k">False alarms</div>
                 <div className="stat-v">{result.falseAlarms}</div>
                 <div className="small muted">Distractor / off-target</div>
               </div>
               <div className="stat-box">
-                <div className="stat-k">Human Review</div>
-                <div className="stat-v" style={{ fontSize: 18 }}>
+                <div className="stat-k">Human review</div>
+                <div className="stat-v" style={{ fontSize: 22 }}>
                   {result.humanReviewPending ? "Pending" : "Scored"}
                 </div>
                 <div className="small muted">
@@ -167,44 +195,53 @@ export default function AttemptResultPage() {
                     ? `Explanation: ${result.explanationScores.join(", ")} / 2`
                     : result.qualitativeScores && result.qualitativeScores.length > 0
                       ? `Score: ${result.qualitativeScores.join(", ")} / 2`
-                      : "Qualitative scores: null"}
+                      : "Awaiting human reviewer"}
                 </div>
               </div>
             </section>
 
             <div className="grid-dash" style={{ alignItems: "start" }}>
-              <section style={{ display: "grid", gap: 16 }}>
-                <Banner tone="lavender" title="AI explanation scoring disabled">
-                  Deterministic catch/miss matching runs without AI. Qualitative scores remain{" "}
-                  <code className="mono">null</code> until finalized by a human reviewer (0–2 rubric for Daily Diff).
-                  Private answer keys are never returned to learner DTOs.
+              <section style={{ display: "grid", gap: 20 }}>
+                <Banner tone="lavender" title="How feedback works">
+                  Your findings are checked automatically against known issues. Unlisted observations stay separate
+                  from false alarms. A reviewer assesses your explanation separately.
                 </Banner>
 
                 {result.feedback ? (
                   <article className="card">
-                    <h2 style={{ marginBottom: 8 }}>Reviewer Feedback</h2>
+                    <h2 style={{ marginBottom: 8 }}>Reviewer feedback</h2>
                     <p style={{ margin: 0 }}>{result.feedback}</p>
                   </article>
                 ) : null}
 
                 {attempt ? (
                   <article className="card" aria-labelledby="submitted-findings-head">
-                    <h2 id="submitted-findings-head" style={{ marginBottom: 10 }}>
-                      Your Submitted Findings ({attempt.findings.length})
-                    </h2>
+                    <div className="academy-row" style={{ marginBottom: 14, flexWrap: "wrap" }}>
+                      <h2 id="submitted-findings-head">
+                        Your findings ({attempt.findings.length})
+                      </h2>
+                      <button
+                        type="button"
+                        className="btn-secondary"
+                        disabled={retrying}
+                        onClick={() => void handleRetry()}
+                      >
+                        {retrying ? "Starting retry…" : "Try again"}
+                      </button>
+                    </div>
                     {attempt.findings.length === 0 ? (
                       <p className="muted small" style={{ margin: 0 }}>
                         No findings were included in this submission.
                       </p>
                     ) : (
-                      <div style={{ display: "grid", gap: 8 }}>
+                      <div style={{ display: "grid", gap: 10 }}>
                         {attempt.findings.map((f) => (
-                          <div key={f.findingId} className="card-subtle">
+                          <div key={f.findingId} className="tip-box">
                             <div className="mono small" style={{ fontWeight: 700, marginBottom: 4 }}>
                               {f.file} L{f.fromLine}
                               {f.toLine !== f.fromLine ? `–${f.toLine}` : ""} · {f.category}
                             </div>
-                            <p className="small" style={{ margin: 0, whiteSpace: "pre-wrap" }}>
+                            <p className="small" style={{ margin: 0, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
                               {f.explanation}
                             </p>
                           </div>
@@ -217,7 +254,7 @@ export default function AttemptResultPage() {
 
               <aside className="card" aria-labelledby="reflect-head">
                 <h2 id="reflect-head" style={{ marginBottom: 6 }}>
-                  Log Post-Feedback Reflection
+                  What will you check next time?
                 </h2>
                 <p className="muted small" style={{ marginTop: 0, marginBottom: 14 }}>
                   Record what slipped past your review and one habit to apply on the next diff.
@@ -226,13 +263,13 @@ export default function AttemptResultPage() {
                 {receipt ? (
                   <Banner tone="ok" title="Reflection saved">
                     Recorded at <span className="mono">{new Date(receipt.savedAt).toLocaleString()}</span>. View it on
-                    your <Link href="/app/mistakes">Mistake Map</Link>.
+                    your <Link href="/app/mistakes">Mistake map</Link>.
                   </Banner>
                 ) : null}
 
                 <form onSubmit={handleSaveReflection} noValidate>
                   <div className="field">
-                    <label htmlFor="ref-cat">Missed Category</label>
+                    <label htmlFor="ref-cat">Missed category</label>
                     <select
                       id="ref-cat"
                       value={missedCategory}
@@ -253,7 +290,7 @@ export default function AttemptResultPage() {
                     <textarea
                       id="ref-why"
                       maxLength={4000}
-                      placeholder="Assumed orderBy price was deterministic without checking tie-breaking..."
+                      placeholder="I assumed the condition was exclusive and missed the boundary."
                       value={reasonText}
                       onChange={(e) => setReasonText(e.target.value)}
                       aria-invalid={!!reflError}
@@ -262,13 +299,13 @@ export default function AttemptResultPage() {
 
                   <div className="field">
                     <label htmlFor="ref-next">
-                      Next Action <span aria-hidden="true">*</span>
+                      Next action <span aria-hidden="true">*</span>
                     </label>
                     <input
                       id="ref-next"
                       type="text"
                       maxLength={1000}
-                      placeholder="Always check OFFSET/LIMIT queries for deterministic secondary sort keys."
+                      placeholder="Always test below, at, and above each threshold."
                       value={nextAction}
                       onChange={(e) => setNextAction(e.target.value)}
                       aria-invalid={!!reflError}
@@ -281,12 +318,12 @@ export default function AttemptResultPage() {
                     ) : null}
                   </div>
 
-                  <div style={{ display: "grid", gap: 8 }}>
+                  <div style={{ display: "grid", gap: 10 }}>
                     <button type="submit" className="btn-primary" disabled={savingRefl}>
-                      {savingRefl ? "Saving reflection..." : "Save Reflection"}
+                      {savingRefl ? "Saving reflection…" : "Save Reflection"}
                     </button>
                     <Link href="/app/progress" className="btn-secondary">
-                      View Progress &amp; Trends
+                      View progress
                     </Link>
                   </div>
                 </form>
