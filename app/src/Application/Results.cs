@@ -4,7 +4,9 @@ using Buildwise.Domain;
 namespace Buildwise.Application;
 
 public sealed record ResultDto(string Status, int Caught, int Missed, int FalseAlarms,
-    bool HumanReviewPending, decimal[]? QualitativeScores, decimal[]? ExplanationScores);
+    bool HumanReviewPending, decimal[]? QualitativeScores, decimal[]? ExplanationScores,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    string? Feedback = null);
 public sealed record ReflectionReceiptDto(string AttemptId, DateTimeOffset SavedAt);
 
 public interface IExpectedFindings

@@ -11,12 +11,15 @@ public sealed record PlacementWorkspaceDto(Guid PlacementId, string FormId, stri
     string Status, DateTimeOffset AssignedAt, string Brief, LearnerFileDto File,
     IReadOnlyList<FindingRequest> Findings, string DesignResponse);
 public sealed record PlacementResultDto(Guid PlacementId, string Status, int Caught, int Total,
-    int? DesignScore, string? Recommendation);
+    int? DesignScore, string? Recommendation,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    string? Feedback = null);
 public sealed class PlacementUnavailableException : Exception;
 public sealed class PlacementConflictException : Exception;
 
 internal sealed record PlacementRow(Guid PlacementId, string MemberId, string FormId, string Track,
-    string Level, DateTimeOffset AssignedAt, DateTimeOffset? SubmittedAt, string Draft, int? Caught);
+    string Level, DateTimeOffset AssignedAt, DateTimeOffset? SubmittedAt, string Draft, int? Caught,
+    int? DesignScore = null, string? Feedback = null);
 
 public sealed class PlacementWorkspace(string path, TimeProvider clock)
 {
@@ -108,8 +111,16 @@ public sealed class PlacementWorkspace(string path, TimeProvider clock)
         return Result(Owned(db, owner, id));
     }
 
-    private static PlacementResultDto Result(PlacementRow row) =>
-        new(row.PlacementId, "pending_design_review", row.Caught ?? throw new PlacementConflictException(), 3, null, null);
+    private static PlacementResultDto Result(PlacementRow row)
+    {
+        var caught = row.Caught ?? throw new PlacementConflictException();
+        var recommendation = row.DesignScore is null ? null :
+            caught >= 2 && row.DesignScore >= 6 ? "mid" : "junior";
+        return new(row.PlacementId, Status(row), caught, 3, row.DesignScore, recommendation, row.Feedback);
+    }
+
+    internal static string Status(PlacementRow row) => row.SubmittedAt == null ? "assigned" :
+        row.DesignScore == null ? "pending_design_review" : "scored";
 
     private static PlacementRow Owned(BuildwiseDb db, string owner, Guid id)
     {
@@ -125,7 +136,7 @@ public sealed class PlacementWorkspace(string path, TimeProvider clock)
         var draft = ReadDraft(row);
         var (brief, file) = Exercise(row);
         return new(row.PlacementId, row.FormId, row.Track, row.Level,
-            row.SubmittedAt == null ? "assigned" : "pending_design_review",
+            Status(row),
             row.AssignedAt, brief, file, draft.Findings, draft.DesignResponse);
     }
 

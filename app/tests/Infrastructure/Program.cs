@@ -60,6 +60,9 @@ try
         db.Database.Migrate();
     }
     MemberTests.Check(path);
+    PublishingTests.Check(path);
+    ReviewTests.Check(path);
+    AnalyticsTests.Check(path);
     var store = new SqliteAttemptRepository(path);
     var old = store.ListDrafts("legacy", null, 20);
     if (old.Count != 2 || store.Get(old[0].Id.ToString())!.Ordinal != 2 ||

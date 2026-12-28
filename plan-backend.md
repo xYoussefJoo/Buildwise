@@ -33,3 +33,7 @@ Only BW-001 was formally numbered. Use working IDs for the remaining backend wor
 - BW-006 fresh placement, resume and pending review.
 - BW-007 integration and privacy regression gate plus frontend handoff.
 Workers own disjoint files. Write failing tests first, then implement and verify via isolated SQLite and public contract checks. No external delivery, private imports, reviewer/admin role rollout, frontend edits or deployment.
+
+## BW-008 to BW-013 | User approved design, application, reviewer/admin development and commit
+
+Antigravity owns Next.js frontend (008–010 and UI for 011–013). Codex owns server access, review and publishing contracts, progression and verification. Start with denied and allowed synthetic account tests. Isolate roles through server-only configuration, persist reviews and publication events, retain historical content and scores. Run isolated SQLite and contract gates, inspect staged files, commit. No rollout, push, real materials or email delivery.

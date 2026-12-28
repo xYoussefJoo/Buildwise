@@ -14,7 +14,7 @@ public static class ProgressEndpoints
         endpoints.MapGet("/api/v1/mistakes", (ICurrentMember member, HttpResponse response) =>
         {
             response.Headers.CacheControl = "no-store";
-            return Results.Ok(new { items = progress.Mistakes(member.MemberId), nextCursor = (string?)null, hasMore = false });
+            return Results.Ok(progress.MistakeHistory(member.MemberId));
         });
     }
 }

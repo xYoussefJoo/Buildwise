@@ -20,7 +20,8 @@ builder.Services.AddSingleton<IAttemptRepository>(attempts);
 builder.Services.AddSingleton<IAttemptStore>(attempts);
 builder.Services.AddSingleton<IDraftQueries>(attempts);
 builder.Services.AddSingleton<DraftDiscovery>();
-builder.Services.AddSingleton<ILearnerContentProvider, SyntheticLearnerContent>();
+builder.Services.AddPublishing(path);
+builder.Services.AddSingleton<IPilotRoles, PilotRoles>();
 builder.Services.AddSingleton<GetAttemptContentHandler>();
 builder.Services.AddSingleton<IExpectedFindings, SyntheticExpectedFindings>();
 builder.Services.AddSingleton<GetAttemptResultHandler>();
@@ -46,6 +47,8 @@ app.MapLearningEndpoints();
 app.MapOnboarding();
 app.MapPlacementWorkspace();
 app.MapProgress(path);
+app.MapReviews(path);
+app.MapPublishing();
 app.MapGet("/health", () => Results.Ok(new { status = "Healthy" }));
 app.MapPost("/api/v1/reflections", (SaveReflectionCommand command, ReflectionHandler handler) =>
 {

@@ -22,16 +22,18 @@ public static class OnboardingEndpoints
             try { return await next(context); }
             catch (ArgumentException ex) { return AccessProblem.Create(400, "invalid_request", ex.Message); }
         });
-        group.MapGet("", (ICurrentMember member, IOnboarding onboarding) => onboarding.Read(member.MemberId));
-        group.MapPatch("/preferences", (UpdatePreferences change, ICurrentMember member, IOnboarding onboarding) =>
+        static MemberProfileDto Profile(ICurrentMember member, IOnboarding onboarding, IPilotRoles roles) =>
+            onboarding.Read(member.MemberId) with { Role = roles.Role(member.MemberId) };
+        group.MapGet("", Profile);
+        group.MapPatch("/preferences", (UpdatePreferences change, ICurrentMember member, IOnboarding onboarding, IPilotRoles roles) =>
         {
             onboarding.Update(member.MemberId, change);
-            return onboarding.Read(member.MemberId);
+            return Profile(member, onboarding, roles);
         });
-        group.MapPost("/consents", (RecordConsent decision, ICurrentMember member, IOnboarding onboarding) =>
+        group.MapPost("/consents", (RecordConsent decision, ICurrentMember member, IOnboarding onboarding, IPilotRoles roles) =>
         {
             onboarding.Record(member.MemberId, decision);
-            return onboarding.Read(member.MemberId);
+            return Profile(member, onboarding, roles);
         });
     }
 }

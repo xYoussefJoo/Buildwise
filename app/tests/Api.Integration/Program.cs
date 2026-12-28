@@ -14,7 +14,9 @@ var start = new ProcessStartInfo("dotnet")
     RedirectStandardOutput = true
 };
 start.Environment["BUILDWISE_TEST_LINK_SINK"] = sink;
-start.Environment["BUILDWISE_TEST_INVITES"] = "one@example.invalid,two@example.invalid";
+start.Environment["BUILDWISE_TEST_INVITES"] = "one@example.invalid,two@example.invalid,review@example.invalid,admin@example.invalid";
+start.Environment["BUILDWISE_TEST_ADMINS"] = "admin@example.invalid";
+start.Environment["BUILDWISE_TEST_REVIEWERS"] = "review@example.invalid";
 start.Environment["BUILDWISE_DB_PATH"] = database;
 start.Environment["Logging__LogLevel__Microsoft.Hosting.Lifetime"] = "Information";
 Process? server = null;
@@ -80,6 +82,10 @@ try
     Check(File.ReadAllText(sink).Length == 0, "uninvited link issued");
     var session = await Login(owner, "one@example.invalid");
     var second = await Login(other, "two@example.invalid");
+    const string adminRoot = root + "/admin";
+    await Expect(owner.GetAsync(adminRoot + "/reviews"), 403);
+    await Expect(owner.GetAsync(adminRoot + "/content"), 403);
+    await Expect(owner.PatchAsJsonAsync(root + "/me/preferences", new { role = "admin" }), 400);
     guest.DefaultRequestHeaders.Authorization = new("Bearer", second);
     async Task<JsonElement> Json(Task<HttpResponseMessage> request) =>
         await (await Expect(request, 200)).Content.ReadFromJsonAsync<JsonElement>();
@@ -259,6 +265,42 @@ try
         Check((await Json(resumedOwner.GetAsync(url + "/result"))).GetProperty("caught").GetInt32() == 1, "variant scoring");
     }
     Console.WriteLine("PASS invite, profile, placement resume, pending result, four lesson variants, draft revisions, reflection and progress");
+    using var reviewer = Client();
+    using var admin = Client();
+    await Login(reviewer, "review@example.invalid");
+    await Login(admin, "admin@example.invalid");
+    Check(await Field(await Expect(reviewer.GetAsync(root + "/me"), 200), "role") == "reviewer", "reviewer role");
+    Check(await Field(await Expect(admin.GetAsync(root + "/me"), 200), "role") == "admin", "admin role");
+    await Expect(reviewer.GetAsync(adminRoot + "/content"), 403);
+    var queue = (await Json(reviewer.GetAsync(adminRoot + "/reviews"))).GetProperty("items");
+    Check(queue.EnumerateArray().Any(row => row.GetProperty("id").GetString() == id), "missing review");
+    var grade = new { score = 2, feedback = "Good reasoning.", reason = "Rubric v1" };
+    var mark = $"{adminRoot}/reviews/{id}/score";
+    await Expect(resumedOwner.PostAsJsonAsync(mark, grade), 403);
+    await Expect(reviewer.PostAsJsonAsync(mark, grade with { score = 3 }), 400);
+    await Expect(reviewer.PostAsJsonAsync(mark, grade), 200);
+    var final = await Json(resumedOwner.GetAsync(resultPath));
+    Check(final.GetProperty("status").GetString() == "scored" && final.GetProperty("caught").GetInt32() == 1 &&
+        final.GetProperty("feedback").GetString() == grade.feedback &&
+        !final.TryGetProperty("reason", out _) && !final.TryGetProperty("reviewerId", out _), "review projection");
+    await Expect(reviewer.PostAsJsonAsync($"{adminRoot}/reviews/{first}/score", grade with { score = 8 }), 200);
+    var finalPlacement = await Json(resumedOwner.GetAsync(baseline + "/result"));
+    Check(finalPlacement.GetProperty("designScore").GetInt32() == 8 &&
+        finalPlacement.GetProperty("recommendation").GetString() == "junior", "placement threshold");
+    var gradedHistory = await Json(resumedOwner.GetAsync(root + "/progress"));
+    Check(gradedHistory.GetProperty("placements")[0].GetProperty("designScore").GetInt32() == 8, "missing grade");
+    await Expect(admin.GetAsync(adminRoot + "/content"), 200);
+    var manage = adminRoot + "/content/sample";
+    await Expect(reviewer.PostAsync(manage + "/unpublish", null), 403);
+    await Expect(admin.PostAsync(manage + "/unpublish", null), 200);
+    await Expect(resumedOwner.PostAsJsonAsync(attempts, sample), 400);
+    await Expect(resumedOwner.GetAsync(path + "/content"), 200);
+    await Expect(admin.PostAsJsonAsync(adminRoot + "/import", new { stableId = "sample" }), 200);
+    await Expect(admin.PostAsync(manage + "/publish", null), 409);
+    await Expect(admin.PostAsync(manage + "/approve", null), 200);
+    await Expect(admin.PostAsync(manage + "/publish", null), 200);
+    await Expect(resumedOwner.PostAsJsonAsync(attempts, sample), 201);
+    Console.WriteLine("PASS server roles, grade privacy, placement recommendation and publication lifecycle");
     await Expect(resumedOther.GetAsync(resultPath), 403);
     await Expect(Reflect(resumedOther, id), 403);
     resumedGuest.DefaultRequestHeaders.Authorization = new("Bearer", session);
@@ -274,6 +316,11 @@ try
     await Expect(resumedGuest.PostAsync(auth + "/logout", null), 204);
     await Expect(resumedOther.GetAsync(path), 401);
     Console.WriteLine("PASS API HTTP two-member placement, 401/403/404/409, result and reflection privacy, deterministic scoring, SQLite restart, submit and logout replay");
+}
+catch (Exception error)
+{
+    Console.Error.WriteLine(error);
+    Environment.ExitCode = 1;
 }
 finally
 {

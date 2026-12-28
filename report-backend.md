@@ -144,3 +144,7 @@ Green: dotnet build app/src/Api --no-restore --nologo succeeded, 0 warnings and 
 Public Node selection above passed 5/5. git diff --check exit 0. Private-source test excluded. No deployment, commits or production database run. Tests migrated isolated temporary SQLite files. Normal API startup migrates its configured database.
 
 Boundaries: synthetic invites require BUILDWISE_TEST_INVITES and the existing temporary link sink. Placement timing and content IDs remain provisional. Practice is directly available to signed-in members. Legacy append/submit without revision lacks stale-client detection. Human scores stay pending. UI implementation, device/keyboard testing, reviewer administration, live delivery and beta authorization remain outside this backend scope.
+
+## BW-008 to BW-013 verification addendum | 2026-12-28
+
+Frontend implementation under app/src/Web is present with Next.js routes for sign-in, onboarding, placement, lessons, workspace, results, progress, mistakes, and admin. Report-frontend.md records page/frame and browser evidence. Coordinator checks rerun: npm run typecheck passed, npm run lint passed, npm run build passed and generated all 20 routes. API HTTP suite passed through role authorization, grading and publication state. App/src/Web remains local until coordinated commit.
